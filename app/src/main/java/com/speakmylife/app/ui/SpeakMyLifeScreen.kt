@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
+import com.speakmylife.app.ui.bilingual.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.scale
@@ -1531,7 +1532,8 @@ fun SpeakMyLifeScreen(
                                             "🇹🇼 中" to com.speakmylife.app.data.AppLanguage.ZhTW,
                                             "🇺🇸 EN" to com.speakmylife.app.data.AppLanguage.En,
                                             "🇯🇵 日" to com.speakmylife.app.data.AppLanguage.Ja,
-                                            "🇰🇷 한" to com.speakmylife.app.data.AppLanguage.Ko
+                                            "🇰🇷 한" to com.speakmylife.app.data.AppLanguage.Ko,
+                                            "ع" to com.speakmylife.app.data.AppLanguage.Ar
                                         ).forEach { (label, lang) ->
                                             OutlinedButton(
                                                 onClick = { if (ttsInitialized) viewModel.speakIn(data.reconstructedText, lang) },

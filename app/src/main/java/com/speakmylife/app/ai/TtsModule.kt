@@ -270,6 +270,7 @@ class TtsModule(private val context: Context) : TextToSpeech.OnInitListener {
         com.speakmylife.app.data.AppLanguage.En -> Locale.US
         com.speakmylife.app.data.AppLanguage.Ja -> Locale.JAPAN
         com.speakmylife.app.data.AppLanguage.Ko -> Locale.KOREA
+        com.speakmylife.app.data.AppLanguage.Ar -> Locale("ar")
         else -> Locale("zh", "TW")
     }
 

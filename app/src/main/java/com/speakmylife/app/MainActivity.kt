@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
+import com.speakmylife.app.ui.bilingual.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -103,6 +104,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // 盡量早——App 剛啟動那幾行（引擎選了哪個、金鑰讀到沒）往往就是後面出問題的原因。
         com.speakmylife.app.ai.DiagnosticLog.init(this)
+        com.speakmylife.app.ui.bilingual.Bilingual.init(this)
         com.speakmylife.app.ai.DiagnosticLog.i(
             com.speakmylife.app.ai.DiagnosticLog.Cat.UI, "App 啟動",
             "版本=${BuildConfig.VERSION_NAME}(${BuildConfig.VERSION_CODE}) " +
@@ -114,6 +116,13 @@ class MainActivity : ComponentActivity() {
             val settings by viewModel.settings.collectAsState()
             MyApplicationTheme(theme = settings.theme, fontScale = settings.fontScale, highContrast = settings.highContrast) {
                 LocaleProvider(language = settings.language) {
+                  androidx.compose.runtime.CompositionLocalProvider(
+                    com.speakmylife.app.ui.bilingual.LocalBilingual provides
+                        com.speakmylife.app.ui.bilingual.BilingualConfig(
+                            primary = settings.language,
+                            secondary = settings.secondaryLanguage.takeIf { settings.bilingualEnabled }
+                        )
+                  ) {
                     val navController = rememberNavController()
                     val navBackStackEntry by navController.currentBackStackEntryAsState()
                     val currentRoute = navBackStackEntry?.destination?.route
@@ -565,7 +574,8 @@ class MainActivity : ComponentActivity() {
                         }
                     }
             }
-        }
+          }  // LocalBilingual
+                }
     }
 }
 }

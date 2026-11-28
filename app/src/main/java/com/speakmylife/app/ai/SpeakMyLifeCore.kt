@@ -2087,6 +2087,7 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
             AppLanguage.En -> java.util.Locale.ENGLISH
             AppLanguage.Ja -> java.util.Locale.JAPANESE
             AppLanguage.Ko -> java.util.Locale.KOREAN
+            AppLanguage.Ar -> java.util.Locale("ar")
             else -> java.util.Locale("zh", "TW")
         }
         ttsModule.speakInLocale(text, locale)
@@ -2221,6 +2222,7 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
         AppLanguage.En -> "en"
         AppLanguage.Ja -> "ja"
         AppLanguage.Ko -> "ko"
+        AppLanguage.Ar -> "ar"
         else -> "zh"
     }
 
@@ -2402,6 +2404,8 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
     // ─── 設定 ───────────────────────────────────────────────────────────────
 
     fun setTheme(theme: AppTheme) = viewModelScope.launch { settingsRepo.setTheme(theme) }
+    fun setBilingualEnabled(on: Boolean) = viewModelScope.launch { settingsRepo.setBilingualEnabled(on) }
+    fun setSecondaryLanguage(lang: AppLanguage) = viewModelScope.launch { settingsRepo.setSecondaryLanguage(lang) }
     fun setLanguage(lang: AppLanguage) = viewModelScope.launch {
         settingsRepo.setLanguage(lang)
         val baseUrl = settings.value.gptSovitApiBaseUrl.ifBlank { return@launch }

@@ -75,6 +75,7 @@
     <string name="lang_en">English</string>
     <string name="lang_ja">日本語</string>
     <string name="lang_ko">한국어</string>
+    <string name="lang_ar">العربية</string>
     <string name="tts_rate_slow">慢 (0.5x)</string>
     <string name="tts_rate_fast">快 (1.5x)</string>
     <string name="other_autosave_label">復健自動寫日誌</string>
