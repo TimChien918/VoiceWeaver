@@ -1,13 +1,12 @@
 <div align="center">
 
-# 🗣️ 拾語者 Speak My Life
+# 🗣️ 語織者 VoiceWeaver
 
 **中風失語者的 AI 溝通與居家復健系統**
 
-*Speak My Life — AI communication & home rehabilitation for stroke survivors with aphasia*
+***VoiceWeaver: An AI-Assisted Context-Aware Communication and Home Rehabilitation System***
 
-把散落的碎詞拾起，結合所在地點、相機看到的東西與大語言模型，重塑成自然、有溫度的句子——
-由患者本人從三個候選句裡選一句，再用自己的聲音說出來。
+語織者 VoiceWeaver 是為失語症患者設計的 AI 溝通與居家復健系統。系統結合零碎詞語、AAC、GPS／POI、影像情境及眼動操作，產生三個候選語句，由患者本人確認後輸出；並提供語音復健、進度追蹤、危機求助及個人化聲紋，協助患者重新掌握表達主導權。
 
 ![Platform](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)
 ![Web](https://img.shields.io/badge/網頁版-Live-0a84ff)
@@ -24,9 +23,9 @@
 
 </div>
 
-> **關於名稱**：本專案**已全面更名**為 **拾語者 Speak My Life**（繁中介面顯示「拾語者」，英／日／韓介面顯示「Speak My Life」），原名 **VoiceWeaver**。
+> **關於名稱**：本專案的名稱為 **語織者 VoiceWeaver**（英文全名 *VoiceWeaver: An AI-Assisted Context-Aware Communication and Home Rehabilitation System*；繁中介面顯示「語織者」，英／日／韓介面顯示「VoiceWeaver」）。2026-11 起技術名稱改為 **Speak-My-Life**，以下沿用該技術名稱：
 > GitHub repo、Android 套件名／applicationId（`com.speakmylife.app`）、程式類別名（如 `SpeakMyLifeCore`）、Google Drive 雲端曲庫資料夾（`Speak-My-Life/…`）、
-> 網頁版網址與桌面安裝檔檔名都已換成新名字；舊資料會自動搬過去，見〈[從 VoiceWeaver 升級](#從-voiceweaver-升級)〉。
+> 網頁版網址與桌面安裝檔檔名；舊資料會自動搬過去，見〈[從 VoiceWeaver 升級](#從-voiceweaver-升級)〉。
 > 唯一沒改的是 Firebase 專案 ID `voiceweaver-af4da`（Firebase 專案 ID 建立後無法更改，不影響使用）。
 
 ---
@@ -34,7 +33,7 @@
 ## 一句話定位
 
 **讓失語症患者即使「無法說話」，也能「被世界聽見」。**
-拾語者是一套「語意重建引擎」：不只練發音，而是把「想說卻說不出」的零碎詞語，結合情境感知與大語言模型重組成完整句子，
+語織者是一套「語意重建引擎」：不只練發音，而是把「想說卻說不出」的零碎詞語，結合情境感知與大語言模型重組成完整句子，
 把與世界對話的主導權還給中風後的失語症、言語失用症與吶語症患者及其家庭。
 
 ## 設計動機
@@ -49,7 +48,7 @@
 
 ## 三種症狀，三種困境
 
-| 症狀 | 表現 | 拾語者怎麼幫 |
+| 症狀 | 表現 | 語織者怎麼幫 |
 | --- | --- | --- |
 | **失語症（Aphasia）** | 表達性：聽得懂卻說不出來，語句斷斷續續或只剩單字。接受性：聽覺理解受損，說出的內容混亂。綜合性：聽說讀寫皆受影響。 | 碎詞→完整句的語意重組、三個候選句由本人確認、AAC 符號卡、看圖說故事訓練 |
 | **言語失用症（Apraxia of Speech）** | 大腦無法正確排序發音肌肉的動作，發音錯誤或講不出來。 | 點卡即說的 AAC、跟讀復健（錯誤字詞高亮、整段逐句練）、TTS 代為發聲 |
@@ -146,7 +145,7 @@ Firebase 認證 ＋ Firestore 同步層（身分驗證、資料儲存、手機�
 
 ## 功能比較
 
-| 功能項目 | Lingraphica | TD Snap | Constant Therapy | **拾語者** |
+| 功能項目 | Lingraphica | TD Snap | Constant Therapy | **語織者** |
 | --- | :---: | :---: | :---: | :---: |
 | AI 碎詞語意重組 | △ | △ | ✕ | ✓ |
 | GPS／影像情境補位 | ✕ | ✕ | ✕ | ✓ |
@@ -284,7 +283,7 @@ adb shell am start -n com.speakmylife.app/.MainActivity
 
 ## 從 VoiceWeaver 升級
 
-本專案原名 VoiceWeaver，已全面更名為「拾語者 Speak My Life」。舊使用者要做的事：
+本專案的技術名稱（套件名、資料夾、檔名）已從 VoiceWeaver 改為 Speak-My-Life，顯示名稱為「語織者 VoiceWeaver」。舊使用者要做的事：
 
 **需要你自己動手的**
 1. **GitHub repo 改名**（開發者）：到 GitHub 各 repo 的 Settings → General → Repository name，把
@@ -316,7 +315,7 @@ adb shell am start -n com.speakmylife.app/.MainActivity
 ## 🖥 語音中心（macOS / Windows 桌面 App）
 
 自帶 Python 環境的桌面應用（Tkinter），下載 `.dmg`／`.exe` 安裝即用，首次開啟自動解壓環境（約 2GB）。
-視窗標題顯示「拾語者 語音中心」；App 檔名為 `Speak-My-Life語音中心.app`／`Speak-My-Life語音中心.exe`（安裝檔 `Speak-My-Life-語音中心.dmg`）。
+視窗標題顯示「語織者 語音中心」；App 檔名為 `Speak-My-Life語音中心.app`／`Speak-My-Life語音中心.exe`（安裝檔 `Speak-My-Life-語音中心.dmg`）。
 一個視窗管理三個 AI 服務＋手機連線＋雲端曲庫：
 
 | 埠 | 服務 | 說明 |

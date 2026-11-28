@@ -1,6 +1,6 @@
-# Speak My Life Agent Guide
+# VoiceWeaver Agent Guide
 
-> 🏷 **Fully renamed to 「拾語者 Speak My Life」** (2026-11; formerly VoiceWeaver). All names use the new one:
+> 🏷 **Display name: 「語織者 VoiceWeaver」** — full English name *VoiceWeaver: An AI-Assisted Context-Aware Communication and Home Rehabilitation System*; launcher label 語織者 (zh) / VoiceWeaver (others). The technical name stays **Speak-My-Life** (renamed from VoiceWeaver in 2026-11), so identifiers use it:
 > package/applicationId `com.speakmylife.app`, classes `SpeakMyLifeCore`/`SpeakMyLifeScreen`, Drive library folder
 > `Speak-My-Life/…`, repos `TimChien918/Speak-My-Life` and `TimChien918/Speak-My-Life-Web`, `~/Speak-My-Life-電腦端/`,
 > desktop bundle `Speak-My-Life語音中心.app/.exe`, prefixes `sml_`/`SML_`. Old VoiceWeaver data is migrated automatically

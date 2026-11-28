@@ -13,11 +13,11 @@ import kotlinx.coroutines.flow.map
 
 /**
  * 視覺風格。以 name 存進 DataStore，所以**只能新增、不能改名**。
- * Brand（拾語者品牌風）是新使用者的預設，深淺色跟隨系統；其餘四種維持原樣，
+ * Brand（語織者品牌風）是新使用者的預設，深淺色跟隨系統；其餘四種維持原樣，
  * 已經自己選過風格的使用者不受影響。
  */
 enum class AppTheme(val displayName: String) {
-    Brand("拾語者"),
+    Brand("語織者"),
     Tech("科技風"),
     Cute("可愛風"),
     Anime("動漫風"),

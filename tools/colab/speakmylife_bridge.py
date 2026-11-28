@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""拾語者 Speak My Life 雲端橋接（Colab / 任何有 GPU 的機器）。
+"""語織者 VoiceWeaver 雲端橋接（Colab / 任何有 GPU 的機器）。
 
 一個埠同時服務兩種客戶端，共用一條 ngrok/Cloudflare 通道：
 
@@ -531,7 +531,7 @@ class ThreadingServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
 def main():
     n = len(load_models())
     srv = ThreadingServer(("0.0.0.0", BRIDGE_PORT), Handler)
-    print(f"[bridge] 拾語者雲端橋接 :{BRIDGE_PORT} → api_v2 {API_BASE}｜掃到 {n} 個角色", flush=True)
+    print(f"[bridge] 語織者雲端橋接 :{BRIDGE_PORT} → api_v2 {API_BASE}｜掃到 {n} 個角色", flush=True)
     srv.serve_forever()
 
 

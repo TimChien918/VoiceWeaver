@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# 拾語者 Speak My Life 自動化測試操控台（只對 debug 版有效）
+# 語織者 VoiceWeaver 自動化測試操控台（只對 debug 版有效）
 #
 # 用法：
 #   ./tools/sml-test.sh ping

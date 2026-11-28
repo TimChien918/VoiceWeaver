@@ -120,7 +120,7 @@ class ScreenRecordService : Service() {
 
     private fun startInForeground() {
         val n: Notification = Notification.Builder(this, CHANNEL_ID)
-            .setContentTitle(com.speakmylife.app.ui.I18n.tr("拾語者"))
+            .setContentTitle(com.speakmylife.app.ui.I18n.tr("語織者"))
             .setContentText(com.speakmylife.app.ui.I18n.tr("正在錄製功能介紹…"))
             .setSmallIcon(android.R.drawable.presence_video_online)
             .setOngoing(true)
@@ -189,7 +189,7 @@ class ScreenRecordService : Service() {
     /**
      * 把錄好的檔案發布到相簿的 Movies/Speak-My-Life，回使用者看得到的顯示名稱。
      *
-     * 相簿資料夾與檔名跟著產品更名（拾語者 Speak My Life）走：這裡只寫不讀，
+     * 相簿資料夾與檔名沿用技術名稱 Speak-My-Life：這裡只寫不讀，
      * 舊影片留在 Movies/VoiceWeaver 不受影響，改名不會讓任何東西找不到。
      *
      * 放 MediaStore 而不是 Android/data/<套件>/files——後者在檔案管理員裡幾乎找不到，

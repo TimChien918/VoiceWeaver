@@ -9,7 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 
 /**
- * 動態規範（拾語者品牌）。
+ * 動態規範（語織者品牌）。
  *
  * 原則：動畫只做三件事——**回饋**（按到了）、**轉場**（換到哪了）、**引導注意力**（看這裡）。
  * 使用者多是中風後的中高齡患者：太快看不到、太花會分心、彈跳過頭會頭暈，

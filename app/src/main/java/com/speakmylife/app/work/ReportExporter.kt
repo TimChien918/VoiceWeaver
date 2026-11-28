@@ -31,7 +31,7 @@ object ReportExporter {
         return Intent(Intent.ACTION_SEND).apply {
             type = mime
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_SUBJECT, I18n.tr("拾語者 復健成績報告"))
+            putExtra(Intent.EXTRA_SUBJECT, I18n.tr("語織者 復健成績報告"))
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
     }
@@ -105,7 +105,7 @@ object ReportExporter {
             val c = page.canvas
             var y = margin + 10f
             if (pageNo == 1) {
-                c.drawText(I18n.tr("拾語者 復健成績報告"), margin, y, title); y += 30f
+                c.drawText(I18n.tr("語織者 復健成績報告"), margin, y, title); y += 30f
                 c.drawText(I18n.tr("總練習 %1\$d 次    平均 %2\$d / 100").format(sorted.size, avg), margin, y, body); y += 26f
             }
             c.drawText(I18n.tr("時間"), margin, y, head)

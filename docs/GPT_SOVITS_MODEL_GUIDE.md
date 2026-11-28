@@ -1,6 +1,6 @@
-# 拾語者 Speak My Life — GPT-SoVITS 換模型手冊
+# 語織者 VoiceWeaver — GPT-SoVITS 換模型手冊
 
-> 產品已全面更名為「拾語者 Speak My Life」（原名 VoiceWeaver）。舊的 `~/VoiceWeaver-電腦端/`、
+> 產品顯示名稱為「語織者 VoiceWeaver」，資料夾與檔名沿用技術名稱 Speak-My-Life（原名 VoiceWeaver）。舊的 `~/VoiceWeaver-電腦端/`、
 > `voiceweaver_tts_infer.yaml`、`ref_audio/voiceweaver_custom/` 會在第一次啟動新版時自動改名成
 > `~/Speak-My-Life-電腦端/`、`speakmylife_tts_infer.yaml`、`ref_audio/speakmylife_custom/`
 > （資料夾在舊位置留捷徑，舊路徑照樣能用；改名失敗就沿用舊名）。下文的 repo 路徑以
@@ -10,11 +10,11 @@
 > `~/Speak-My-Life-電腦端/GPT-SoVITS/`（conda 環境、miniforge 同樣在 `~/Speak-My-Life-電腦端/` 下）。
 > 你的聲音模型（user_models / *weights*）都已隨資料夾一起搬過去，內容不變。
 
-這份手冊說明如何在拾語者 Speak My Life 中更換 GPT-SoVITS 模型。請只使用你自己錄製、取得明確授權，或 license 明確允許的模型與參考音檔。
+這份手冊說明如何在語織者 VoiceWeaver 中更換 GPT-SoVITS 模型。請只使用你自己錄製、取得明確授權，或 license 明確允許的模型與參考音檔。
 
 ## 目前架構
 
-拾語者的 GPT-SoVITS 分成兩邊：
+語織者的 GPT-SoVITS 分成兩邊：
 
 | 位置 | 功能 |
 | --- | --- |
@@ -29,7 +29,7 @@
 | --- | --- |
 | `tools/GPT-SoVITS/start_api.sh` | 啟動 GPT-SoVITS API |
 | `tools/GPT-SoVITS/stop_api.sh` | 停止 9880 port 上的 API |
-| `tools/GPT-SoVITS/GPT_SoVITS/configs/speakmylife_tts_infer.yaml` | 拾語者預設載入模型 |
+| `tools/GPT-SoVITS/GPT_SoVITS/configs/speakmylife_tts_infer.yaml` | 語織者預設載入模型 |
 | `tools/GPT-SoVITS/ref_audio/myvoice/ref_zh.wav` | 中文參考音檔槽位 |
 | `tools/GPT-SoVITS/ref_audio/myvoice/ref_en.wav` | 英文參考音檔槽位 |
 | `app/src/main/java/com/example/ai/LocalSovitsHelper.kt` | App 端參考音檔路徑與 prompt 文字 |
@@ -367,7 +367,7 @@ const val PROMPT_EN = "..."
 
 ## App 端設定
 
-1. 打開拾語者 App。
+1. 打開語織者 App。
 2. 進入設定。
 3. 開啟開發者模式。
 4. 開啟 GPT-SoVITS 實驗語音。

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Speak My Life</string>
+    <string name="app_name">VoiceWeaver</string>
 
     <string name="nav_main">再構成</string>
     <string name="nav_rehab">リハビリ</string>
@@ -41,7 +41,7 @@
     <string name="section_tts_rate">読み上げ速度</string>
     <string name="section_font_size">文字サイズ</string>
     <string name="section_other">その他</string>
-    <string name="theme_brand">Speak My Life</string>
+    <string name="theme_brand">VoiceWeaver</string>
     <string name="theme_tech">テック</string>
     <string name="theme_cute">かわいい</string>
     <string name="theme_anime">アニメ</string>
