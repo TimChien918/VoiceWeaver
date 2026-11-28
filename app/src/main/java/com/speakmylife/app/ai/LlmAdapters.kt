@@ -117,7 +117,7 @@ object OpenAiCompatAdapter : LlmAdapter {
             .header("Content-Type", "application/json")
             // OpenRouter 要這兩個 header 做來源識別，其他家會忽略，帶著無害
             .header("HTTP-Referer", "https://speakmylife.local")
-            .header("X-Title", "Speak My Life")
+            .header("X-Title", "VoiceWeaver")
             .post(body.toRequestBody(LlmAdapter.JSON))
             .build()
     }

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Speak My Life</string>
+    <string name="app_name">VoiceWeaver</string>
 
     <string name="nav_main">تأليف</string>
     <string name="nav_rehab">التأهيل</string>
@@ -41,7 +41,7 @@
     <string name="section_tts_rate">سرعة الكلام</string>
     <string name="section_font_size">حجم الخط</string>
     <string name="section_other">أخرى</string>
-    <string name="theme_brand">Speak My Life</string>
+    <string name="theme_brand">VoiceWeaver</string>
     <string name="theme_tech">تقني</string>
     <string name="theme_cute">لطيف</string>
     <string name="theme_anime">أنمي</string>

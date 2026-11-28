@@ -39,7 +39,7 @@ val HighContrastPalette = AppPalette(
 )
 
 /**
- * 拾語者品牌風（淺色，預設）：暖米紙底 + 暖白卡片 + logo 深綠為主色、暖黃為 AI／提示色。
+ * 語織者品牌風（淺色，預設）：暖米紙底 + 暖白卡片 + logo 深綠為主色、暖黃為 AI／提示色。
  * 色值與網頁版 style.css 的 :root 對齊（--bg #f7f1e6、--card #fffdf8、--accent #2f6f5e），
  * 兩邊看起來要是同一個產品。
  *
@@ -62,7 +62,7 @@ val BrandDayPalette = AppPalette(
 )
 
 /**
- * 拾語者品牌風（深色）：深綠黑底（不是純黑——純黑配白字在老花眼裡會暈）+ 玉綠主色、暖黃。
+ * 語織者品牌風（深色）：深綠黑底（不是純黑——純黑配白字在老花眼裡會暈）+ 玉綠主色、暖黃。
  * 與網頁版深色模式同色（--bg #0d1512、--card #15201c、--accent-ink #7fcdb3）。
  * 系統切到深色模式時自動換上，見 [MyApplicationTheme]。
  */

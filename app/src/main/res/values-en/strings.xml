@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Speak My Life</string>
+    <string name="app_name">VoiceWeaver</string>
 
     <string name="nav_main">Compose</string>
     <string name="nav_rehab">Rehab</string>
@@ -41,7 +41,7 @@
     <string name="section_tts_rate">Speech Rate</string>
     <string name="section_font_size">Font Size</string>
     <string name="section_other">Other</string>
-    <string name="theme_brand">Speak My Life</string>
+    <string name="theme_brand">VoiceWeaver</string>
     <string name="theme_tech">Tech</string>
     <string name="theme_cute">Cute</string>
     <string name="theme_anime">Anime</string>

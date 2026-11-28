@@ -300,8 +300,8 @@ object DemoController {
     /** 片頭／片尾卡的內容；null＝沒有卡片。 */
     data class TitleCard(val main: String, val sub: String)
 
-    /** 品牌字（標題卡）。旁白裡英日韓只唸 Speak My Life——英文語音碰到漢字會跳過或唸成亂碼。 */
-    private const val BRAND = "拾語者 Speak My Life"
+    /** 品牌字（標題卡）。旁白裡英日韓只唸 VoiceWeaver——英文語音碰到漢字會跳過或唸成亂碼。 */
+    private const val BRAND = "語織者 VoiceWeaver"
 
     /**
      * 這一次演示的語言（"zh"／"en"／"ja"／"ko"）。
@@ -322,7 +322,7 @@ object DemoController {
 
     /**
      * 演示單元。順序＝設計書的敘事線，與網頁版（js/demo.js）同樣七段：
-     *   開場（拾語者是什麼、為誰）→ ① 語意織句與情境補位 → ② 多模態無障礙
+     *   開場（語織者是什麼、為誰）→ ① 語意織句與情境補位 → ② 多模態無障礙
      *   → ③ AI 語音復健與復健軌跡 → ④ 語意防護與危機介入 → ⑤ 擬真聲紋與情感語音 → 收尾。
      * 文字逐句對齊網頁版；每一步的畫面動作都是 App 裡真的存在的畫面或狀態。
      */
@@ -336,7 +336,7 @@ object DemoController {
             "脳卒中後の失語症の方のための AI コミュニケーションと在宅リハビリ",
             "뇌졸중 실어증 환자를 위한 AI 의사소통과 재택 재활")
         return listOf(
-            Unit("intro", "🎬", c("開場：拾語者是什麼", "Opening: what Speak My Life is", "オープニング：拾語者とは", "오프닝: Speak My Life란"), steps = listOf(
+            Unit("intro", "🎬", c("開場：語織者是什麼", "Opening: what VoiceWeaver is", "オープニング：語織者とは", "오프닝: VoiceWeaver란"), steps = listOf(
                 Step(c("全球每年約有一千兩百萬人新發生中風，其中約三成在急性期伴隨失語症。",
                     "Every year about twelve million people have a stroke, and roughly a third of them develop aphasia in the acute phase.",
                     "世界では毎年およそ1,200万人が脳卒中を発症し、その約3割が急性期に失語症を伴います。",
@@ -348,10 +348,10 @@ object DemoController {
                     "실어증, 말실행증, 마비말장애. 하고 싶은 말은 분명한데 입 밖으로 나오지 않습니다."),
                     card = TitleCard(BRAND, c("失語症 · 言語失用症 · 吶語症", "Aphasia · Apraxia of speech · Dysarthria",
                         "失語症 · 発語失行 · 構音障害", "실어증 · 말실행증 · 마비말장애"))),
-                Step(c("拾語者 Speak My Life，是為中風失語者打造的 AI 溝通與居家復健系統。",
-                    "Speak My Life is an AI communication and home-rehabilitation system for stroke survivors with aphasia.",
-                    "拾語者 Speak My Life は、脳卒中後の失語症の方のための AI コミュニケーション・在宅リハビリシステムです。",
-                    "Speak My Life(拾語者)는 뇌졸중 실어증 환자를 위한 AI 의사소통·재택 재활 시스템입니다."),
+                Step(c("語織者 VoiceWeaver，是為中風失語者打造的 AI 溝通與居家復健系統。",
+                    "VoiceWeaver is an AI communication and home-rehabilitation system for stroke survivors with aphasia.",
+                    "語織者 VoiceWeaver は、脳卒中後の失語症の方のための AI コミュニケーション・在宅リハビリシステムです。",
+                    "VoiceWeaver(語織者)는 뇌졸중 실어증 환자를 위한 AI 의사소통·재택 재활 시스템입니다."),
                     card = TitleCard(BRAND, tagline)),
                 Step(c("它把散落的碎詞拾起，重新組成自然、有溫度的句子，再由患者本人確認後說出口。",
                     "It picks up scattered words and weaves them into natural, warm sentences — spoken only after the patient confirms them.",
@@ -553,8 +553,8 @@ object DemoController {
                     "モジュール5、本人そっくりの声。言葉を失うと、自分の声も失ってしまうことが多いのです。",
                     "모듈 5, 실제 같은 목소리. 말을 잃으면 자기 목소리도 함께 잃는 경우가 많습니다."),
                     route = "settings", onStage = { it.openPanel(null); delay(500); it.openPanel("voice") }, stageMs = 500L),
-                Step(c("拾語者用 GPT-SoVITS，從病發前的錄音或家人的聲音，複製出專屬聲音模型，存在使用者自己的 Google Drive。",
-                    "Speak My Life uses GPT-SoVITS to clone a personal voice from recordings made before the stroke, or from a family member, and keeps it in the user's own Google Drive.",
+                Step(c("語織者用 GPT-SoVITS，從病發前的錄音或家人的聲音，複製出專屬聲音模型，存在使用者自己的 Google Drive。",
+                    "VoiceWeaver uses GPT-SoVITS to clone a personal voice from recordings made before the stroke, or from a family member, and keeps it in the user's own Google Drive.",
                     "GPT-SoVITSで、発症前の録音や家族の声から専用の音声モデルを作り、ご本人のGoogleドライブに保存します。",
                     "GPT-SoVITS로 발병 전 녹음이나 가족의 목소리에서 전용 음성 모델을 만들어 사용자 본인의 Google 드라이브에 저장합니다."),
                     holdMs = 600),
@@ -574,8 +574,8 @@ object DemoController {
                     holdMs = 600, stageMs = VOICE_SYNTH_DELAY_MS + 3000L, voiceSample = s.own),
             )),
             Unit("outro", "🏁", c("收尾", "Closing", "エンディング", "마무리"), steps = listOf(
-                Step(c("拾語者：從發聲走向語意重建；AI 協助，但由患者決定；介面隨能力調整；",
-                    "Speak My Life goes beyond pronunciation to rebuilding meaning. AI assists, but the patient decides. The interface adapts to each ability.",
+                Step(c("語織者：從發聲走向語意重建；AI 協助，但由患者決定；介面隨能力調整；",
+                    "VoiceWeaver goes beyond pronunciation to rebuilding meaning. AI assists, but the patient decides. The interface adapts to each ability.",
                     "発声練習から意味の再構築へ。AIは手助けし、決めるのはご本人。画面は能力に合わせて変わります。",
                     "발성을 넘어 의미를 다시 세우고, AI는 돕되 결정은 환자가 하며, 화면은 능력에 맞춰 바뀝니다."),
                     onStage = { it.clear() },
@@ -591,10 +591,10 @@ object DemoController {
                         "Rehab across devices · Progress you can track · Safety and privacy built in",
                         "端末をまたいで続くリハビリ · 経過を追える · 安全とプライバシー",
                         "기기를 넘나드는 재활 · 추적 가능한 과정 · 안전과 개인정보 보호"))),
-                Step(c("讓失語症患者即使無法說話，也能被世界聽見。拾語者 Speak My Life。",
-                    "So that people with aphasia, even when they cannot speak, can still be heard by the world. Speak My Life.",
-                    "失語症の方が、たとえ話せなくても、世界に声を届けられるように。拾語者 Speak My Life。",
-                    "실어증 환자가 말할 수 없어도 세상에 들릴 수 있도록. Speak My Life."),
+                Step(c("讓失語症患者即使無法說話，也能被世界聽見。語織者 VoiceWeaver。",
+                    "So that people with aphasia, even when they cannot speak, can still be heard by the world. VoiceWeaver.",
+                    "失語症の方が、たとえ話せなくても、世界に声を届けられるように。語織者 VoiceWeaver。",
+                    "실어증 환자가 말할 수 없어도 세상에 들릴 수 있도록. VoiceWeaver."),
                     holdMs = 1200,
                     card = TitleCard(BRAND, c("讓失語症患者即使無法說話，也能被世界聽見",
                         "Even without speech, heard by the world",

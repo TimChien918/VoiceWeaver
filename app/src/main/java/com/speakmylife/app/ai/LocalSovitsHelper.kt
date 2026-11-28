@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit
  *
  *   1. 在 Mac/PC 跑 GPT-SoVITS `api_v2.py`。
  *   2. 手機和電腦連同一個 Wi-Fi。
- *   3. 拾語者 App 把「GPT-SoVITS API 位址」設成 `http://電腦IP:9880`。
+ *   3. 語織者 App 把「GPT-SoVITS API 位址」設成 `http://電腦IP:9880`。
  *
  * 這個 helper 提供：
  *  - [pingServer]：探測指定 GPT-SoVITS API 位址是否有伺服器在跑

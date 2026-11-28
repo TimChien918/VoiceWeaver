@@ -2380,7 +2380,7 @@ private fun DiagnosticLogPanel(p: com.speakmylife.app.ui.theme.AppPalette) {
                         android.content.Intent.createChooser(
                             android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(android.content.Intent.EXTRA_SUBJECT, I18n.tr("拾語者") + " " + I18n.tr("診斷日誌"))
+                                putExtra(android.content.Intent.EXTRA_SUBJECT, I18n.tr("語織者") + " " + I18n.tr("診斷日誌"))
                                 putExtra(android.content.Intent.EXTRA_TEXT, text)
                             }, I18n.tr("分享診斷日誌")
                         )

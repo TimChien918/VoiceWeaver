@@ -40,7 +40,7 @@ class DemoScriptTest {
     }
 
     @Test fun `英文旁白不能混進中日韓文字`() {
-        // 英文語音引擎碰到漢字會整段跳過或唸成亂碼（品牌名在英文旁白裡只唸 Speak My Life）
+        // 英文語音引擎碰到漢字會整段跳過或唸成亂碼（品牌名在英文旁白裡只唸 VoiceWeaver）
         DemoController.units("en").flatMap { it.steps }.forEach { s ->
             assertFalse("英文旁白有中日韓文字：${s.cap}", cjk.containsMatchIn(s.cap))
         }
@@ -62,7 +62,7 @@ class DemoScriptTest {
             assertTrue("$l 片頭最後一步要收掉標題卡", intro.steps.last().hideCard)
             val outro = units.first { it.id == "outro" }
             assertTrue(outro.steps.all { it.card != null })
-            assertTrue(outro.steps.last().card!!.main.contains("Speak My Life"))
+            assertTrue(outro.steps.last().card!!.main.contains("VoiceWeaver"))
         }
         assertTrue(DemoController.units("zh").last().steps.last().cap.contains("也能被世界聽見"))
     }

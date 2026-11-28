@@ -120,7 +120,7 @@ fun SpeakMyLifeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        // 拾語者 logo（與網頁版同一個圖形）：絲線在開 App 時「織」進來一次
+                        // 語織者 logo（與網頁版同一個圖形）：絲線在開 App 時「織」進來一次
                         BrandMark(
                             size = 36.dp,
                             contentDescription = stringResource(R.string.app_name)
@@ -1497,7 +1497,7 @@ fun SpeakMyLifeScreen(
                                         OutlinedButton(
                                             onClick = {
                                                 val clip = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                                                clip.setPrimaryClip(android.content.ClipData.newPlainText("Speak My Life", data.reconstructedText))
+                                                clip.setPrimaryClip(android.content.ClipData.newPlainText("VoiceWeaver", data.reconstructedText))
                                             },
                                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                             shape = RoundedCornerShape(10.dp),

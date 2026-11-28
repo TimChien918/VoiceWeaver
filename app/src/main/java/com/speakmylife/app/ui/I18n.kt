@@ -206,7 +206,7 @@ object I18n {
         "切換到識字卡" to arrayOf("Switch to flashcards", "カードに切替", "카드로 전환"),
         "這次有傳達到嗎？" to arrayOf("Did it get through this time?", "今回は伝わった？", "이번엔 전달됐나요?"),
         "已連續 %d 次選錯，再 %d 次將呼叫家屬" to arrayOf("%d wrong picks in a row; %d more will call family", "連続%d回の誤選択、あと%d回で家族に連絡", "연속 %d회 오선택, %d회 더면 가족 호출"),
-        "我目前需要協助，請聯絡我（拾語者 緊急通報）。" to arrayOf("I need help right now, please contact me (Speak My Life alert).", "今すぐ助けが必要です、連絡してください（Speak My Life 通報）。", "지금 도움이 필요해요, 연락해 주세요 (Speak My Life 알림)."),
+        "我目前需要協助，請聯絡我（語織者 緊急通報）。" to arrayOf("I need help right now, please contact me (VoiceWeaver alert).", "今すぐ助けが必要です、連絡してください（VoiceWeaver 通報）。", "지금 도움이 필요해요, 연락해 주세요 (VoiceWeaver 알림)."),
         "搜尋圖卡" to arrayOf("Search cards", "カードを検索", "카드 검색"),
         "全部分類" to arrayOf("All categories", "すべてのカテゴリ", "모든 분류"),
         "基礎溝通" to arrayOf("Basic", "基本コミュニケーション", "기본 소통"),
@@ -293,11 +293,11 @@ object I18n {
             "Restored {n}. Another {total} have text only — record them on this phone to activate.",
             "{n} 件を復元。他に {total} 件はテキストのみ — この端末で録音すると有効になります。",
             "{n}개 복원. 다른 {total}개는 텍스트만 있습니다 — 이 기기에서 녹음하면 활성화됩니다."),
-        // 產品名（更名後）：繁中顯示「拾語者」，英日韓一律用「Speak My Life」。
+        // 產品名（更名後）：繁中顯示「語織者」，英日韓一律用「VoiceWeaver」。
         // 通知標題、Telegram 成績單標題等不走 strings.xml 的地方用這個鍵。
-        "拾語者" to arrayOf("Speak My Life", "Speak My Life", "Speak My Life"),
-        "拾語者 復健成績報告" to arrayOf(
-            "Speak My Life rehab report", "Speak My Life リハビリ成績表", "Speak My Life 재활 리포트"),
+        "語織者" to arrayOf("VoiceWeaver", "VoiceWeaver", "VoiceWeaver"),
+        "語織者 復健成績報告" to arrayOf(
+            "VoiceWeaver rehab report", "VoiceWeaver リハビリ成績表", "VoiceWeaver 재활 리포트"),
         "總練習 {n} 次    平均 {total} / 100" to arrayOf(
             "{n} sessions    average {total} / 100",
             "練習 {n} 回    平均 {total} / 100",
@@ -368,8 +368,8 @@ object I18n {
         // SafetyGuard.EmergencyAlert.toTelegramMessage() 用。
         // 這是發給照顧者的通知，跟著介面語言走——照顧者與使用者共用同一台裝置，
         // 介面語言是目前唯一能拿到的線索。
-        "🆘 拾語者 緊急通報" to arrayOf(
-            "🆘 Speak My Life emergency alert", "🆘 Speak My Life 緊急通報", "🆘 Speak My Life 긴급 알림"),
+        "🆘 語織者 緊急通報" to arrayOf(
+            "🆘 VoiceWeaver emergency alert", "🆘 VoiceWeaver 緊急通報", "🆘 VoiceWeaver 긴급 알림"),
         "使用者輸入觸發危機關鍵字，請立即聯絡。" to arrayOf(
             "The user's input triggered a crisis keyword. Please make contact immediately.",
             "利用者の入力が危機キーワードに該当しました。至急ご連絡ください。",

@@ -23,7 +23,7 @@ fun scaledTypography(scale: Float): Typography {
     val s = scale.coerceIn(0.8f, 1.8f)
     fun size(value: Int) = (value * s).sp
 
-    // 字重層級（拾語者品牌）：標題 Bold → 小標 SemiBold → 內文 Normal → 按鈕 SemiBold。
+    // 字重層級（語織者品牌）：標題 Bold → 小標 SemiBold → 內文 Normal → 按鈕 SemiBold。
     // 中文字在 Medium 跟 Normal 之間幾乎看不出差別，所以層級要拉開到 SemiBold／Bold
     // 才分得出「這是標題」——對閱讀吃力的失語症使用者，層級就是導覽。
 
