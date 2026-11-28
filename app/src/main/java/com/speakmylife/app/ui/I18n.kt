@@ -31,6 +31,7 @@ object I18n {
         AppLanguage.En -> "英文"
         AppLanguage.Ja -> "日文"
         AppLanguage.Ko -> "韓文"
+        AppLanguage.Ar -> "阿拉伯文"
         else           -> "繁體中文"
     }
 
@@ -45,6 +46,7 @@ object I18n {
         AppLanguage.En -> "English"
         AppLanguage.Ja -> "Japanese"
         AppLanguage.Ko -> "Korean"
+        AppLanguage.Ar -> "Arabic"
         else           -> "Traditional Chinese"
     }
 
@@ -61,6 +63,7 @@ object I18n {
         AppLanguage.En -> "IMPORTANT: the \"$field\" value MUST be written in English."
         AppLanguage.Ja -> "重要：「$field」の値は必ず日本語で書いてください。"
         AppLanguage.Ko -> "중요: \"$field\" 값은 반드시 한국어로 작성하세요."
+        AppLanguage.Ar -> "مهم: يجب أن تكون قيمة \"$field\" مكتوبة باللغة العربية."
         else           -> "重要：「$field」的內容必須用繁體中文書寫。"
     }
 
@@ -76,19 +79,32 @@ object I18n {
         val kana = text.any { it in '\u3040'..'\u309f' || it in '\u30a0'..'\u30ff' }
         val hangul = text.any { it in '\uac00'..'\ud7af' || it in '\u1100'..'\u11ff' }
         val han = text.any { it in '\u4e00'..'\u9fff' }
+        val arabic = text.any { it in '\u0600'..'\u06ff' || it in '\u0750'..'\u077f' || it in '\ufb50'..'\ufdff' || it in '\ufe70'..'\ufeff' }
         return when (lang) {
             AppLanguage.En -> !kana && !hangul && !han       // 英文句子不該有漢字假名諺文
             AppLanguage.Ja -> kana || (han && !hangul)       // 日文一定有假名；純漢字也接受
             AppLanguage.Ko -> hangul                         // 韓文一定有諺文
+            AppLanguage.Ar -> arabic && !kana && !hangul && !han  // 阿拉伯文一定有阿拉伯字母
             else           -> han && !kana && !hangul        // 中文要有漢字，不能混假名諺文
         }
     }
 
     /** 取翻譯；繁中或查無 → 回原文。 */
-    fun tr(zh: String): String {
-        if (lang == AppLanguage.ZhTW) return zh
+    fun tr(zh: String): String = trIn(zh, lang)
+
+    /**
+     * 取指定語言的翻譯（不看目前介面語言）。雙語顯示的副語言走這裡。
+     * 阿拉伯文另存一張表（[ArabicStrings]）；查無時先退英文、再退原文——
+     * 對看不懂中文的阿拉伯語使用者，英文比中文有用。
+     */
+    fun trIn(zh: String, language: AppLanguage): String {
+        if (language == AppLanguage.ZhTW) return zh
+        if (language == AppLanguage.Ar) {
+            ArabicStrings.ui[zh]?.takeIf { it.isNotBlank() }?.let { return it }
+            return M[zh]?.getOrNull(0)?.takeIf { it.isNotBlank() } ?: zh
+        }
         val row = M[zh] ?: return zh
-        val i = when (lang) {
+        val i = when (language) {
             AppLanguage.En -> 0
             AppLanguage.Ja -> 1
             AppLanguage.Ko -> 2
@@ -96,6 +112,9 @@ object I18n {
         }
         return row.getOrNull(i)?.takeIf { it.isNotBlank() } ?: zh
     }
+
+    /** 這張表所有的繁中鍵（雙語顯示建反查表用）。 */
+    internal val keys: Set<String> get() = M.keys
 
     // 鍵 = 繁中原文；值 = [en, ja, ko]
     private val M: Map<String, Array<String>> = mapOf(
@@ -187,7 +206,7 @@ object I18n {
         "切換到識字卡" to arrayOf("Switch to flashcards", "カードに切替", "카드로 전환"),
         "這次有傳達到嗎？" to arrayOf("Did it get through this time?", "今回は伝わった？", "이번엔 전달됐나요?"),
         "已連續 %d 次選錯，再 %d 次將呼叫家屬" to arrayOf("%d wrong picks in a row; %d more will call family", "連続%d回の誤選択、あと%d回で家族に連絡", "연속 %d회 오선택, %d회 더면 가족 호출"),
-        "我目前需要協助，請聯絡我（拾語者 緊急通報）。" to arrayOf("I need help right now, please contact me (Speak My Life alert).", "今すぐ助けが必要です、連絡してください（Speak My Life 通報）。", "지금 도움이 필요해요, 연락해 주세요 (Speak My Life 알림)."),
+        "我目前需要協助，請聯絡我（語織者 緊急通報）。" to arrayOf("I need help right now, please contact me (VoiceWeaver alert).", "今すぐ助けが必要です、連絡してください（VoiceWeaver 通報）。", "지금 도움이 필요해요, 연락해 주세요 (VoiceWeaver 알림)."),
         "搜尋圖卡" to arrayOf("Search cards", "カードを検索", "카드 검색"),
         "全部分類" to arrayOf("All categories", "すべてのカテゴリ", "모든 분류"),
         "基礎溝通" to arrayOf("Basic", "基本コミュニケーション", "기본 소통"),
@@ -274,11 +293,11 @@ object I18n {
             "Restored {n}. Another {total} have text only — record them on this phone to activate.",
             "{n} 件を復元。他に {total} 件はテキストのみ — この端末で録音すると有効になります。",
             "{n}개 복원. 다른 {total}개는 텍스트만 있습니다 — 이 기기에서 녹음하면 활성화됩니다."),
-        // 產品名（更名後）：繁中顯示「拾語者」，英日韓一律用「Speak My Life」。
+        // 產品名（更名後）：繁中顯示「語織者」，英日韓一律用「VoiceWeaver」。
         // 通知標題、Telegram 成績單標題等不走 strings.xml 的地方用這個鍵。
-        "拾語者" to arrayOf("Speak My Life", "Speak My Life", "Speak My Life"),
-        "拾語者 復健成績報告" to arrayOf(
-            "Speak My Life rehab report", "Speak My Life リハビリ成績表", "Speak My Life 재활 리포트"),
+        "語織者" to arrayOf("VoiceWeaver", "VoiceWeaver", "VoiceWeaver"),
+        "語織者 復健成績報告" to arrayOf(
+            "VoiceWeaver rehab report", "VoiceWeaver リハビリ成績表", "VoiceWeaver 재활 리포트"),
         "總練習 {n} 次    平均 {total} / 100" to arrayOf(
             "{n} sessions    average {total} / 100",
             "練習 {n} 回    平均 {total} / 100",
@@ -349,8 +368,8 @@ object I18n {
         // SafetyGuard.EmergencyAlert.toTelegramMessage() 用。
         // 這是發給照顧者的通知，跟著介面語言走——照顧者與使用者共用同一台裝置，
         // 介面語言是目前唯一能拿到的線索。
-        "🆘 拾語者 緊急通報" to arrayOf(
-            "🆘 Speak My Life emergency alert", "🆘 Speak My Life 緊急通報", "🆘 Speak My Life 긴급 알림"),
+        "🆘 語織者 緊急通報" to arrayOf(
+            "🆘 VoiceWeaver emergency alert", "🆘 VoiceWeaver 緊急通報", "🆘 VoiceWeaver 긴급 알림"),
         "使用者輸入觸發危機關鍵字，請立即聯絡。" to arrayOf(
             "The user's input triggered a crisis keyword. Please make contact immediately.",
             "利用者の入力が危機キーワードに該当しました。至急ご連絡ください。",
@@ -1728,5 +1747,13 @@ object I18n {
         "中英日韓語音輸入與朗讀" to arrayOf("Speak and listen in 中文 · English · 日本語 · 한국어", "中・英・日・韓の音声入力と読み上げ", "중·영·일·한 음성 입력과 읽기"),
         "雲端同步" to arrayOf("Cloud sync", "クラウド同期", "클라우드 동기화"),
         "Firebase 跨裝置同步" to arrayOf("Firebase sync across devices", "Firebase で端末間同期", "Firebase 기기 간 동기화"),
+
+        // ── 雙語同步顯示 ──
+        "雙語同步顯示" to arrayOf("Bilingual display", "2言語同時表示", "이중 언어 동시 표시"),
+        "主語言（大字）用上面的介面語言；副語言（小字）顯示在下方。" to arrayOf(
+            "The main language (large) is the interface language above; the second language (small) is shown underneath.",
+            "メイン言語（大きい文字）は上で選んだ表示言語、サブ言語（小さい文字）はその下に表示します。",
+            "주 언어(큰 글씨)는 위에서 고른 인터페이스 언어이고, 보조 언어(작은 글씨)는 그 아래에 표시됩니다."),
+        "副語言（小字）" to arrayOf("Second language (small)", "サブ言語（小さい文字）", "보조 언어 (작은 글씨)"),
     )
 }

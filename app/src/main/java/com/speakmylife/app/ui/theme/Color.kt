@@ -10,7 +10,7 @@ val Purple40 = Color(0xFF6650a4)
 val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
 
-// 拾語者 共用配色（三個 Screen 原本各自重複定義，集中至此）
+// 語織者 共用配色（三個 Screen 原本各自重複定義，集中至此）
 val VWDarkBg       = Color(0xFF0F172A)
 val VWSurface      = Color(0xFF1E293B)
 val VWNeonCyan     = Color(0xFF06B6D4)
@@ -20,7 +20,7 @@ val VWDangerRose   = Color(0xFFF43F5E)
 val VWTextLight    = Color(0xFFF1F5F9)
 val VWTextMuted    = Color(0xFF94A3B8)
 
-// ─── 拾語者 Speak My Life 品牌色 ───
+// ─── 語織者 VoiceWeaver 品牌色 ───
 // 取自網頁版 logo：深綠方塊（承載）＋白色對話泡泡（說出口）＋暖黃絲線（把碎詞織成句子）。
 // 只放「品牌原色」；介面要用的明暗變體在 AppPalette.kt 的 BrandDay / BrandNight 推導，
 // 因為原色直接拿來當文字色在淺底上對比不夠（暖黃尤其），要依深淺各調一次。

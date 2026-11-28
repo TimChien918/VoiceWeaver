@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">拾語者</string>
+    <string name="app_name">語織者</string>
 
     <!-- 底部導覽（6 tab 同時顯示，故壓在 2 字內避免 label 截斷） -->
     <string name="nav_main">重組</string>
@@ -44,7 +44,7 @@
     <string name="section_tts_rate">朗讀語速</string>
     <string name="section_font_size">字體大小</string>
     <string name="section_other">其他</string>
-    <string name="theme_brand">拾語者</string>
+    <string name="theme_brand">語織者</string>
     <string name="theme_tech">科技風</string>
     <string name="theme_cute">可愛風</string>
     <string name="theme_anime">動漫風</string>
@@ -75,6 +75,7 @@
     <string name="lang_en">English</string>
     <string name="lang_ja">日本語</string>
     <string name="lang_ko">한국어</string>
+    <string name="lang_ar">العربية</string>
     <string name="tts_rate_slow">慢 (0.5x)</string>
     <string name="tts_rate_fast">快 (1.5x)</string>
     <string name="other_autosave_label">復健自動寫日誌</string>

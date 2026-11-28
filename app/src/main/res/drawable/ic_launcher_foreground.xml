@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  拾語者 Speak My Life logo 前景：白色對話泡泡 + 暖黃絲線（把碎詞拾起、織成句子）。
+  語織者 VoiceWeaver logo 前景：白色對話泡泡 + 暖黃絲線（把碎詞拾起、織成句子）。
   座標沿用網頁版 logo 的 64×64 viewBox，再用 group 縮放並置中到 adaptive icon 的
   66dp 安全區內（任何遮罩形狀都不會切到泡泡角）。
   泡泡裡的三個點用 evenOdd 挖空而不是另外塗綠色：這個檔也被當作 monochrome

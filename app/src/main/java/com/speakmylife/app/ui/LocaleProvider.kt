@@ -11,6 +11,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.speakmylife.app.data.AppLanguage
 import com.speakmylife.app.ui.theme.LocalAppFontScale
 import com.speakmylife.app.ui.theme.linearFontDensity
@@ -43,7 +45,10 @@ fun LocaleProvider(language: AppLanguage, content: @Composable () -> Unit) {
     }
     CompositionLocalProvider(
         LocalContext provides localized,
-        LocalConfiguration provides localized.resources.configuration
+        LocalConfiguration provides localized.resources.configuration,
+        // Compose 的版面方向取自根 view 的設定，不看上面換掉的 LocalConfiguration——
+        // 不明確指定的話阿拉伯文介面仍然是左到右排版。
+        LocalLayoutDirection provides if (language.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     ) {
         content()
     }

@@ -13,23 +13,27 @@ import kotlinx.coroutines.flow.map
 
 /**
  * 視覺風格。以 name 存進 DataStore，所以**只能新增、不能改名**。
- * Brand（拾語者品牌風）是新使用者的預設，深淺色跟隨系統；其餘四種維持原樣，
+ * Brand（語織者品牌風）是新使用者的預設，深淺色跟隨系統；其餘四種維持原樣，
  * 已經自己選過風格的使用者不受影響。
  */
 enum class AppTheme(val displayName: String) {
-    Brand("拾語者"),
+    Brand("語織者"),
     Tech("科技風"),
     Cute("可愛風"),
     Anime("動漫風"),
     Minimal("簡約風")
 }
 
-/** 4 種介面語言 */
+/** 5 種介面語言。阿拉伯文是右到左（RTL）版面，見 [LocaleProvider]。 */
 enum class AppLanguage(val tag: String, val displayName: String) {
     ZhTW("zh-TW", "繁體中文"),
     En("en", "English"),
     Ja("ja", "日本語"),
-    Ko("ko", "한국어")
+    Ko("ko", "한국어"),
+    Ar("ar", "العربية");
+
+    /** 右到左書寫的語言。 */
+    val isRtl: Boolean get() = this == Ar
 }
 
 /** 3 級耗能模式（影響 STT/LLM/相機資源使用）*/
@@ -272,6 +276,13 @@ data class AppSettings(
     val acousticMatchEnabled: Boolean = true,
     /** 高對比模式：純黑底 + 高彩文字，視力弱者用。 */
     val highContrast: Boolean = false,
+    /**
+     * 雙語同步顯示：介面文字以 [language]（主語言）大字顯示，下方再用小字顯示 [secondaryLanguage]。
+     * 給病人與照護者語言不同的情境（例如外籍看護）。
+     */
+    val bilingualEnabled: Boolean = false,
+    /** 雙語顯示的副語言（小字）。跟主語言相同時不會重複顯示。 */
+    val secondaryLanguage: AppLanguage = AppLanguage.ZhTW,
     /** 每日復健提醒開關。 */
     val dailyReminderEnabled: Boolean = false,
     /** 每日提醒時間（24 小時制的小時，0~23）。 */
@@ -393,6 +404,8 @@ class SettingsRepository(private val context: Context) {
         val ShortcutSensitivity = floatPreferencesKey("shortcut_sensitivity")
         val AcousticMatch = booleanPreferencesKey("acoustic_match_enabled")
         val HighContrast        = booleanPreferencesKey("high_contrast")
+        val BilingualEnabled    = booleanPreferencesKey("bilingual_enabled")
+        val SecondaryLanguage   = stringPreferencesKey("secondary_language")
         val DailyReminderEnabled= booleanPreferencesKey("daily_reminder_enabled")
         val DailyReminderHour   = androidx.datastore.preferences.core.intPreferencesKey("daily_reminder_hour")
         val ReportPushFrequency = stringPreferencesKey("report_push_frequency")
@@ -476,6 +489,8 @@ class SettingsRepository(private val context: Context) {
         shortcutSensitivity= this[Keys.ShortcutSensitivity] ?: 1.0f,
         acousticMatchEnabled = this[Keys.AcousticMatch] ?: true,
         highContrast       = this[Keys.HighContrast] ?: false,
+        bilingualEnabled   = this[Keys.BilingualEnabled] ?: false,
+        secondaryLanguage  = runCatching { AppLanguage.valueOf(this[Keys.SecondaryLanguage] ?: AppLanguage.ZhTW.name) }.getOrDefault(AppLanguage.ZhTW),
         dailyReminderEnabled = this[Keys.DailyReminderEnabled] ?: false,
         dailyReminderHour  = this[Keys.DailyReminderHour] ?: 19,
         reportPushFrequency = this[Keys.ReportPushFrequency] ?: "none",
@@ -585,6 +600,8 @@ class SettingsRepository(private val context: Context) {
     suspend fun setCustomAacItems(json: String) = update { it[Keys.CustomAacItems] = json }
     suspend fun setNoseSensitivity(v: Float) = update { it[Keys.NoseSensitivity] = v.coerceIn(0.5f, 2.0f) }
     suspend fun setHighContrast(on: Boolean) = update { it[Keys.HighContrast] = on }
+    suspend fun setBilingualEnabled(on: Boolean) = update { it[Keys.BilingualEnabled] = on }
+    suspend fun setSecondaryLanguage(lang: AppLanguage) = update { it[Keys.SecondaryLanguage] = lang.name }
     suspend fun setDailyReminder(enabled: Boolean, hour: Int) = update {
         it[Keys.DailyReminderEnabled] = enabled
         it[Keys.DailyReminderHour] = hour.coerceIn(0, 23)

@@ -23,6 +23,10 @@ object AacI18n {
     /** 這張卡在目前介面語言下要顯示的字；查無則回原本的繁中詞面。 */
     fun label(item: AacItem, lang: AppLanguage): String {
         if (lang == AppLanguage.ZhTW) return item.label
+        if (lang == AppLanguage.Ar) {
+            com.speakmylife.app.ui.ArabicStrings.aac[item.id]?.takeIf { it.isNotBlank() }?.let { return it }
+            return M[item.id]?.getOrNull(0)?.takeIf { it.isNotBlank() } ?: item.label
+        }
         val row = M[item.id] ?: return item.label
         val i = when (lang) {
             AppLanguage.En -> 0

@@ -16,7 +16,7 @@ class ExampleRobolectricTest {
   fun `read string from context`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val appName = context.getString(R.string.app_name)
-    // 繁中預設「拾語者」，Robolectric 預設 en-US 會取 values-en 的「Speak My Life」
-    assertTrue(appName, appName == "拾語者" || appName == "Speak My Life")
+    // 繁中預設「語織者」，Robolectric 預設 en-US 會取 values-en 的「VoiceWeaver」
+    assertTrue(appName, appName == "語織者" || appName == "VoiceWeaver")
   }
 }

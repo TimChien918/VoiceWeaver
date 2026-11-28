@@ -47,6 +47,9 @@ data class VoskModelSpec(
             com.speakmylife.app.data.AppLanguage.En -> of("vosk-model-small-en-us-0.15", "英文")
             com.speakmylife.app.data.AppLanguage.Ja -> of("vosk-model-small-ja-0.22", "日文")
             com.speakmylife.app.data.AppLanguage.Ko -> of("vosk-model-small-ko-0.22", "韓文")
+            // Vosk 沒有阿拉伯文小模型；mgb2 約 318MB，不內建進 APK，第一次用阿拉伯文辨識時
+            // 才從網路來源下載（同內建檔缺損的自救路徑）。
+            com.speakmylife.app.data.AppLanguage.Ar -> of("vosk-model-ar-mgb2-0.4", "阿拉伯文")
             else -> of("vosk-model-small-cn-0.22", "中文")
         }
 

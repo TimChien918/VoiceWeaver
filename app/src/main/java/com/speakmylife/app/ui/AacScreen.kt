@@ -35,6 +35,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import com.speakmylife.app.ui.bilingual.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -419,7 +420,7 @@ fun AacScreen(viewModel: SpeakMyLifeViewModel) {
                         // SMS Intent（無收件人，由使用者在簡訊 App 中選聯絡人）
                         runCatching {
                             ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:"))
-                                .putExtra("sms_body", I18n.tr("我目前需要協助，請聯絡我（拾語者 緊急通報）。")))
+                                .putExtra("sms_body", I18n.tr("我目前需要協助，請聯絡我（語織者 緊急通報）。")))
                         }
                         viewModel.aacDismissAlert()
                     }) { Text(alertSendSms, color = p.dangerRose) }
