@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local GPT-SoVITS model setup page for Speak My Life (formerly VoiceWeaver).
+"""Local GPT-SoVITS model setup page for VoiceWeaver.
 
 Run from the project root:
     ./tools/GPT-SoVITS/start_model_setup_page.sh
@@ -871,4 +871,4 @@ def conn_state() -> dict:
 # ── 網頁控制中心已移除（2026-06-20）────────────────────────────────────────
 # 本檔現在只當「後端函式庫」供 voice_center_app.py import 重用。
 if __name__ == "__main__":
-    print("此檔已改為後端函式庫；請改用拾語者語音中心 App（voice_center_app.py）。")
+    print("此檔已改為後端函式庫；請改用語織者語音中心 App（voice_center_app.py）。")

@@ -677,10 +677,10 @@ object I18n {
             "Record the screen to a video file", "画面を動画ファイルに録画", "화면을 동영상 파일로 녹화"),
         "把旁白一起錄進影片" to arrayOf(
             "Include the narration in the video", "ナレーションを動画に含める", "내레이션을 영상에 포함"),
-        "Android 規定 App 錄自己的畫面要你同意，會跳出系統視窗。旁白是直接取自 App 自己的音訊，不經過麥克風，所以不會錄到房間裡的聲音。影片會存到 Movies/Speak-My-Life，在相簿裡看得到。" to arrayOf(
-            "Android only lets an app record its own screen with your permission — a system prompt will appear. The narration is taken straight from the app's own audio, not through the microphone, so nothing in the room is recorded.\nThe finished video is saved to Movies/Speak-My-Life and shows up in your gallery.",
-            "Androidではアプリが自分の画面を録画するのに許可が必要で、システムの確認画面が出ます。ナレーションはアプリ自身の音声から直接取得し、マイクは使わないため周囲の音は入りません。\n動画は Movies/Speak-My-Life に保存され、ギャラリーに表示されます。",
-            "Android에서는 앱이 자기 화면을 녹화하려면 권한이 필요해 시스템 창이 나타납니다. 내레이션은 앱 자체 오디오에서 직접 가져오며 마이크를 쓰지 않으므로 주변 소리는 녹음되지 않습니다.\n영상은 Movies/Speak-My-Life에 저장되어 갤러리에 표시됩니다."),
+        "Android 規定 App 錄自己的畫面要你同意，會跳出系統視窗。旁白是直接取自 App 自己的音訊，不經過麥克風，所以不會錄到房間裡的聲音。影片會存到 Movies/VoiceWeaver，在相簿裡看得到。" to arrayOf(
+            "Android only lets an app record its own screen with your permission — a system prompt will appear. The narration is taken straight from the app's own audio, not through the microphone, so nothing in the room is recorded.\nThe finished video is saved to Movies/VoiceWeaver and shows up in your gallery.",
+            "Androidではアプリが自分の画面を録画するのに許可が必要で、システムの確認画面が出ます。ナレーションはアプリ自身の音声から直接取得し、マイクは使わないため周囲の音は入りません。\n動画は Movies/VoiceWeaver に保存され、ギャラリーに表示されます。",
+            "Android에서는 앱이 자기 화면을 녹화하려면 권한이 필요해 시스템 창이 나타납니다. 내레이션은 앱 자체 오디오에서 직접 가져오며 마이크를 쓰지 않으므로 주변 소리는 녹음되지 않습니다.\n영상은 Movies/VoiceWeaver에 저장되어 갤러리에 표시됩니다."),
         "準備旁白中…" to arrayOf("Preparing narration…", "ナレーションを準備中…", "내레이션 준비 중…"),
         "句" to arrayOf("lines", "行", "문장"),
         "停止" to arrayOf("Stop", "停止", "중지"),
@@ -824,7 +824,7 @@ object I18n {
         "ngrok 授權碼" to arrayOf("ngrok authtoken", "ngrok トークン", "ngrok 토큰"),
         "從 dashboard.ngrok.com 複製" to arrayOf("Copy from dashboard.ngrok.com", "dashboard.ngrok.com からコピー", "dashboard.ngrok.com에서 복사"),
         "固定網域（選填，建議）" to arrayOf("Static domain (optional, recommended)", "固定ドメイン（任意・推奨）", "고정 도메인 (선택, 권장)"),
-        "例 speakmylife.ngrok-free.app" to arrayOf("e.g. speakmylife.ngrok-free.app", "例 speakmylife.ngrok-free.app", "예 speakmylife.ngrok-free.app"),
+        "例 voiceweaver.ngrok-free.app" to arrayOf("e.g. voiceweaver.ngrok-free.app", "例 voiceweaver.ngrok-free.app", "예 voiceweaver.ngrok-free.app"),
         "Colab 配對碼" to arrayOf("Colab pairing code", "Colab ペアリングコード", "Colab 페어링 코드"),
         "📋 複製" to arrayOf("📋 Copy", "📋 コピー", "📋 복사"),
         "授權碼只存在你的帳號與一份用配對碼保護的雲端文件。需登入雲端同步才會生效。" to arrayOf(

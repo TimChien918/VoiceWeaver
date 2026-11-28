@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# 拾語者 Speak My Life（原名 VoiceWeaver）更名搬遷——給啟動腳本 source 用。
+# 語織者 VoiceWeaver 識別名搬遷（舊 VoiceWeaver 資料夾 → Speak-My-Life）——給啟動腳本 source 用。
 #   . "$ROOT/sml_migrate.sh"
 # 規則與 sml_migrate.py 相同：先找 ~/Speak-My-Life-電腦端；沒有但有 ~/VoiceWeaver-電腦端
 # → 改名，並在舊位置留捷徑（conda／miniforge 內寫死的舊路徑照樣能用）；

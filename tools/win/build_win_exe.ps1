@@ -1,5 +1,5 @@
 ﻿<#
-  打包拾語者 Speak My Life 語音中心為「單一可執行檔」(.exe) — 自我引導安裝版。
+  打包語織者 VoiceWeaver 語音中心為「單一可執行檔」(.exe) — 自我引導安裝版。
 
   與舊的 build_win.ps1（自帶 conda-pack 環境的 .zip）不同，這個產物是一顆小小的
   PyInstaller exe（約 11MB）：使用者雙擊後，第一次會自動從公開來源下載並安裝 AI 環境
@@ -54,7 +54,7 @@ $args = @(
   '--noupx'
 )
 # 內嵌版本/產品資訊：未簽章 exe 仍可能被 SmartScreen 攔，但「其他資訊」會顯示
-# 「拾語者 語音中心」產品名而非空白檔名，看起來正常許多（詳見 README_WINDOWS.md）。
+# 「語織者 語音中心」產品名而非空白檔名，看起來正常許多（詳見 README_WINDOWS.md）。
 $verFile = Join-Path $WinDir 'version_info.txt'
 if (Test-Path $verFile) { $args += @('--version-file', $verFile) }
 foreach ($d in $addData) { $args += @('--add-data', $d) }

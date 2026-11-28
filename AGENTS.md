@@ -1,12 +1,13 @@
-# Speak My Life Agent Guide
+# VoiceWeaver Agent Guide
 
-> 🏷 **Fully renamed to 「拾語者 Speak My Life」** (2026-11; formerly VoiceWeaver). All names use the new one:
+> 🏷 **Product name: 「語織者 VoiceWeaver」** (zh-TW UI shows 語織者, en/ja/ko show VoiceWeaver). In 2026-11 it was briefly
+> renamed to 「拾語者 Speak My Life」 and then renamed back. User-visible names and URLs are VoiceWeaver again: repos
+> `TimChien918/VoiceWeaver` and `TimChien918/VoiceWeaver-Web`, web app `https://timchien918.github.io/VoiceWeaver-Web/`.
+> Identifiers from the Speak-My-Life period are **intentionally kept** (renaming them again would orphan user data):
 > package/applicationId `com.speakmylife.app`, classes `SpeakMyLifeCore`/`SpeakMyLifeScreen`, Drive library folder
-> `Speak-My-Life/…`, repos `TimChien918/Speak-My-Life` and `TimChien918/Speak-My-Life-Web`, `~/Speak-My-Life-電腦端/`,
-> desktop bundle `Speak-My-Life語音中心.app/.exe`, prefixes `sml_`/`SML_`. Old VoiceWeaver data is migrated automatically
-> (find new → else rename old → rename fails → keep using old; same rule on Android, web, desktop and Colab — desktop/Colab
-> logic lives in `tools/GPT-SoVITS/sml_migrate.py`, tests in `test_sml_migrate.py`). Remaining old names are intentional:
-> Firebase project ID `voiceweaver-af4da` (cannot be changed) and the legacy names the migration code looks for.
+> `Speak-My-Life/…`, `~/Speak-My-Life-電腦端/`, desktop bundle `Speak-My-Life語音中心.app/.exe`, prefixes `sml_`/`SML_`.
+> Older VoiceWeaver-era data is still migrated automatically (find new → else rename old → rename fails → keep using old;
+> logic in `tools/GPT-SoVITS/sml_migrate.py`, tests in `test_sml_migrate.py`). Firebase project ID is `voiceweaver-af4da`.
 
 > 📦 **Computer-side runtime moved out of this project** (2026-06): GPT-SoVITS, the conda
 > env, and miniforge now live in `~/Speak-My-Life-電腦端/` (separate from the Android code).
