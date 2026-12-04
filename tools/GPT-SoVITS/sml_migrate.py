@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""拾語者 Speak My Life（原名 VoiceWeaver）更名後的「舊資料自動搬遷」——電腦端／Colab 共用。
+"""語織者 VoiceWeaver 識別名搬遷（VoiceWeaver → Speak-My-Life 時期的資料夾名）的「舊資料自動搬遷」——電腦端／Colab 共用。
 
 三端（Android、網頁、電腦）同一套規則：
   1. 先找新名字；有就用新的（舊的若也在，一律不動）。

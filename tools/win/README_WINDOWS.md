@@ -1,6 +1,6 @@
-# 拾語者 Speak My Life 語音中心 — Windows 版
+# 語織者 VoiceWeaver 語音中心 — Windows 版
 
-> 產品已全面更名為「拾語者 Speak My Life」（原名 VoiceWeaver）：exe 檔名 `Speak-My-Life語音中心.exe`、
+> 產品名稱為「語織者 VoiceWeaver」（2026-11 曾更名為「拾語者 Speak My Life」，後改回原名；資料夾、檔名等識別名沿用當時的 `Speak-My-Life`／`sml_`，以免舊資料找不到）：exe 檔名 `Speak-My-Life語音中心.exe`、
 > 資料夾 `%LOCALAPPDATA%\Speak-My-Life`。已安裝過舊版的電腦，第一次開新版時會把
 > `%LOCALAPPDATA%\VoiceWeaver` 自動改名過來（舊位置留 junction，不必重裝）；改名失敗就沿用舊資料夾。
 
@@ -118,7 +118,7 @@ pwsh tools\win\build_win_exe.ps1
 第一次執行時可能跳出藍色的 **Microsoft Defender SmartScreen**「已防止某個無法辨識的應用程式啟動」。
 這**不是病毒警告**，而是 Windows 對「**未經程式碼簽章 + 從網路下載**」的 exe 一律先攔。本專案
 未購買程式碼簽章憑證，所以會被歸類為「無法辨識」。exe 已內嵌產品資訊，按「其他資訊」會看到
-產品名稱顯示 **拾語者 語音中心**。處理方式（任選）：
+產品名稱顯示 **語織者 語音中心**。處理方式（任選）：
 
 1. **點過去（一次性）**：按「**其他資訊**」→「**仍要執行**」。
 2. **解除封鎖（讓它不再跳）**：對 exe 按右鍵 →「**內容**」→ 最下面勾「**解除封鎖 (Unblock)**」→ 確定。

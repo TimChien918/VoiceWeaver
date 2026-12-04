@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 打包拾語者 Speak My Life 語音中心為可下載的 .dmg（自帶 Python 環境 + 後端程式碼）。
+# 打包語織者 VoiceWeaver 語音中心為可下載的 .dmg（自帶 Python 環境 + 後端程式碼）。
 #
 # 用法：
 #   tools/dmg/build_dmg.sh
@@ -45,8 +45,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>拾語者 語音中心</string>
-    <key>CFBundleDisplayName</key><string>拾語者 語音中心</string>
+    <key>CFBundleName</key><string>語織者 語音中心</string>
+    <key>CFBundleDisplayName</key><string>語織者 語音中心</string>
     <key>CFBundleIdentifier</key><string>com.speakmylife.voicecenter</string>
     <key>CFBundleVersion</key><string>1.0</string>
     <key>CFBundleShortVersionString</key><string>1.0</string>
@@ -113,7 +113,7 @@ BG="$STAGE/background.png"
 echo "==> 建立「拖到應用程式」安裝 DMG（dmgbuild）"
 rm -f "$OUT_DMG"
 OUT="$OUT_DMG" SET="$DMGDIR/dmgbuild_settings.py" APP_PATH="$APP" BG_PATH="$BG" ICON_PATH="$ICON" \
-  "$PY" -c "import dmgbuild, os; dmgbuild.build_dmg(os.environ['OUT'], '拾語者 語音中心', settings_file=os.environ['SET'])"
+  "$PY" -c "import dmgbuild, os; dmgbuild.build_dmg(os.environ['OUT'], '語織者 語音中心', settings_file=os.environ['SET'])"
 
 echo "==> 完成"
 echo "    $OUT_DMG"

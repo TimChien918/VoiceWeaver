@@ -1185,7 +1185,7 @@ private fun NgrokCloudSection(
             },
             singleLine = true,
             label = { Text(I18n.tr("固定網域（選填，建議）")) },
-            placeholder = { Text(I18n.tr("例 speakmylife.ngrok-free.app")) }
+            placeholder = { Text(I18n.tr("例 voiceweaver.ngrok-free.app")) }
         )
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.weight(1f)) {

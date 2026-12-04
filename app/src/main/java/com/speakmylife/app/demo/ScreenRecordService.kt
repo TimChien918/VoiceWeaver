@@ -164,7 +164,7 @@ class ScreenRecordService : Service() {
         projection = mpm.getMediaProjection(code, data)?.also { it.registerCallback(projectionCallback, null) }
             ?: throw IllegalStateException("拿不到 MediaProjection")
 
-        // 先寫進 App 私有的快取，停止時再複製到相簿看得到的 Movies/Speak-My-Life。
+        // 先寫進 App 私有的快取，停止時再複製到相簿看得到的 Movies/VoiceWeaver。
         // 直接寫 MediaStore 的 fd 也可以，但中途被砍時會留下一個 pending 的空項目
         // 掛在相簿裡；寫本地檔、成功才發布，失敗就什麼都不會出現。
         val f = File(cacheDir, "demo-recording.mp4")
@@ -187,22 +187,22 @@ class ScreenRecordService : Service() {
     }
 
     /**
-     * 把錄好的檔案發布到相簿的 Movies/Speak-My-Life，回使用者看得到的顯示名稱。
+     * 把錄好的檔案發布到相簿的 Movies/VoiceWeaver，回使用者看得到的顯示名稱。
      *
-     * 相簿資料夾與檔名跟著產品更名（語織者 VoiceWeaver）走：這裡只寫不讀，
-     * 舊影片留在 Movies/VoiceWeaver 不受影響，改名不會讓任何東西找不到。
+     * 相簿資料夾與檔名跟著產品名（語織者 VoiceWeaver）走：這裡只寫不讀，
+     * 改名期間錄的舊影片留在 Movies/Speak-My-Life 不受影響，改名不會讓任何東西找不到。
      *
      * 放 MediaStore 而不是 Android/data/<套件>/files——後者在檔案管理員裡幾乎找不到，
      * 而這支影片的用途就是「拿出去給別人看」。
      */
     private fun publish(src: File, stamp: String, suffix: String = ""): String? {
-        val name = "Speak-My-Life-Demo-$stamp$suffix.mp4"
+        val name = "VoiceWeaver-Demo-$stamp$suffix.mp4"
         return runCatching {
             val values = ContentValues().apply {
                 put(MediaStore.Video.Media.DISPLAY_NAME, name)
                 put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Speak-My-Life")
+                    put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/VoiceWeaver")
                     put(MediaStore.Video.Media.IS_PENDING, 1)
                 }
             }
@@ -216,7 +216,7 @@ class ScreenRecordService : Service() {
                 }, null, null)
             }
             src.delete()
-            "Movies/Speak-My-Life/$name"
+            "Movies/VoiceWeaver/$name"
         }.getOrElse {
             Log.e(TAG, "發布到相簿失敗：${it.message}")
             null
