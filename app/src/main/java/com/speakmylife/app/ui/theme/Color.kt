@@ -20,17 +20,17 @@ val VWDangerRose   = Color(0xFFF43F5E)
 val VWTextLight    = Color(0xFFF1F5F9)
 val VWTextMuted    = Color(0xFF94A3B8)
 
-// ─── 語織者 VoiceWeaver 品牌色 ───
-// 取自網頁版 logo：深綠方塊（承載）＋白色對話泡泡（說出口）＋暖黃絲線（把碎詞織成句子）。
-// 只放「品牌原色」；介面要用的明暗變體在 AppPalette.kt 的 BrandDay / BrandNight 推導，
-// 因為原色直接拿來當文字色在淺底上對比不夠（暖黃尤其），要依深淺各調一次。
-val BrandForest     = Color(0xFF2F6F5E)   // logo 深綠
-val BrandForestDeep = Color(0xFF1E4A3F)   // 深綠壓暗：淺色主題的強調文字／按壓態
-val BrandThread     = Color(0xFFFFD27A)   // logo 暖黃絲線
-val BrandThreadDeep = Color(0xFF9A6200)   // 暖黃壓暗：淺底上仍有 4.5:1 的「黃」
-val BrandPaper      = Color(0xFFF7F1E6)   // 淺色底：暖米紙色（同網頁 --bg），比純白不刺眼
-val BrandCard       = Color(0xFFFFFDF8)   // 淺色卡片：暖白（同網頁 --card）
-val BrandForestDark = Color(0xFF163A30)   // 問候卡漸層的深端（同網頁 --brand-900）
-val BrandGold       = Color(0xFFF2B84B)   // 填色用暖黃（同網頁 --gold-500）：主要 CTA 的底色
-val BrandGoldInk    = Color(0xFF3B2A06)   // 暖黃按鈕上的字：7.7:1
-val BrandNight      = Color(0xFF0D1512)   // 深色底：深綠黑（同網頁深色 --bg），不是死黑
+// ─── 語織者 VoiceWeaver 品牌色（1.7.0「晶透」）───
+// 與網頁版 css/glass.css 的晶透 token 同色：花園青綠為主色、暖琥珀為重點色，
+// 淺色是暖白底＋深炭灰字，深色是 OLED 純黑＋柔白字。常數名沿用舊名（Forest/Thread…），
+// 這樣 HomeConsole、LiquidGlass 等既有引用不必逐一改名，換值就一起換成晶透。
+val BrandForest     = Color(0xFF2A7672)   // 主色：花園青綠（--accent）
+val BrandForestDeep = Color(0xFF205A61)   // 青綠壓暗：淺色主題的強調文字／按壓態（--accent-ink）
+val BrandThread     = Color(0xFFF2B75A)   // 暖琥珀（深色主題的 --cta）
+val BrandThreadDeep = Color(0xFF9A5A12)   // 琥珀壓暗：淺底上仍有 4.5:1 的「琥珀字」（--cta-ink）
+val BrandPaper      = Color(0xFFF7F5F0)   // 淺色底：暖白（--bg）
+val BrandCard       = Color(0xFFFDFCFA)   // 淺色卡片（--card）
+val BrandForestDark = Color(0xFF1C444C)   // 問候卡漸層的深端（--hero-b）
+val BrandGold       = Color(0xFFEFB04C)   // 填色用暖琥珀（--cta）：主要 CTA 的底色
+val BrandGoldInk    = Color(0xFF3A2810)   // 琥珀按鈕上的字（--on-cta）
+val BrandNight      = Color(0xFF000000)   // 深色底：OLED 純黑（--bg dark）

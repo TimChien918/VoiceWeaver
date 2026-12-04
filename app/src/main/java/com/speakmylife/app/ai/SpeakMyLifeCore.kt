@@ -15,7 +15,6 @@ import com.speakmylife.app.data.Currency
 import com.speakmylife.app.data.customAmountItem
 import com.speakmylife.app.data.AppLanguage
 import com.speakmylife.app.data.AppSettings
-import com.speakmylife.app.data.AppTheme
 import com.speakmylife.app.data.CameraLens
 import com.speakmylife.app.data.CloudProvider
 import com.speakmylife.app.data.EyeControlMode
@@ -2403,7 +2402,8 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
 
     // ─── 設定 ───────────────────────────────────────────────────────────────
 
-    fun setTheme(theme: AppTheme) = viewModelScope.launch { settingsRepo.setTheme(theme) }
+    fun setDarkMode(mode: com.speakmylife.app.data.DarkMode) = viewModelScope.launch { settingsRepo.setDarkMode(mode) }
+    fun setGlass(on: Boolean) = viewModelScope.launch { settingsRepo.setGlass(on) }
     fun setBilingualEnabled(on: Boolean) = viewModelScope.launch { settingsRepo.setBilingualEnabled(on) }
     fun setSecondaryLanguage(lang: AppLanguage) = viewModelScope.launch { settingsRepo.setSecondaryLanguage(lang) }
     fun setLanguage(lang: AppLanguage) = viewModelScope.launch {
@@ -3475,7 +3475,13 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
 
         override fun setTheme(name: String, highContrast: Boolean) {
             viewModelScope.launch {
-                runCatching { AppTheme.valueOf(name) }.getOrNull()?.let { settingsRepo.setTheme(it) }
+                // 1.7.0 起只有一種外觀：theme 參數改成深淺色（System/Light/Dark）或 glass/solid
+                when (name.lowercase()) {
+                    "glass" -> settingsRepo.setGlass(true)
+                    "solid" -> settingsRepo.setGlass(false)
+                    else -> runCatching { com.speakmylife.app.data.DarkMode.valueOf(name) }.getOrNull()
+                        ?.let { settingsRepo.setDarkMode(it) }
+                }
                 settingsRepo.setHighContrast(highContrast)
             }
         }

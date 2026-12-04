@@ -12,9 +12,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /**
- * 視覺風格。以 name 存進 DataStore，所以**只能新增、不能改名**。
- * Brand（語織者品牌風）是新使用者的預設，深淺色跟隨系統；其餘四種維持原樣，
- * 已經自己選過風格的使用者不受影響。
+ * 舊版的「視覺風格」。1.7.0「晶透」起介面只有一種外觀，不再讓使用者選風格
+ * （外觀只剩 [DarkMode] 深淺色與毛玻璃開關）。保留這個 enum 只為了讀得懂舊的 DataStore 值，
+ * 已經沒有任何畫面使用它；以 name 存進 DataStore，所以**只能新增、不能改名**。
  */
 enum class AppTheme(val displayName: String) {
     Brand("語織者"),
@@ -22,6 +22,15 @@ enum class AppTheme(val displayName: String) {
     Cute("可愛風"),
     Anime("動漫風"),
     Minimal("簡約風")
+}
+
+/**
+ * 1.7.0「晶透」的深淺色：跟隨系統／一律淺色／一律深色。以 name 存進 DataStore，只能新增、不能改名。
+ */
+enum class DarkMode(val displayName: String) {
+    System("跟隨系統"),
+    Light("淺色"),
+    Dark("深色")
 }
 
 /** 5 種介面語言。阿拉伯文是右到左（RTL）版面，見 [LocaleProvider]。 */
@@ -140,6 +149,10 @@ const val MAX_FONT_SCALE = 3.0f
 /** App 全域設定快照（單一資料源，UI 訂閱 [SettingsRepository.settings] 取得即時值）*/
 data class AppSettings(
     val theme: AppTheme = AppTheme.Brand,
+    /** 晶透外觀：深淺色。 */
+    val darkMode: DarkMode = DarkMode.System,
+    /** 晶透外觀：浮在內容上的標題列、導覽列、對話框用毛玻璃（false＝不透明實色）。 */
+    val glass: Boolean = true,
     /** 預設英文：這個 App 以英語使用者為主要對象。 */
     val language: AppLanguage = AppLanguage.En,
     val powerMode: PowerMode = PowerMode.Balanced,
@@ -324,6 +337,8 @@ class SettingsRepository(private val context: Context) {
 
     private object Keys {
         val Theme               = stringPreferencesKey("theme")
+        val DarkMode            = stringPreferencesKey("dark_mode")
+        val Glass               = booleanPreferencesKey("glass")
         val Language            = stringPreferencesKey("language")
         val PowerMode           = stringPreferencesKey("power_mode")
         val CloudProvider       = stringPreferencesKey("cloud_provider")
@@ -417,6 +432,8 @@ class SettingsRepository(private val context: Context) {
 
     private fun Preferences.toSettings() = AppSettings(
         theme         = runCatching { AppTheme.valueOf(this[Keys.Theme] ?: AppTheme.Brand.name) }.getOrDefault(AppTheme.Brand),
+        darkMode      = runCatching { DarkMode.valueOf(this[Keys.DarkMode] ?: DarkMode.System.name) }.getOrDefault(DarkMode.System),
+        glass         = this[Keys.Glass] ?: true,
         language      = runCatching { AppLanguage.valueOf(this[Keys.Language] ?: AppLanguage.En.name) }.getOrDefault(AppLanguage.En),
         powerMode     = runCatching { PowerMode.valueOf(this[Keys.PowerMode] ?: PowerMode.Balanced.name) }.getOrDefault(PowerMode.Balanced),
         cloudProvider = runCatching { CloudProvider.valueOf(this[Keys.CloudProvider] ?: CloudProvider.Auto.name) }.getOrDefault(CloudProvider.Auto),
@@ -499,6 +516,8 @@ class SettingsRepository(private val context: Context) {
     )
 
     suspend fun setTheme(theme: AppTheme)            = update { it[Keys.Theme] = theme.name }
+    suspend fun setDarkMode(mode: DarkMode)          = update { it[Keys.DarkMode] = mode.name }
+    suspend fun setGlass(on: Boolean)                = update { it[Keys.Glass] = on }
     suspend fun setLanguage(lang: AppLanguage)       = update { it[Keys.Language] = lang.name }
     suspend fun setPowerMode(mode: PowerMode)        = update { it[Keys.PowerMode] = mode.name }
     suspend fun setCloudProvider(p: CloudProvider)   = update { it[Keys.CloudProvider] = p.name }

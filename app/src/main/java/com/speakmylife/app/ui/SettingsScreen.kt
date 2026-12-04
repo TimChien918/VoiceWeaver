@@ -46,7 +46,7 @@ import com.speakmylife.app.ai.ModelProbeState
 import com.speakmylife.app.ai.SpeakMyLifeViewModel
 import com.speakmylife.app.data.AppLanguage
 import com.speakmylife.app.data.AppSettings
-import com.speakmylife.app.data.AppTheme
+import com.speakmylife.app.data.DarkMode
 import com.speakmylife.app.data.CloudProvider
 import com.speakmylife.app.data.EyeControlMode
 import com.speakmylife.app.data.GptSovitVoiceMode
@@ -63,7 +63,7 @@ import java.io.File
 
 /**
  * App 全域設定分頁（底部 4th tab）。
- * 區塊：視覺風格 / 耗能模式 / 介面語言 / 朗讀語速 / 字體大小 / 其他。
+ * 區塊：外觀（晶透：深淺色＋毛玻璃）/ 耗能模式 / 介面語言 / 朗讀語速 / 字體大小 / 其他。
  * 所有變更立即寫入 DataStore；主題、語言、語速立即生效（語言透過 LocaleProvider）。
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
@@ -214,7 +214,8 @@ fun SettingsScreen(
         FloatingPanel(title = I18n.tr("外觀"), icon = Icons.Default.Palette, onDismiss = { showAppearance = false }) {
             AppearanceSettingsPanel(
                 settings = settings,
-                onThemeChange = { viewModel.setTheme(it) },
+                onDarkModeChange = { viewModel.setDarkMode(it) },
+                onGlassChange = { viewModel.setGlass(it) },
                 onPickBackground = { backgroundPicker.launch(arrayOf("image/*")) },
                 onClearBackground = { viewModel.setCustomBackgroundUri("") },
                 p = p.iosReadable
@@ -436,20 +437,6 @@ fun SettingsScreen(
 
 // ─── string res 對應 helper ───
 
-private fun themeLabelRes(t: AppTheme) = when (t) {
-    AppTheme.Brand   -> R.string.theme_brand
-    AppTheme.Tech    -> R.string.theme_tech
-    AppTheme.Cute    -> R.string.theme_cute
-    AppTheme.Anime   -> R.string.theme_anime
-    AppTheme.Minimal -> R.string.theme_minimal
-}
-private fun themeBlurbRes(t: AppTheme) = when (t) {
-    AppTheme.Brand   -> R.string.theme_blurb_brand
-    AppTheme.Tech    -> R.string.theme_blurb_tech
-    AppTheme.Cute    -> R.string.theme_blurb_cute
-    AppTheme.Anime   -> R.string.theme_blurb_anime
-    AppTheme.Minimal -> R.string.theme_blurb_minimal
-}
 /**
  * 已存電腦的名稱是「按下＋存目前位址」當下產生並寫進 DataStore 的字串，
  * 所以在中文介面存的機器，之後切到英文介面還是會顯示「電腦 1」。
@@ -529,28 +516,65 @@ private fun FontPresetChip(
     )
 }
 
-/** 「外觀」子頁：佈景主題選色 + 自訂背景圖片。從頂層「一般」卡片的 chevron 進入。 */
+/**
+ * 「外觀」子頁（1.7.0 晶透）：只有深淺色與毛玻璃開關兩件事，加上自訂背景圖片。
+ * 不再讓使用者選「風格」——全 App 一種外觀，青綠＋暖琥珀。從頂層「一般」卡片的 chevron 進入。
+ */
 @Composable
 private fun AppearanceSettingsPanel(
     settings: AppSettings,
-    onThemeChange: (AppTheme) -> Unit,
+    onDarkModeChange: (DarkMode) -> Unit,
+    onGlassChange: (Boolean) -> Unit,
     onPickBackground: () -> Unit,
     onClearBackground: () -> Unit,
     p: com.speakmylife.app.ui.theme.AppPalette
 ) {
     val iosC = currentIosScheme()
-    Section(title = stringResource(R.string.section_theme), icon = Icons.Default.Palette, p = p) {
+    Section(title = I18n.tr("深淺色"), icon = Icons.Default.Contrast, p = p) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            AppTheme.values().forEach { t ->
+            DarkMode.values().forEach { m ->
                 ChoiceRow(
-                    label = stringResource(themeLabelRes(t)),
-                    sub = stringResource(themeBlurbRes(t)),
-                    selected = settings.theme == t,
-                    onClick = { onThemeChange(t) },
+                    label = I18n.tr(m.displayName),
+                    sub = when (m) {
+                        DarkMode.System -> I18n.tr("白天淺色、夜裡深色，跟手機設定走")
+                        DarkMode.Light -> I18n.tr("暖白底、深灰字")
+                        DarkMode.Dark -> I18n.tr("純黑底、柔白字，夜裡不刺眼")
+                    },
+                    selected = settings.darkMode == m,
+                    onClick = { onDarkModeChange(m) },
                     p = p,
-                    icon = Icons.Filled.Palette, iconTint = IosCategory.Purple
+                    icon = when (m) {
+                        DarkMode.System -> Icons.Filled.BrightnessAuto
+                        DarkMode.Light -> Icons.Filled.LightMode
+                        DarkMode.Dark -> Icons.Filled.DarkMode
+                    },
+                    iconTint = IosCategory.Teal
                 )
             }
+        }
+    }
+    Section(title = I18n.tr("毛玻璃"), icon = Icons.Default.BlurOn, p = p) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            ChoiceRow(
+                label = I18n.tr("使用毛玻璃"),
+                sub = I18n.tr("標題列、導覽列與對話框半透明，後面透出柔和的光"),
+                selected = settings.glass,
+                onClick = { onGlassChange(true) },
+                p = p,
+                icon = Icons.Filled.BlurOn, iconTint = IosCategory.Teal
+            )
+            ChoiceRow(
+                label = I18n.tr("不用毛玻璃"),
+                sub = I18n.tr("全部改成實色，字最清楚"),
+                selected = !settings.glass,
+                onClick = { onGlassChange(false) },
+                p = p,
+                icon = Icons.Filled.CropSquare, iconTint = IosCategory.Gray
+            )
+        }
+        if (settings.highContrast) {
+            Text(I18n.tr("高對比模式開啟時，一律使用實色。"), fontSize = 13.sp, color = currentIosScheme().secondary,
+                modifier = Modifier.padding(top = 6.dp))
         }
     }
     Section(title = I18n.tr("自訂背景"), icon = Icons.Default.Image, p = p) {

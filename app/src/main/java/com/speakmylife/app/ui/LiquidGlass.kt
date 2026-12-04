@@ -69,7 +69,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.speakmylife.app.ui.theme.AppPalette
 import com.speakmylife.app.ui.theme.BrandDayPalette
-import com.speakmylife.app.ui.theme.BrandForest
 import com.speakmylife.app.ui.theme.BrandForestDark
 import com.speakmylife.app.ui.theme.BrandGold
 import com.speakmylife.app.ui.theme.BrandNightPalette
@@ -104,14 +103,20 @@ import kotlin.math.sin
 /** 是不是高對比模式（玻璃要退成實色）。 */
 internal val AppPalette.isHighContrast: Boolean get() = this == HighContrastPalette
 
-private val AppPalette.isBrand: Boolean get() = this == BrandDayPalette || this == BrandNightPalette
+private val AppPalette.isBrand: Boolean get() = copy(glass = true).let { it == BrandDayPalette || it == BrandNightPalette }
+
+/** 晶透的「不用毛玻璃」：浮起來的東西改成不透明實色＋一條細框，不畫高光與光暈。 */
+private val AppPalette.solid: Boolean get() = !glass && !isHighContrast
+
+private fun solidHairline(palette: AppPalette): Color =
+    if (palette.isLight) palette.textLight.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.14f)
 
 /**
  * 玻璃的底色。淺色主題用卡片色（暖白）、深色主題用表面色（煙燻）＋ [opacity]。
  * 高對比回傳不透明的表面色。
  */
 fun glassFill(palette: AppPalette, opacity: Float = 0.8f): Color =
-    if (palette.isHighContrast) palette.surface
+    if (palette.isHighContrast || palette.solid) palette.surface
     else palette.surface.copy(alpha = opacity.coerceIn(0f, 1f))
 
 /** 內側高光：上半部從白漸到透明。 */
@@ -143,6 +148,7 @@ fun Modifier.glassDecor(
     rimBottomTint: Color? = null,
 ): Modifier =
     if (palette.isHighContrast) this.border(2.dp, hcBorder, shape)
+    else if (palette.solid) this.border(1.dp, rimBottomTint ?: solidHairline(palette), shape)
     else this
         .background(glassSheen(palette.isLight), shape)
         .border(if (rimBottomTint != null) 1.5.dp else 1.dp, glassRim(palette, rimBottomTint), shape)
@@ -205,6 +211,7 @@ fun Modifier.liquidGlassBar(
     val lineW = if (hc) 2.dp.toPx() else 1.dp.toPx()
     val lineColor = when {
         hc -> palette.textMuted
+        !palette.glass -> solidHairline(palette)
         light -> Color.White.copy(alpha = 0.95f)
         else -> Color.White.copy(alpha = 0.16f)
     }
@@ -212,7 +219,7 @@ fun Modifier.liquidGlassBar(
     val shade = if (light) palette.textLight.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.35f)
     onDrawBehind {
         drawRect(fill)
-        if (!hc) drawRect(sheen)
+        if (!hc && palette.glass) drawRect(sheen)
         when (edge) {
             GlassEdge.Top -> {
                 if (!hc) drawRect(shade, Offset.Zero, Size(size.width, 1.dp.toPx()))
@@ -245,10 +252,10 @@ fun Modifier.liquidGlassBar(
  */
 @Composable
 fun LiquidAmbientBackdrop(palette: AppPalette, modifier: Modifier = Modifier) {
-    if (palette.isHighContrast) return
+    if (palette.isHighContrast || !palette.glass) return
     val reduce = rememberReduceMotion()
     val light = palette.isLight
-    val primary = if (palette.isBrand) (if (light) BrandForest else Color(0xFF3E9C82)) else palette.neonCyan
+    val primary = palette.neonCyan
     val warm = if (palette.isBrand) BrandGold else palette.auraAmber
     Box(modifier) {
         // 右上：主色，給標題列透

@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalDensity
 import kotlin.math.min
 import com.speakmylife.app.data.AppTheme
+import com.speakmylife.app.data.DarkMode
 import com.speakmylife.app.data.MAX_FONT_SCALE
 import com.speakmylife.app.data.MIN_FONT_SCALE
 
@@ -136,7 +137,7 @@ val AppShapes = Shapes(
     extraLarge = RoundedCornerShape(32.dp),
 )
 
-/** 把 [AppTheme] 設定值對應到具體 [AppPalette]（品牌風取淺色版；要跟隨系統深淺用 [MyApplicationTheme]）。 */
+/** 舊版風格對應的色盤（1.7.0 起畫面已不使用，保留給測試與舊資料）。 */
 fun paletteOf(theme: AppTheme): AppPalette = when (theme) {
     AppTheme.Brand   -> BrandDayPalette
     AppTheme.Tech    -> TechPalette
@@ -145,21 +146,26 @@ fun paletteOf(theme: AppTheme): AppPalette = when (theme) {
     AppTheme.Minimal -> MinimalPalette
 }
 
+/**
+ * 1.7.0「晶透」：全 App 只有一種外觀，使用者只調兩件事——深淺色（[darkMode]）與毛玻璃開關（[glass]）。
+ * 不再有「選風格」。高對比永遠優先，蓋過深淺色與毛玻璃（一律實色）。
+ */
 @Composable
 fun MyApplicationTheme(
-    theme: AppTheme = AppTheme.Brand,
+    darkMode: DarkMode = DarkMode.System,
+    glass: Boolean = true,
     fontScale: Float = 1.0f,
     highContrast: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    // 品牌風是唯一跟隨系統深淺色的風格：其他四種的深淺本來就是風格的一部分
-    // （科技風就是黑底），但品牌風要在白天、夜裡都舒服——夜裡起床的患者
-    // 被一整片紙白照到會刺眼。高對比永遠優先，蓋過任何風格與系統設定。
-    val systemDark = isSystemInDarkTheme()
+    val dark = when (darkMode) {
+        DarkMode.System -> isSystemInDarkTheme()
+        DarkMode.Light -> false
+        DarkMode.Dark -> true
+    }
     val palette = when {
         highContrast -> HighContrastPalette
-        theme == AppTheme.Brand -> if (systemDark) BrandNightPalette else BrandDayPalette
-        else -> paletteOf(theme)
+        else -> (if (dark) BrandNightPalette else BrandDayPalette).copy(glass = glass)
     }
     // 深淺由背景亮度決定（可愛風、簡約風、品牌白天版為淺色）；高對比一律深色
     val isLight = !highContrast && palette.isLight

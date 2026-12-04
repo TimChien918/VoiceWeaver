@@ -122,7 +122,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val viewModel: SpeakMyLifeViewModel = viewModel()
             val settings by viewModel.settings.collectAsState()
-            MyApplicationTheme(theme = settings.theme, fontScale = settings.fontScale, highContrast = settings.highContrast) {
+            MyApplicationTheme(darkMode = settings.darkMode, glass = settings.glass, fontScale = settings.fontScale, highContrast = settings.highContrast) {
                 LocaleProvider(language = settings.language) {
                   androidx.compose.runtime.CompositionLocalProvider(
                     com.speakmylife.app.ui.bilingual.LocalBilingual provides

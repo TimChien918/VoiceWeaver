@@ -1755,5 +1755,19 @@ object I18n {
             "メイン言語（大きい文字）は上で選んだ表示言語、サブ言語（小さい文字）はその下に表示します。",
             "주 언어(큰 글씨)는 위에서 고른 인터페이스 언어이고, 보조 언어(작은 글씨)는 그 아래에 표시됩니다."),
         "副語言（小字）" to arrayOf("Second language (small)", "サブ言語（小さい文字）", "보조 언어 (작은 글씨)"),
+        // 1.7.0 晶透：外觀（深淺色＋毛玻璃）
+        "深淺色" to arrayOf("Light & dark", "ライト／ダーク", "라이트/다크"),
+        "跟隨系統" to arrayOf("Match system", "システムに合わせる", "시스템 설정 따름"),
+        "淺色" to arrayOf("Light", "ライト", "라이트"),
+        "深色" to arrayOf("Dark", "ダーク", "다크"),
+        "白天淺色、夜裡深色，跟手機設定走" to arrayOf("Light by day, dark at night — follows your phone", "昼はライト、夜はダーク。端末の設定に合わせます", "낮에는 라이트, 밤에는 다크 — 휴대폰 설정을 따름"),
+        "暖白底、深灰字" to arrayOf("Warm white background, dark grey text", "温かみのある白地に濃いグレーの文字", "따뜻한 흰 배경, 진회색 글자"),
+        "純黑底、柔白字，夜裡不刺眼" to arrayOf("Pure black background, soft white text — easy on the eyes at night", "真っ黒な背景にやわらかい白文字。夜もまぶしくない", "순검정 배경, 부드러운 흰 글자 — 밤에도 눈부시지 않음"),
+        "毛玻璃" to arrayOf("Frosted glass", "すりガラス", "반투명 유리"),
+        "使用毛玻璃" to arrayOf("Use frosted glass", "すりガラスを使う", "반투명 유리 사용"),
+        "標題列、導覽列與對話框半透明，後面透出柔和的光" to arrayOf("Title bar, navigation bar and dialogs are translucent with a soft glow behind", "タイトルバー・ナビゲーション・ダイアログが半透明になり、背後にやわらかな光", "제목 표시줄·탐색 막대·대화상자가 반투명해지고 뒤로 은은한 빛이 비침"),
+        "不用毛玻璃" to arrayOf("No frosted glass", "すりガラスを使わない", "반투명 유리 사용 안 함"),
+        "全部改成實色，字最清楚" to arrayOf("Everything solid — clearest text", "すべて不透明に。文字がいちばん読みやすい", "모두 불투명하게 — 글자가 가장 선명함"),
+        "高對比模式開啟時，一律使用實色。" to arrayOf("While high contrast is on, solid colours are always used.", "ハイコントラスト中は常に不透明になります。", "고대비 모드에서는 항상 불투명하게 표시됩니다.")
     )
 }
