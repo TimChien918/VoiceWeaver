@@ -1,6 +1,6 @@
 # 語織者 VoiceWeaver 語音中心 — Windows 版
 
-> 產品顯示名稱為「語織者 VoiceWeaver」，資料夾與檔名沿用技術名稱 Speak-My-Life（原名 VoiceWeaver）：exe 檔名 `Speak-My-Life語音中心.exe`、
+> 產品名稱為「語織者 VoiceWeaver」（2026-11 曾更名為「拾語者 Speak My Life」，後改回原名；資料夾、檔名等識別名沿用當時的 `Speak-My-Life`／`sml_`，以免舊資料找不到）：exe 檔名 `Speak-My-Life語音中心.exe`、
 > 資料夾 `%LOCALAPPDATA%\Speak-My-Life`。已安裝過舊版的電腦，第一次開新版時會把
 > `%LOCALAPPDATA%\VoiceWeaver` 自動改名過來（舊位置留 junction，不必重裝）；改名失敗就沿用舊資料夾。
 

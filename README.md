@@ -16,17 +16,18 @@
 ![i18n](https://img.shields.io/badge/介面語言-繁中%20%7C%20EN%20%7C%20日%20%7C%20한-ff9500)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
 
-[🌐 網頁版 Live](https://timchien918.github.io/Speak-My-Life-Web/) ·
-[📦 下載安裝檔（Releases）](https://github.com/TimChien918/Speak-My-Life/releases) ·
-[網頁版原始碼](https://github.com/TimChien918/Speak-My-Life-Web) ·
+[🌐 網頁版 Live](https://timchien918.github.io/VoiceWeaver-Web/) ·
+[📦 下載安裝檔（Releases）](https://github.com/TimChien918/VoiceWeaver/releases) ·
+[網頁版原始碼](https://github.com/TimChien918/VoiceWeaver-Web) ·
 [GPT-SoVITS 模型手冊](docs/GPT_SOVITS_MODEL_GUIDE.md)
 
 </div>
 
-> **關於名稱**：本專案的名稱為 **語織者 VoiceWeaver**（英文全名 *VoiceWeaver: An AI-Assisted Context-Aware Communication and Home Rehabilitation System*；繁中介面顯示「語織者」，英／日／韓介面顯示「VoiceWeaver」）。2026-11 起技術名稱改為 **Speak-My-Life**，以下沿用該技術名稱：
-> GitHub repo、Android 套件名／applicationId（`com.speakmylife.app`）、程式類別名（如 `SpeakMyLifeCore`）、Google Drive 雲端曲庫資料夾（`Speak-My-Life/…`）、
-> 網頁版網址與桌面安裝檔檔名；舊資料會自動搬過去，見〈[從 VoiceWeaver 升級](#從-voiceweaver-升級)〉。
-> 唯一沒改的是 Firebase 專案 ID `voiceweaver-af4da`（Firebase 專案 ID 建立後無法更改，不影響使用）。
+> **關於名稱**：本專案名稱為 **語織者 VoiceWeaver**（繁中介面顯示「語織者」，英／日／韓介面顯示「VoiceWeaver」）。
+> 2026-11 曾一度更名為「拾語者 Speak My Life」，現已改回原名；GitHub repo 與網頁版網址也都回到 `VoiceWeaver`／`VoiceWeaver-Web`。
+> 那段期間改過的**內部識別名刻意保留**：Android 套件名／applicationId（`com.speakmylife.app`）、程式類別名（如 `SpeakMyLifeCore`）、
+> Google Drive 雲端曲庫資料夾（`Speak-My-Life/…`）、電腦端資料夾與桌面安裝檔檔名、`sml_` 前綴——再改一次會讓已安裝的 App 變成另一個 App、
+> 曲庫與設定「消失」。詳見〈[名稱與識別名](#名稱與識別名)〉。Firebase 專案 ID 一直是 `voiceweaver-af4da`。
 
 ---
 
@@ -162,9 +163,9 @@ Firebase 認證 ＋ Firestore 同步層（身分驗證、資料儲存、手機�
 
 | 入口 | 說明 | 取得方式 |
 | --- | --- | --- |
-| **📱 Android App** | 完整功能：離線推理、相機、定位、鼻控／眼動、語音復健（含雲端多語跟讀）、GPT-SoVITS 角色語音、雲端曲庫瀏覽與下載 | [Releases](https://github.com/TimChien918/Speak-My-Life/releases) 或自行建置 |
-| **🌐 網頁輕量版** | 純瀏覽器免安裝；三段防呆介面（輕症／中症／重症全螢幕圖卡）；危機介入雙向通報與 App 對齊；可把語音／生圖／文字運算丟給電腦或 Colab 跑 | [直接開啟](https://timchien918.github.io/Speak-My-Life-Web/) |
-| **🖥 語音中心（macOS / Windows）** | 桌面 App：GPT-SoVITS 語音合成、SD-Turbo 生圖、Qwen 文字推論、**雲端曲庫管理（Google Drive）** | [Releases](https://github.com/TimChien918/Speak-My-Life/releases) |
+| **📱 Android App** | 完整功能：離線推理、相機、定位、鼻控／眼動、語音復健（含雲端多語跟讀）、GPT-SoVITS 角色語音、雲端曲庫瀏覽與下載 | [Releases](https://github.com/TimChien918/VoiceWeaver/releases) 或自行建置 |
+| **🌐 網頁輕量版** | 純瀏覽器免安裝；三段防呆介面（輕症／中症／重症全螢幕圖卡）；危機介入雙向通報與 App 對齊；可把語音／生圖／文字運算丟給電腦或 Colab 跑 | [直接開啟](https://timchien918.github.io/VoiceWeaver-Web/) |
+| **🖥 語音中心（macOS / Windows）** | 桌面 App：GPT-SoVITS 語音合成、SD-Turbo 生圖、Qwen 文字推論、**雲端曲庫管理（Google Drive）** | [Releases](https://github.com/TimChien918/VoiceWeaver/releases) |
 | **☁️ Colab GPU（免費算力）** | 免安裝的雲端運算：同一份 Google Drive 曲庫、免費 GPU 跑語音合成，手機／網頁走 ngrok 連線 | [notebook](tools/colab/Speak-My-Life_GPT_SoVITS_Colab.ipynb) |
 
 - 手機、網頁、電腦用**同一個 Google 帳號**登入即互通：API 金鑰／設定雙向同步（Firestore），語音曲庫共用同一個 Drive。
@@ -257,8 +258,8 @@ Google Drive（Speak-My-Life/<語言>/<角色>/）←── 唯一曲庫，登�
 
 ```bash
 # 1. 取得原始碼
-git clone https://github.com/TimChien918/Speak-My-Life.git
-cd Speak-My-Life
+git clone https://github.com/TimChien918/VoiceWeaver.git
+cd VoiceWeaver
 
 # 2. 金鑰：複製範例並填入（.env 已被 gitignore，切勿提交）
 cp .env.example .env
@@ -279,22 +280,25 @@ adb shell am start -n com.speakmylife.app/.MainActivity
 
 > **需要 JDK 17+**。系統 JDK 8 會出現 `Gradle requires JVM 17 or later`，請改用 Android Studio 內建 JBR。
 >
-> **APK 用 debug 簽章發布**：本專案的 release 版本沿用同一把 debug key（非正式上架用金鑰），這樣才能對已安裝的使用者 `adb install -r` 直接覆蓋更新、保留資料，不必解除安裝。**更名後 applicationId 改成 `com.speakmylife.app`，對系統來說是一個全新的 App**：舊的 VoiceWeaver App 不會被覆蓋，兩者會並存（見〈從 VoiceWeaver 升級〉）。
+> **APK 用 debug 簽章發布**：本專案的 release 版本沿用同一把 debug key（非正式上架用金鑰），這樣才能對已安裝的使用者 `adb install -r` 直接覆蓋更新、保留資料，不必解除安裝。**applicationId 自 1.6 起是 `com.speakmylife.app`（改名期間換的，改回名稱後沿用不變）**：更早的舊版 App（`com.aistudio.aphasiaassist.pkztuv`）不會被覆蓋，兩者會並存（見〈名稱與識別名〉）。
 
-## 從 VoiceWeaver 升級
+## 名稱與識別名
 
-本專案的技術名稱（套件名、資料夾、檔名）已從 VoiceWeaver 改為 Speak-My-Life，顯示名稱為「語織者 VoiceWeaver」。舊使用者要做的事：
+產品名稱是「語織者 VoiceWeaver」。2026-11 曾更名為「拾語者 Speak My Life」並把識別名一起換掉，之後名稱改回 VoiceWeaver；
+**使用者看得到的名字與網址已全部改回**，但下列識別名維持 `Speak-My-Life`／`sml_`，因為已經有資料搬過去了，再搬一次風險大於好處。
 
-**需要你自己動手的**
-1. **GitHub repo 改名**（開發者）：到 GitHub 各 repo 的 Settings → General → Repository name，把
-   `TimChien918/VoiceWeaver` 改成 `Speak-My-Life`、`TimChien918/VoiceWeaver-Web` 改成 `Speak-My-Life-Web`
-   （GitHub 會自動把舊網址轉址；本機 clone 可用 `git remote set-url origin https://github.com/TimChien918/Speak-My-Life.git` 更新）。
-   網頁版改名後網址變成 https://timchien918.github.io/Speak-My-Life-Web/ （GitHub Pages 不會替舊網址轉址）。
-2. **Firebase 新增 Android App**（自行建置者）：Firebase Console → 專案設定 → 新增應用程式 → Android，
+**網址**
+- Android repo：https://github.com/TimChien918/VoiceWeaver
+- 網頁版 repo：https://github.com/TimChien918/VoiceWeaver-Web
+- 網頁版：https://timchien918.github.io/VoiceWeaver-Web/
+- 本機 clone 若還指向 `Speak-My-Life`，執行 `git remote set-url origin https://github.com/TimChien918/VoiceWeaver.git`。
+
+**從更早的舊版（`com.aistudio.aphasiaassist.pkztuv`）升級時需要你自己動手的**
+1. **Firebase 新增 Android App**（自行建置者）：Firebase Console → 專案設定 → 新增應用程式 → Android，
    套件名填 `com.speakmylife.app`（並加上簽章 SHA-1，Google 登入需要），下載新的 `google-services.json` 換掉 `app/` 裡舊的。
-3. **新舊 App 並存，需手動移除舊版**：applicationId 從 `com.aistudio.aphasiaassist.pkztuv` 改成 `com.speakmylife.app`，
-   系統把它當成另一個 App，安裝新版不會覆蓋舊版。確認新版設定都回來後，到手機設定把舊的 VoiceWeaver App 解除安裝。
-4. **用同一個 Google 帳號登入新 App**：新 App 讀不到舊 App 的本機資料（Android 的資料夾以套件名區隔），
+2. **新舊 App 並存，需手動移除舊版**：applicationId 從 `com.aistudio.aphasiaassist.pkztuv` 改成 `com.speakmylife.app`，
+   系統把它當成另一個 App，安裝新版不會覆蓋舊版。確認新版設定都回來後，到手機設定把舊的 App 解除安裝。
+3. **用同一個 Google 帳號登入新 App**：新 App 讀不到舊 App 的本機資料（Android 的資料夾以套件名區隔），
    但設定、紀錄都存在 Firebase 雲端——登入同一個 Google 帳號就會同步回來。
 
 **會自動處理的**
@@ -308,9 +312,12 @@ adb shell am start -n com.speakmylife.app/.MainActivity
 - **Colab**：notebook 掛載 Drive 時同樣把 `MyDrive/VoiceWeaver` 改名；Colab Secret 請改名為 `SML_PAIR_CODE`（舊的 `VW_PAIR_CODE` 仍讀得到）。
 - **語音中心**：舊的 `VoiceWeaver語音中心.app`／`.exe` 不會被自動刪除，裝好新版後可自行移除。
 
-**無法改名、但不影響使用的**
-- Firebase 專案 ID `voiceweaver-af4da`：Firebase 專案 ID 建立後永遠不能改（顯示名稱可在 Console 改）。
-  它只出現在設定檔與網址裡，使用者看不到，也不影響任何功能。
+**刻意沿用 `Speak-My-Life`／`sml_` 的識別名**（使用者幾乎看不到，或改了會讓資料找不到）
+- Android 套件名／applicationId `com.speakmylife.app`、類別名 `SpeakMyLifeCore`／`SpeakMyLifeScreen`。
+- Google Drive 曲庫根資料夾 `Speak-My-Life/`、手機同步資料夾 `/sdcard/Speak-My-Life/`、電腦端 `~/Speak-My-Life-電腦端/`、
+  App 資料夾 `…/Speak-My-Life`、`~/.speakmylife`、`speakmylife_tts_infer.yaml`、`sml_*` 設定鍵、`SML_PAIR_CODE`。
+- 語音中心檔名 `Speak-My-Life語音中心.app`／`.exe`、Colab notebook `Speak-My-Life_GPT_SoVITS_Colab.ipynb`、橋接服務名 `speakmylife-bridge`。
+- Firebase 專案 ID `voiceweaver-af4da`（Firebase 專案 ID 建立後無法更改）。
 
 ## 🖥 語音中心（macOS / Windows 桌面 App）
 

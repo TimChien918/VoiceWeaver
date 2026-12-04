@@ -31,6 +31,7 @@ object I18n {
         AppLanguage.En -> "英文"
         AppLanguage.Ja -> "日文"
         AppLanguage.Ko -> "韓文"
+        AppLanguage.Ar -> "阿拉伯文"
         else           -> "繁體中文"
     }
 
@@ -45,6 +46,7 @@ object I18n {
         AppLanguage.En -> "English"
         AppLanguage.Ja -> "Japanese"
         AppLanguage.Ko -> "Korean"
+        AppLanguage.Ar -> "Arabic"
         else           -> "Traditional Chinese"
     }
 
@@ -61,6 +63,7 @@ object I18n {
         AppLanguage.En -> "IMPORTANT: the \"$field\" value MUST be written in English."
         AppLanguage.Ja -> "重要：「$field」の値は必ず日本語で書いてください。"
         AppLanguage.Ko -> "중요: \"$field\" 값은 반드시 한국어로 작성하세요."
+        AppLanguage.Ar -> "مهم: يجب أن تكون قيمة \"$field\" مكتوبة باللغة العربية."
         else           -> "重要：「$field」的內容必須用繁體中文書寫。"
     }
 
@@ -76,19 +79,32 @@ object I18n {
         val kana = text.any { it in '\u3040'..'\u309f' || it in '\u30a0'..'\u30ff' }
         val hangul = text.any { it in '\uac00'..'\ud7af' || it in '\u1100'..'\u11ff' }
         val han = text.any { it in '\u4e00'..'\u9fff' }
+        val arabic = text.any { it in '\u0600'..'\u06ff' || it in '\u0750'..'\u077f' || it in '\ufb50'..'\ufdff' || it in '\ufe70'..'\ufeff' }
         return when (lang) {
             AppLanguage.En -> !kana && !hangul && !han       // 英文句子不該有漢字假名諺文
             AppLanguage.Ja -> kana || (han && !hangul)       // 日文一定有假名；純漢字也接受
             AppLanguage.Ko -> hangul                         // 韓文一定有諺文
+            AppLanguage.Ar -> arabic && !kana && !hangul && !han  // 阿拉伯文一定有阿拉伯字母
             else           -> han && !kana && !hangul        // 中文要有漢字，不能混假名諺文
         }
     }
 
     /** 取翻譯；繁中或查無 → 回原文。 */
-    fun tr(zh: String): String {
-        if (lang == AppLanguage.ZhTW) return zh
+    fun tr(zh: String): String = trIn(zh, lang)
+
+    /**
+     * 取指定語言的翻譯（不看目前介面語言）。雙語顯示的副語言走這裡。
+     * 阿拉伯文另存一張表（[ArabicStrings]）；查無時先退英文、再退原文——
+     * 對看不懂中文的阿拉伯語使用者，英文比中文有用。
+     */
+    fun trIn(zh: String, language: AppLanguage): String {
+        if (language == AppLanguage.ZhTW) return zh
+        if (language == AppLanguage.Ar) {
+            ArabicStrings.ui[zh]?.takeIf { it.isNotBlank() }?.let { return it }
+            return M[zh]?.getOrNull(0)?.takeIf { it.isNotBlank() } ?: zh
+        }
         val row = M[zh] ?: return zh
-        val i = when (lang) {
+        val i = when (language) {
             AppLanguage.En -> 0
             AppLanguage.Ja -> 1
             AppLanguage.Ko -> 2
@@ -96,6 +112,9 @@ object I18n {
         }
         return row.getOrNull(i)?.takeIf { it.isNotBlank() } ?: zh
     }
+
+    /** 這張表所有的繁中鍵（雙語顯示建反查表用）。 */
+    internal val keys: Set<String> get() = M.keys
 
     // 鍵 = 繁中原文；值 = [en, ja, ko]
     private val M: Map<String, Array<String>> = mapOf(
@@ -658,10 +677,10 @@ object I18n {
             "Record the screen to a video file", "画面を動画ファイルに録画", "화면을 동영상 파일로 녹화"),
         "把旁白一起錄進影片" to arrayOf(
             "Include the narration in the video", "ナレーションを動画に含める", "내레이션을 영상에 포함"),
-        "Android 規定 App 錄自己的畫面要你同意，會跳出系統視窗。旁白是直接取自 App 自己的音訊，不經過麥克風，所以不會錄到房間裡的聲音。影片會存到 Movies/Speak-My-Life，在相簿裡看得到。" to arrayOf(
-            "Android only lets an app record its own screen with your permission — a system prompt will appear. The narration is taken straight from the app's own audio, not through the microphone, so nothing in the room is recorded.\nThe finished video is saved to Movies/Speak-My-Life and shows up in your gallery.",
-            "Androidではアプリが自分の画面を録画するのに許可が必要で、システムの確認画面が出ます。ナレーションはアプリ自身の音声から直接取得し、マイクは使わないため周囲の音は入りません。\n動画は Movies/Speak-My-Life に保存され、ギャラリーに表示されます。",
-            "Android에서는 앱이 자기 화면을 녹화하려면 권한이 필요해 시스템 창이 나타납니다. 내레이션은 앱 자체 오디오에서 직접 가져오며 마이크를 쓰지 않으므로 주변 소리는 녹음되지 않습니다.\n영상은 Movies/Speak-My-Life에 저장되어 갤러리에 표시됩니다."),
+        "Android 規定 App 錄自己的畫面要你同意，會跳出系統視窗。旁白是直接取自 App 自己的音訊，不經過麥克風，所以不會錄到房間裡的聲音。影片會存到 Movies/VoiceWeaver，在相簿裡看得到。" to arrayOf(
+            "Android only lets an app record its own screen with your permission — a system prompt will appear. The narration is taken straight from the app's own audio, not through the microphone, so nothing in the room is recorded.\nThe finished video is saved to Movies/VoiceWeaver and shows up in your gallery.",
+            "Androidではアプリが自分の画面を録画するのに許可が必要で、システムの確認画面が出ます。ナレーションはアプリ自身の音声から直接取得し、マイクは使わないため周囲の音は入りません。\n動画は Movies/VoiceWeaver に保存され、ギャラリーに表示されます。",
+            "Android에서는 앱이 자기 화면을 녹화하려면 권한이 필요해 시스템 창이 나타납니다. 내레이션은 앱 자체 오디오에서 직접 가져오며 마이크를 쓰지 않으므로 주변 소리는 녹음되지 않습니다.\n영상은 Movies/VoiceWeaver에 저장되어 갤러리에 표시됩니다."),
         "準備旁白中…" to arrayOf("Preparing narration…", "ナレーションを準備中…", "내레이션 준비 중…"),
         "句" to arrayOf("lines", "行", "문장"),
         "停止" to arrayOf("Stop", "停止", "중지"),
@@ -805,7 +824,7 @@ object I18n {
         "ngrok 授權碼" to arrayOf("ngrok authtoken", "ngrok トークン", "ngrok 토큰"),
         "從 dashboard.ngrok.com 複製" to arrayOf("Copy from dashboard.ngrok.com", "dashboard.ngrok.com からコピー", "dashboard.ngrok.com에서 복사"),
         "固定網域（選填，建議）" to arrayOf("Static domain (optional, recommended)", "固定ドメイン（任意・推奨）", "고정 도메인 (선택, 권장)"),
-        "例 speakmylife.ngrok-free.app" to arrayOf("e.g. speakmylife.ngrok-free.app", "例 speakmylife.ngrok-free.app", "예 speakmylife.ngrok-free.app"),
+        "例 voiceweaver.ngrok-free.app" to arrayOf("e.g. voiceweaver.ngrok-free.app", "例 voiceweaver.ngrok-free.app", "예 voiceweaver.ngrok-free.app"),
         "Colab 配對碼" to arrayOf("Colab pairing code", "Colab ペアリングコード", "Colab 페어링 코드"),
         "📋 複製" to arrayOf("📋 Copy", "📋 コピー", "📋 복사"),
         "授權碼只存在你的帳號與一份用配對碼保護的雲端文件。需登入雲端同步才會生效。" to arrayOf(
@@ -1728,5 +1747,13 @@ object I18n {
         "中英日韓語音輸入與朗讀" to arrayOf("Speak and listen in 中文 · English · 日本語 · 한국어", "中・英・日・韓の音声入力と読み上げ", "중·영·일·한 음성 입력과 읽기"),
         "雲端同步" to arrayOf("Cloud sync", "クラウド同期", "클라우드 동기화"),
         "Firebase 跨裝置同步" to arrayOf("Firebase sync across devices", "Firebase で端末間同期", "Firebase 기기 간 동기화"),
+
+        // ── 雙語同步顯示 ──
+        "雙語同步顯示" to arrayOf("Bilingual display", "2言語同時表示", "이중 언어 동시 표시"),
+        "主語言（大字）用上面的介面語言；副語言（小字）顯示在下方。" to arrayOf(
+            "The main language (large) is the interface language above; the second language (small) is shown underneath.",
+            "メイン言語（大きい文字）は上で選んだ表示言語、サブ言語（小さい文字）はその下に表示します。",
+            "주 언어(큰 글씨)는 위에서 고른 인터페이스 언어이고, 보조 언어(작은 글씨)는 그 아래에 표시됩니다."),
+        "副語言（小字）" to arrayOf("Second language (small)", "サブ言語（小さい文字）", "보조 언어 (작은 글씨)"),
     )
 }

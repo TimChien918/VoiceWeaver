@@ -72,6 +72,7 @@
     <string name="lang_en">English</string>
     <string name="lang_ja">日本語</string>
     <string name="lang_ko">한국어</string>
+    <string name="lang_ar">العربية</string>
     <string name="tts_rate_slow">Slow (0.5x)</string>
     <string name="tts_rate_fast">Fast (1.5x)</string>
     <string name="other_autosave_label">Auto-save rehab logs</string>

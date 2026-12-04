@@ -23,7 +23,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.speakmylife.app.ui.bilingual.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -140,7 +140,7 @@ fun DemoPickerDialog(
                 if (record) {
                     ToggleLine(I18n.tr("把旁白一起錄進影片（同時產生一份無旁白版）"), audio) { audio = it }
                     Text(
-                        I18n.tr("Android 規定 App 錄自己的畫面要你同意，會跳出系統視窗。旁白是直接取自 App 自己的音訊，不經過麥克風，所以不會錄到房間裡的聲音。影片會存到 Movies/Speak-My-Life，在相簿裡看得到。"),
+                        I18n.tr("Android 規定 App 錄自己的畫面要你同意，會跳出系統視窗。旁白是直接取自 App 自己的音訊，不經過麥克風，所以不會錄到房間裡的聲音。影片會存到 Movies/VoiceWeaver，在相簿裡看得到。"),
                         color = Color(0xFF9A9AA4), fontSize = 11.sp,
                         modifier = Modifier.padding(start = 44.dp, bottom = 4.dp)
                     )

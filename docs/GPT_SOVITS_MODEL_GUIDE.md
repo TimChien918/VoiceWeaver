@@ -1,10 +1,10 @@
 # 語織者 VoiceWeaver — GPT-SoVITS 換模型手冊
 
-> 產品顯示名稱為「語織者 VoiceWeaver」，資料夾與檔名沿用技術名稱 Speak-My-Life（原名 VoiceWeaver）。舊的 `~/VoiceWeaver-電腦端/`、
+> 產品名稱為「語織者 VoiceWeaver」（2026-11 曾更名為「拾語者 Speak My Life」，後改回原名；資料夾、檔名等識別名沿用當時的 `Speak-My-Life`／`sml_`，以免舊資料找不到）。舊的 `~/VoiceWeaver-電腦端/`、
 > `voiceweaver_tts_infer.yaml`、`ref_audio/voiceweaver_custom/` 會在第一次啟動新版時自動改名成
 > `~/Speak-My-Life-電腦端/`、`speakmylife_tts_infer.yaml`、`ref_audio/speakmylife_custom/`
 > （資料夾在舊位置留捷徑，舊路徑照樣能用；改名失敗就沿用舊名）。下文的 repo 路徑以
-> `/Users/timchien/AndroidStudioProjects/Speak-My-Life` 為例，請換成你自己 clone 的位置。
+> `/Users/timchien/AndroidStudioProjects/VoiceWeaver` 為例，請換成你自己 clone 的位置。
 
 > 📦 **電腦端已搬出本專案**（2026-06）：本手冊中的 `tools/GPT-SoVITS/` 一律改讀為
 > `~/Speak-My-Life-電腦端/GPT-SoVITS/`（conda 環境、miniforge 同樣在 `~/Speak-My-Life-電腦端/` 下）。
@@ -114,14 +114,14 @@ curl http://127.0.0.1:9880/health
 先啟動 GPT-SoVITS API：
 
 ```bash
-cd /Users/timchien/AndroidStudioProjects/Speak-My-Life
+cd /Users/timchien/AndroidStudioProjects/VoiceWeaver
 ./tools/GPT-SoVITS/start_api.sh
 ```
 
 另開一個終端機啟動設定頁：
 
 ```bash
-cd /Users/timchien/AndroidStudioProjects/Speak-My-Life
+cd /Users/timchien/AndroidStudioProjects/VoiceWeaver
 ./tools/GPT-SoVITS/start_model_setup_page.sh
 ```
 
@@ -164,7 +164,7 @@ afplay /private/tmp/speakmylife_model_setup_test.wav
 建立資料夾：
 
 ```bash
-cd /Users/timchien/AndroidStudioProjects/Speak-My-Life
+cd /Users/timchien/AndroidStudioProjects/VoiceWeaver
 mkdir -p tools/GPT-SoVITS/user_models/MyVoice/GPT_weights_v2
 mkdir -p tools/GPT-SoVITS/user_models/MyVoice/SoVITS_weights_v2
 mkdir -p tools/GPT-SoVITS/user_models/MyVoice/ref_audio
@@ -284,7 +284,7 @@ curl -G --data-urlencode "weights_path=GPT_weights_v2/my_voice.ckpt" \
 停止：
 
 ```bash
-cd /Users/timchien/AndroidStudioProjects/Speak-My-Life
+cd /Users/timchien/AndroidStudioProjects/VoiceWeaver
 ./tools/GPT-SoVITS/stop_api.sh
 ```
 
@@ -310,7 +310,7 @@ curl -sS -X POST http://127.0.0.1:9880/tts \
   -d '{
     "text": "你好，這是自訂模型測試。",
     "text_lang": "zh",
-    "ref_audio_path": "/Users/timchien/AndroidStudioProjects/Speak-My-Life/tools/GPT-SoVITS/ref_audio/myvoice/ref_zh.wav",
+    "ref_audio_path": "/Users/timchien/AndroidStudioProjects/VoiceWeaver/tools/GPT-SoVITS/ref_audio/myvoice/ref_zh.wav",
     "prompt_text": "我的耳目曾经遍及整个大陆，为我探查情报。",
     "prompt_lang": "zh",
     "media_type": "wav",

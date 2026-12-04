@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""語織者 VoiceWeaver 語音中心— Windows / macOS / Linux 原生控制台。"""
+"""語織者 VoiceWeaver 語音中心 — Windows / macOS / Linux 原生控制台。"""
 from __future__ import annotations
 
 import os

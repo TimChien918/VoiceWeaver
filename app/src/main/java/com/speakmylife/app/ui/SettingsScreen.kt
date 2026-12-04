@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import com.speakmylife.app.ui.bilingual.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.focus.onFocusChanged
 import kotlinx.coroutines.launch
@@ -245,6 +246,8 @@ fun SettingsScreen(
             DisplaySettingsPanel(
                 settings = settings,
                 onLanguageChange = { viewModel.setLanguage(it) },
+                onBilingualChange = { viewModel.setBilingualEnabled(it) },
+                onSecondaryLanguageChange = { viewModel.setSecondaryLanguage(it) },
                 onTtsRateChange = { viewModel.setTtsRate(it) },
                 onFontScaleChange = { viewModel.setFontScale(it) },
                 p = p.iosReadable
@@ -475,6 +478,7 @@ private fun langLabelRes(l: AppLanguage) = when (l) {
     AppLanguage.En   -> R.string.lang_en
     AppLanguage.Ja   -> R.string.lang_ja
     AppLanguage.Ko   -> R.string.lang_ko
+    AppLanguage.Ar   -> R.string.lang_ar
 }
 private fun cloudLabelRes(p: CloudProvider) = when (p) {
     CloudProvider.Auto       -> R.string.cloud_auto
@@ -691,6 +695,8 @@ private fun PerformanceSettingsPanel(
 private fun DisplaySettingsPanel(
     settings: AppSettings,
     onLanguageChange: (AppLanguage) -> Unit,
+    onBilingualChange: (Boolean) -> Unit,
+    onSecondaryLanguageChange: (AppLanguage) -> Unit,
     onTtsRateChange: (Float) -> Unit,
     onFontScaleChange: (Float) -> Unit,
     p: com.speakmylife.app.ui.theme.AppPalette
@@ -706,6 +712,31 @@ private fun DisplaySettingsPanel(
                     p = p,
                     icon = Icons.Filled.Language, iconTint = IosCategory.Teal
                 )
+            }
+        }
+    }
+    // 雙語同步顯示：主語言＝上面選的介面語言（大字），副語言小字顯示在下方。
+    Section(title = I18n.tr("雙語同步顯示"), icon = Icons.Default.Language, p = p) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            IosToggleRow(
+                title = I18n.tr("雙語同步顯示"),
+                sub = I18n.tr("主語言（大字）用上面的介面語言；副語言（小字）顯示在下方。"),
+                checked = settings.bilingualEnabled,
+                onChange = onBilingualChange,
+                icon = Icons.Filled.Language, iconTint = IosCategory.Teal
+            )
+            if (settings.bilingualEnabled) {
+                Text(I18n.tr("副語言（小字）"), fontSize = 13.sp, color = p.textMuted)
+                AppLanguage.values().filter { it != settings.language }.forEach { lang ->
+                    ChoiceRow(
+                        label = stringResource(langLabelRes(lang)),
+                        sub = lang.tag,
+                        selected = settings.secondaryLanguage == lang,
+                        onClick = { onSecondaryLanguageChange(lang) },
+                        p = p,
+                        icon = Icons.Filled.Language, iconTint = IosCategory.Teal
+                    )
+                }
             }
         }
     }
@@ -1154,7 +1185,7 @@ private fun NgrokCloudSection(
             },
             singleLine = true,
             label = { Text(I18n.tr("固定網域（選填，建議）")) },
-            placeholder = { Text(I18n.tr("例 speakmylife.ngrok-free.app")) }
+            placeholder = { Text(I18n.tr("例 voiceweaver.ngrok-free.app")) }
         )
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.weight(1f)) {
