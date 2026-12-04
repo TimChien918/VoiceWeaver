@@ -16,8 +16,8 @@ android {
     applicationId = "com.speakmylife.app"
     minSdk = 24
     targetSdk = 36
-    versionCode = 163
-    versionName = "1.6.3"
+    versionCode = 170
+    versionName = "1.7.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
