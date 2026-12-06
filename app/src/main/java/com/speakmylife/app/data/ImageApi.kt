@@ -18,15 +18,6 @@ enum class ImageProvider(
     /** 申請金鑰的說明（UI 提示用）。 */
     val keyHint: String
 ) {
-    LOCAL(
-        // 跟 GPT-SoVITS 一樣在電腦本機運算，手機透過 USB/Wi-Fi 連到 Mac 的 :9881，免任何金鑰。
-        // 端點實際主機由 App 依 GPT-SoVITS 連線設定自動帶入（USB=127.0.0.1、Wi-Fi=Mac IP）。
-        "本機電腦（Mac，免金鑰）",
-        "http://127.0.0.1:9881/generate",
-        "sd-turbo",
-        false,
-        "用電腦本機運算，免金鑰"
-    ),
     GEMINI(
         "Gemini 生圖",
         "https://generativelanguage.googleapis.com/v1beta/models",
@@ -109,6 +100,9 @@ data class ImageApiEntry(
 }
 
 /** 生圖 API 清單的 JSON 編解碼（存成單一 DataStore 字串）。 */
+
+/** 已移除的供應商（需要電腦才能用）。舊資料裡的這幾筆在解碼時丟掉；其他不認得的名字仍走 from() 的安全預設值。 */
+private val REMOVED_PROVIDERS = setOf("LOCAL")
 object ImageApiStore {
     fun encode(list: List<ImageApiEntry>): String =
         JSONArray().apply { list.forEach { put(it.toJson()) } }.toString()
@@ -117,7 +111,10 @@ object ImageApiStore {
         if (json.isBlank()) return emptyList()
         return runCatching {
             val arr = JSONArray(json)
-            (0 until arr.length()).map { ImageApiEntry.fromJson(arr.getJSONObject(it)) }
+            (0 until arr.length()).map { arr.getJSONObject(it) }
+                // 舊版的「本機電腦（Mac）」生圖已移除：存過的那筆直接丟掉，不要被 from() 誤認成 Gemini
+                .filter { it.optString("provider").uppercase() !in REMOVED_PROVIDERS }
+                .map { ImageApiEntry.fromJson(it) }
         }.getOrDefault(emptyList())
     }
 }

@@ -3,8 +3,8 @@ package com.speakmylife.app.ai
 /**
  * Drive 曲庫根資料夾「改名搬遷」的決策邏輯（純函式，不碰網路，方便單元測試）。
  *
- * 產品從 VoiceWeaver 改名為 Speak-My-Life 後，根資料夾也跟著改名。三端（Android、網頁、
- * 電腦端／Colab）用同一套規則：
+ * 產品從 VoiceWeaver 改名為 Speak-My-Life 後，根資料夾也跟著改名。Android 與網頁版
+ * 用同一套規則：
  *  1. 先找新名 `Speak-My-Life` → 有就用（舊的 `VoiceWeaver` 即使也在，也不去動它）。
  *  2. 沒有新的、但有舊的 `VoiceWeaver` → 把舊資料夾**改名**成 `Speak-My-Life`
  *     （drive.file 範圍允許改這個 Google Cloud 專案自己建立的檔案）。

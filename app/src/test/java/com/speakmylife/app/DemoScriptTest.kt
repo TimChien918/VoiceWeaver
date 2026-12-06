@@ -10,7 +10,7 @@ import org.junit.Test
 /**
  * 演示腳本的結構。
  *
- * 演示是在評審面前（或錄影）播的，跟網頁版是同一套七段敘事。這裡釘住三件事：
+ * 演示是在評審面前（或錄影）播的，跟網頁版是同一套敘事（App 沒有需要電腦的「擬真聲紋」那段）。這裡釘住三件事：
  * 段落順序不能被改亂、四種語言每一句都要有旁白（少一句就是一段沉默或一句別的語言）、
  * 片頭片尾的標題卡要在。
  */
@@ -19,10 +19,10 @@ class DemoScriptTest {
     private val langs = listOf("zh", "en", "ja", "ko")
     private val cjk = Regex("[\\u4e00-\\u9fff\\u3040-\\u30ff\\uac00-\\ud7a3]")
 
-    @Test fun `七段依設計書順序`() {
+    @Test fun `六段依設計書順序`() {
         langs.forEach { l ->
             assertEquals(
-                listOf("intro", "semantic", "a11y", "rehab", "crisis", "voice", "outro"),
+                listOf("intro", "semantic", "a11y", "rehab", "crisis", "outro"),
                 DemoController.units(l).map { it.id },
             )
         }

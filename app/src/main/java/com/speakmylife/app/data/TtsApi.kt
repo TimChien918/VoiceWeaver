@@ -10,8 +10,6 @@ import org.json.JSONObject
 enum class TtsApiStyle {
     /** 手機內建 TTS，不連網。 */
     SYSTEM,
-    /** 跑在使用者電腦上的 GPT-SoVITS 聲音克隆（既有流程）。 */
-    GPT_SOVITS,
     /** OpenAI /v1/audio/speech 相容：{model,input,voice}，直接回音檔 bytes。 */
     OPENAI_SPEECH,
     /** ElevenLabs：voiceId 在網址裡，xi-api-key 標頭。 */
@@ -45,8 +43,7 @@ enum class TtsApiStyle {
  * @param multilingual 是否支援中文；不支援中文的（例如純英文 Aura 2）合成中文會失敗，
  *                     排序時會被降權。
  * @param qualityBias 排序偏好修正。免金鑰的選項在通用評分裡本來就加分，但「手機內建語音」
- *                    再免費也不該壓過使用者付錢買的自然聲音，所以給它大幅負分當保底備援；
- *                    GPT-SoVITS 能複製家人的聲音、又免費又不出門，給正分。
+ *                    再免費也不該壓過使用者付錢買的自然聲音，所以給它大幅負分當保底備援。
  */
 enum class TtsProvider(
     val displayName: String,
@@ -67,13 +64,6 @@ enum class TtsProvider(
         "手機內建語音（免金鑰）", "", "", "", TtsApiStyle.SYSTEM, false,
         "手機本身就有，離線可用，最穩但比較機械",
         qualityBias = -100.0
-    ),
-    GPT_SOVITS(
-        // 跟生圖的「本機電腦」同一個模式：模型跑在使用者的 Mac/PC，手機走區網連過去。
-        // 這是唯一能複製家人聲音的選項，所以放在最前面的付費選項之前。
-        "GPT-SoVITS（跑在你的電腦）", "http://127.0.0.1:9880", "", "", TtsApiStyle.GPT_SOVITS, false,
-        "在電腦開 GPT-SoVITS 語音中心，位址改成電腦的區網 IP（例 http://192.168.1.5:9880）",
-        qualityBias = 30.0
     ),
 
     // ── OpenAI /v1/audio/speech 相容陣營 ──────────────────────────────────
@@ -225,6 +215,9 @@ data class TtsApiEntry(
 }
 
 /** 語音合成清單的 JSON 編解碼（存成單一 DataStore 字串）。 */
+
+/** 已移除的供應商（需要電腦才能用）。舊資料裡的這幾筆在解碼時丟掉；其他不認得的名字仍走 from() 的安全預設值。 */
+private val REMOVED_PROVIDERS = setOf("GPT_SOVITS")
 object TtsApiStore {
     fun encode(list: List<TtsApiEntry>): String =
         JSONArray().apply { list.forEach { put(it.toJson()) } }.toString()
@@ -233,7 +226,10 @@ object TtsApiStore {
         if (json.isBlank()) return emptyList()
         return runCatching {
             val arr = JSONArray(json)
-            (0 until arr.length()).map { TtsApiEntry.fromJson(arr.getJSONObject(it)) }
+            (0 until arr.length()).map { arr.getJSONObject(it) }
+                // 舊版的「GPT-SoVITS（跑在你的電腦）」已移除：存過的那筆直接丟掉，不要被 from() 誤認成手機內建
+                .filter { it.optString("provider").uppercase() !in REMOVED_PROVIDERS }
+                .map { TtsApiEntry.fromJson(it) }
         }.getOrDefault(emptyList())
     }
 }

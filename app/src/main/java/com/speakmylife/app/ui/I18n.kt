@@ -669,10 +669,10 @@ object I18n {
         "個單元" to arrayOf("sections", "セクション", "섹션"),
         "旁白與字幕（跟著目前的介面語言）" to arrayOf(
             "Narration + subtitles (in the current interface language)", "ナレーションと字幕（現在の表示言語）", "내레이션 및 자막 (현재 인터페이스 언어)"),
-        "每一句都在開始錄影前先合成好，影片裡不會有等待。電腦用 CPU 跑 GPT-SoVITS 時，第一次每句約 10～30 秒；合成過的會留著，第二次幾乎不用等。" to arrayOf(
-            "Every line is synthesised before recording starts, so the video has no waiting in it. With GPT-SoVITS on a computer CPU that takes roughly 10–30 s per line the first time; lines are cached, so a second run starts almost immediately.",
-            "各行は録画開始前に合成されるため、動画に待ち時間は入りません。GPT-SoVITSをCPUで動かす場合、初回は1行あたり約10〜30秒。合成済みは保持されるので2回目はほぼ待ちません。",
-            "각 문장은 녹화 시작 전에 합성되므로 영상에 대기 시간이 없습니다. 컴퓨터 CPU로 GPT-SoVITS를 돌리면 처음에는 문장당 약 10~30초 걸리며, 합성한 것은 보관되어 두 번째부터는 거의 기다리지 않습니다."),
+        "每一句都在開始錄影前先用雲端語音合成好，影片裡不會有等待。合成過的會留著，第二次幾乎不用等。" to arrayOf(
+            "Every line is synthesised with cloud voice before recording starts, so the video has no waiting in it. Lines are cached, so a second run starts almost immediately.",
+            "各行は録画開始前にクラウド音声で合成されるため、動画に待ち時間は入りません。合成済みは保持されるので2回目はほぼ待ちません。",
+            "각 문장은 녹화 시작 전에 클라우드 음성으로 합성되므로 영상에 대기 시간이 없습니다. 합성한 것은 보관되어 두 번째부터는 거의 기다리지 않습니다."),
         "把畫面錄成影片" to arrayOf(
             "Record the screen to a video file", "画面を動画ファイルに録画", "화면을 동영상 파일로 녹화"),
         "把旁白一起錄進影片" to arrayOf(
@@ -706,14 +706,14 @@ object I18n {
         // 重試三次＋補漏一輪之後還缺，才會看到這則。所以不能只寫「連不到」——
         // 使用者多半已經連上了，缺的是那條線不夠穩。要指出實際該查的地方，
         // 而且要講清楚無線與 Colab 都是可行的（很多人以為只有插線能用）。
-        "旁白錄不起來（{n}/{total} 句）：已重試仍失敗。USB 直連最穩；走 Wi-Fi／Tailscale／Colab 時請確認電腦或 Colab 沒有休眠、位址是 9880（不是 9879），然後再試一次——已經錄好的句子會保留，不用重來。" to arrayOf(
-            "Could not record the narration ({n} of {total} lines) even after retries. A USB connection is the most reliable; over Wi-Fi, Tailscale or Colab, check that the computer or Colab session has not gone to sleep and that the port is 9880 (not 9879), then try again — lines already recorded are kept, so you do not start over.",
-            "ナレーションを録音できません（{n}/{total} 行）：再試行しても失敗しました。USB 直結が最も安定します。Wi-Fi／Tailscale／Colab の場合は、PC や Colab がスリープしていないか、ポートが 9880（9879 ではない）かを確認して再試行してください。録音済みの行は保持されるのでやり直しにはなりません。",
-            "내레이션을 녹음할 수 없습니다({n}/{total} 문장): 재시도해도 실패했습니다. USB 직결이 가장 안정적입니다. Wi-Fi／Tailscale／Colab을 쓸 때는 컴퓨터나 Colab 세션이 절전에 들어가지 않았는지, 포트가 9880(9879 아님)인지 확인한 뒤 다시 시도하세요. 이미 녹음된 문장은 유지되므로 처음부터 다시 하지 않아도 됩니다."),
-        "電腦端語音（GPT-SoVITS）沒有啟用，旁白合不出來，按下開始會直接中止。請先到設定把電腦端語音打開並連上，或把「旁白與字幕」關掉改錄無旁白版。" to arrayOf(
-            "Computer voice (GPT-SoVITS) is off, so the narration can't be synthesised and the demo will stop as soon as you press Start. Turn on and connect the computer voice in Settings first, or switch off “Narration + subtitles” to record without narration.",
-            "PC音声（GPT-SoVITS）が無効なため、ナレーションを合成できず、開始を押すとすぐに中止されます。先に設定でPC音声を有効にして接続するか、「ナレーションと字幕」をオフにしてナレーションなしで録画してください。",
-            "컴퓨터 음성(GPT-SoVITS)이 꺼져 있어 내레이션을 합성할 수 없으므로 시작을 누르면 바로 중단됩니다. 먼저 설정에서 컴퓨터 음성을 켜고 연결하거나, “내레이션 및 자막”을 끄고 내레이션 없이 녹화하세요."),
+        "旁白錄不起來（{n}/{total} 句）：已重試仍失敗。請確認網路連線與「API 金鑰管理 → 語音合成」的設定，然後再試一次——已經錄好的句子會保留，不用重來。" to arrayOf(
+            "Could not record the narration ({n} of {total} lines) even after retries. Check your network connection and the settings under “API key management → Speech synthesis”, then try again — lines already recorded are kept, so you do not start over.",
+            "ナレーションを録音できません（{n}/{total} 行）：再試行しても失敗しました。ネットワーク接続と「API キー管理 → 音声合成」の設定を確認して再試行してください。録音済みの行は保持されるのでやり直しにはなりません。",
+            "내레이션을 녹음할 수 없습니다({n}/{total} 문장): 재시도해도 실패했습니다. 네트워크 연결과 “API 키 관리 → 음성 합성” 설정을 확인한 뒤 다시 시도하세요. 이미 녹음된 문장은 유지되므로 처음부터 다시 하지 않아도 됩니다."),
+        "還沒有可用的雲端語音，旁白合不出來，按下開始會直接中止。請先到「API 金鑰管理 → 語音合成」加入一家雲端語音，或把「旁白與字幕」關掉改錄無旁白版。" to arrayOf(
+            "No cloud voice is set up yet, so the narration can't be synthesised and the demo will stop as soon as you press Start. Add a cloud voice under “API key management → Speech synthesis” first, or switch off “Narration + subtitles” to record without narration.",
+            "利用できるクラウド音声がないため、ナレーションを合成できず、開始を押すとすぐに中止されます。先に「API キー管理 → 音声合成」でクラウド音声を追加するか、「ナレーションと字幕」をオフにしてナレーションなしで録画してください。",
+            "사용할 수 있는 클라우드 음성이 없어 내레이션을 합성할 수 없으므로 시작을 누르면 바로 중단됩니다. 먼저 “API 키 관리 → 음성 합성”에서 클라우드 음성을 추가하거나, “내레이션 및 자막”을 끄고 내레이션 없이 녹화하세요."),
         "開始" to arrayOf("Start", "開始", "시작"),
         "常用" to arrayOf("For you", "よく使う", "자주 사용"),
         "語音復健" to arrayOf("Rehab", "発話リハビリ", "언어 재활"),
@@ -814,7 +814,7 @@ object I18n {
         "意圖確認大圖卡" to arrayOf("Big intent-confirm card", "意図確認の大カード", "의도 확인 큰 카드"),
         "組句後跳出大圖卡供確認。" to arrayOf("Shows a big card to confirm after composing.", "文の生成後に大カードで確認。", "문장 구성 후 큰 카드로 확인."),
         "AI 生成專屬圖" to arrayOf("AI-generated image", "AI 生成画像", "AI 생성 이미지"),
-        "需搭配電腦生圖服務。" to arrayOf("Requires the PC image service.", "PC の画像生成サービスが必要。", "PC 이미지 생성 서비스 필요."),
+        "需先在 API 金鑰管理設定生圖服務。" to arrayOf("Set up an image service in API key management first.", "先に API キー管理で画像生成サービスを設定してください。", "먼저 API 키 관리에서 이미지 생성 서비스를 설정하세요."),
         "可依句子自動切換中英文樣本。" to arrayOf("Auto-switches CN/EN samples by sentence.", "文に応じて中英サンプルを自動切替。", "문장에 따라 중/영 샘플 자동 전환."),
         "☁️ 用 Colab 免費 GPU（ngrok 通道）" to arrayOf("☁️ Free Colab GPU (ngrok tunnel)", "☁️ Colab 無料 GPU（ngrok トンネル）", "☁️ Colab 무료 GPU (ngrok 터널)"),
         "用 Colab 免費 GPU 跑語音合成時填 ngrok 授權碼。存到雲端後，Colab 用下方配對碼自動取用，授權碼不必貼進 Colab。" to arrayOf(

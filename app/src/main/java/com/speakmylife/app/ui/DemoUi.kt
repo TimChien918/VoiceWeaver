@@ -54,7 +54,7 @@ import com.speakmylife.app.demo.DemoController
  */
 @Composable
 fun DemoPickerDialog(
-    /** 電腦端 GPT-SoVITS 有沒有開起來。沒有的話旁白就不是使用者自己的聲音。 */
+    /** 有沒有可用的雲端語音。沒有的話旁白合不出來。 */
     voiceReady: Boolean = true,
     onDismiss: () -> Unit,
     onStart: (ids: Set<String>, narrate: Boolean, record: Boolean, audio: Boolean) -> Unit,
@@ -118,20 +118,17 @@ fun DemoPickerDialog(
                 ToggleLine(I18n.tr("旁白與字幕（跟著目前的介面語言）"), narrate) { narrate = it }
                 if (narrate) {
                     Text(
-                        I18n.tr("每一句都在開始錄影前先合成好，影片裡不會有等待。電腦用 CPU 跑 GPT-SoVITS 時，第一次每句約 10～30 秒；合成過的會留著，第二次幾乎不用等。"),
+                        I18n.tr("每一句都在開始錄影前先用雲端語音合成好，影片裡不會有等待。合成過的會留著，第二次幾乎不用等。"),
                         color = Color(0xFF9A9AA4), fontSize = 11.sp,
                         modifier = Modifier.padding(start = 44.dp, bottom = 4.dp)
                     )
                 }
                 if (narrate && !voiceReady) {
-                    // ⚠️ 這裡以前寫「旁白會用手機的系統語音唸」——**那不是實際行為**。
-                    // 旁白是錄影前先合成好的，而預熱那條路在 GPT-SoVITS 沒開時直接
-                    // 就回來了（TtsModule 的 prewarmOnly && !gptSovitEnabled），
-                    // 於是一句都錄不到 → DemoController 判定 missing > 0 → **整個演示不會開始**，
-                    // 只跳一個 Toast。照舊文字理解的人會以為「音色差一點但還是能錄」，
-                    // 按下開始卻什麼都沒發生。
+                    // 旁白是錄影前先用雲端語音合成好的；沒有雲端語音就一句都錄不到 →
+                    // DemoController 判定 missing > 0 → **整個演示不會開始**，只跳一個 Toast。
+                    // 所以要在按開始之前就講清楚，不能讓人以為「音色差一點但還是能錄」。
                     Text(
-                        "⚠️  " + I18n.tr("電腦端語音（GPT-SoVITS）沒有啟用，旁白合不出來，按下開始會直接中止。請先到設定把電腦端語音打開並連上，或把「旁白與字幕」關掉改錄無旁白版。"),
+                        "⚠️  " + I18n.tr("還沒有可用的雲端語音，旁白合不出來，按下開始會直接中止。請先到「API 金鑰管理 → 語音合成」加入一家雲端語音，或把「旁白與字幕」關掉改錄無旁白版。"),
                         color = Color(0xFFFFB020), fontSize = 11.sp,
                         modifier = Modifier.padding(start = 44.dp, bottom = 6.dp)
                     )

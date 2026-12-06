@@ -22,7 +22,7 @@ import org.json.JSONObject
 /**
  * 雲端同步：用 Firebase Auth（Google / 匿名）+ Firestore，把「API 供應商清單 + 金鑰 + Telegram」
  * 鏡射到 users/{uid}，**與網頁版同一份結構**（llmApis/imageApis/apiKeys）。
- * 用同一個 Google 帳號登入手機與網頁即可互通。本地運算相關（GPT-SoVITS 等）不上雲。
+ * 用同一個 Google 帳號登入手機與網頁即可互通。
  */
 object CloudSync {
     private const val TAG = "CloudSync"
@@ -69,18 +69,14 @@ object CloudSync {
     const val DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file"
 
     /**
-     * 只讀「檔案清單」的權限。**列出專屬聲音一定要有這個。**
+     * 只讀「檔案清單」的權限。
      *
-     * drive.file 是逐檔授權：只看得到「本 App 自己建立的檔案」。專屬發音是 App
-     * 自己寫上去的，所以讀得回來；但語音模型是別的途徑進 Drive 的——Colab 掛載
-     * Drive 寫的、或使用者自己在 Drive 網頁上拖進去的——對 drive.file 而言，
-     * 那些檔案等同不存在。同一個帳號、同一個資料夾，差別只在「誰建立的」。
-     * 這正是「專屬發音收得到、專屬聲音收不到」的原因，怎麼改資料夾邏輯都沒用。
+     * drive.file 是逐檔授權：只看得到「本 App 自己建立的檔案」。網頁版或使用者
+     * 自己在 Drive 網頁上建立的根資料夾，對 drive.file 而言等同不存在——同一個帳號、
+     * 同一個資料夾，差別只在「誰建立的」。找根資料夾需要看得到這些項目的 metadata。
      *
-     * 為什麼是 metadata.readonly 而不是 drive.readonly：這個畫面要回答的問題
-     * 只是「我有哪些聲音、哪些能用」——角色名、語言、情緒（從參考音檔名讀）、
-     * 大小，全部都是 metadata。合成本來就在電腦或 Colab 上跑，手機不需要、
-     * 也不該有能力讀出使用者 Drive 裡任何一個檔案的**內容**。
+     * 為什麼是 metadata.readonly 而不是 drive.readonly：找資料夾只需要名稱與結構，
+     * 手機不需要、也不該有能力讀出使用者 Drive 裡任何一個檔案的**內容**。
      */
     const val DRIVE_METADATA_SCOPE = "https://www.googleapis.com/auth/drive.metadata.readonly"
 
@@ -101,7 +97,7 @@ object CloudSync {
      * 依附同一個已登入的 Google 帳號 → 存取的是「使用者自己的」Drive。
      *
      * 兩個範圍一起要。**只要到其中一個是不夠的**：少了 drive.file 存不了
-     * 專屬發音，少了 metadata.readonly 看不到別的程式建立的語音模型。
+     * 專屬發音，少了 metadata.readonly 看不到別的程式建立的資料夾。
      * 舊帳號沒授權過 metadata 時，要 token 會失敗——退回只要 drive.file，
      * 至少專屬發音那條路還活著，不要整個雲端功能一起倒。
      */
@@ -182,6 +178,8 @@ object CloudSync {
         val list = ArrayList<LlmApiEntry>()
         for (i in 0 until arr.length()) {
             val o = arr.getJSONObject(i)
+            // 網頁版可能還存著需要電腦的供應商（Ollama／LM Studio）；App 已移除，不拉下來
+            if (o.optString("provider").uppercase() in setOf("OLLAMA", "LMSTUDIO")) continue
             list.add(LlmApiEntry(
                 id = o.optString("id").ifBlank { "k" + i + System.currentTimeMillis() },
                 provider = LlmProvider.from(o.optString("provider").uppercase()),
@@ -193,9 +191,8 @@ object CloudSync {
     private fun imgToCloud(json: String): JSONArray {
         val arr = JSONArray()
         ImageApiStore.decode(json).forEach { e ->
-            if (e.provider != ImageProvider.LOCAL)   // 本機電腦生圖不上雲（裝置專屬）
-                arr.put(JSONObject().put("id", e.id).put("provider", e.provider.name.lowercase())
-                    .put("key", e.key).put("model", e.model).put("name", e.name).put("endpoint", e.endpoint))
+            arr.put(JSONObject().put("id", e.id).put("provider", e.provider.name.lowercase())
+                .put("key", e.key).put("model", e.model).put("name", e.name).put("endpoint", e.endpoint))
         }
         return arr
     }
@@ -203,6 +200,8 @@ object CloudSync {
         val list = ArrayList<ImageApiEntry>()
         for (i in 0 until arr.length()) {
             val o = arr.getJSONObject(i)
+            // 網頁版可能還存著「本機電腦」生圖；App 已移除，不拉下來
+            if (o.optString("provider").uppercase() == "LOCAL") continue
             list.add(ImageApiEntry(
                 id = o.optString("id").ifBlank { "k" + i + System.currentTimeMillis() },
                 provider = ImageProvider.from(o.optString("provider").uppercase()),
@@ -212,39 +211,7 @@ object CloudSync {
         return ImageApiStore.encode(list)
     }
 
-    // ── 拉取電腦端 IP（devices/{linkedId} → gptSovitApiBaseUrl）──
-    /**
-     * 讀取電腦端語音中心推送的 IP。
-     * @param linkedId  使用者在電腦語音中心看到的裝置代號（Firebase 匿名 UID）
-     * @param onResult  (lanUrl, tailscaleUrl) 任一有值即可用；都空代表找不到
-     */
-    fun pullComputerIp(linkedId: String, onResult: (lanUrl: String, tailscaleUrl: String) -> Unit) {
-        if (linkedId.isBlank()) return
-        db.collection("devices").document(linkedId)
-            .get()
-            .addOnSuccessListener { snap ->
-                if (!snap.exists()) { onResult("", ""); return@addOnSuccessListener }
-                onResult(
-                    snap.getString("lanUrl") ?: "",
-                    snap.getString("tailscaleUrl") ?: ""
-                )
-            }
-            .addOnFailureListener { Log.w(TAG, "pullComputerIp failed", it); onResult("", "") }
-    }
-
     // ── 推送復健日誌（網頁版成績單讀取用）──
-    /** ngrok 授權碼／固定網域鏡射到 cloudbridge/{配對碼}，讓 Colab 用配對碼從雲端取用。 */
-    fun pushNgrokBridge(token: String, domain: String, pairCode: String) {
-        if (uid == null || pairCode.isBlank()) return
-        val doc = hashMapOf<String, Any>(
-            "ngrokToken" to token,
-            "ngrokDomain" to domain,
-            "updatedAt" to System.currentTimeMillis()
-        )
-        db.collection("cloudbridge").document(pairCode).set(doc)
-            .addOnFailureListener { Log.w(TAG, "pushNgrokBridge failed", it) }
-    }
-
     fun pushRehabLog(log: com.speakmylife.app.data.RehabLog) {
         val u = uid ?: return
         val data = hashMapOf<String, Any>(

@@ -52,7 +52,7 @@ data class ReconstructedSentence(
 data class VoiceProfile(
     val id: String,
     val displayName: String,
-    /** GPT-SoVITS 參考音檔在伺服器端的路徑 */
+    /** 參考音檔的路徑 */
     val referenceAudioPath: String? = null,
     /** 參考音檔的逐字稿。與 referenceAudioPath 必須成對——拆開就會產生怪聲。 */
     val referencePrompt: String? = null,

@@ -549,13 +549,11 @@ class MainActivity : ComponentActivity() {
                                             override fun crisisClose() = viewModel.demoCrisisClose()
                                             override fun safetyLock(message: String?) = viewModel.demoSafetyLock(message)
                                             override fun safetyConfirm(text: String?) = viewModel.demoSafetyConfirm(text)
-                                            override fun openPanel(key: String?) = viewModel.demoOpenPanel(key)
                                             override fun snapshotSettings() = viewModel.demoSnapshotSettings()
                                             override fun restoreSettings() = viewModel.demoRestoreSettings()
                                             override fun clear() = viewModel.demoClearScreen()
                                         },
                                         prerecord = { line, done -> viewModel.demoPrerecord(line, done) },
-                                        prerecordVoice = { line, done -> viewModel.demoPrerecordVoiceSample(line, done) },
                                         speakFallback = { line, done -> viewModel.demoSpeak(line, done) },
                                         onReady = {
                                             if (!record) return@start
@@ -588,7 +586,7 @@ class MainActivity : ComponentActivity() {
                                         onNarrationMissing = { missing, total ->
                                             android.widget.Toast.makeText(
                                                 act,
-                                                I18n.tr("旁白錄不起來（{n}/{total} 句）：已重試仍失敗。USB 直連最穩；走 Wi-Fi／Tailscale／Colab 時請確認電腦或 Colab 沒有休眠、位址是 9880（不是 9879），然後再試一次——已經錄好的句子會保留，不用重來。")
+                                                I18n.tr("旁白錄不起來（{n}/{total} 句）：已重試仍失敗。請確認網路連線與「API 金鑰管理 → 語音合成」的設定，然後再試一次——已經錄好的句子會保留，不用重來。")
                                                     .replace("{n}", missing.toString())
                                                     .replace("{total}", total.toString()),
                                                 android.widget.Toast.LENGTH_LONG

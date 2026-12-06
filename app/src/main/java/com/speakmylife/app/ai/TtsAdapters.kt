@@ -17,7 +17,7 @@ import org.json.JSONObject
  *  1. 直接回音檔 bytes（OpenAI 相容、ElevenLabs、Azure、Deepgram、Cartesia、Fish、PlayHT）
  *  2. 回 JSON 且音檔是 base64（Google Cloud、Speechify）
  *  3. 回 JSON 且音檔是 **hex** 字串（MiniMax——這點很容易踩雷，不是 base64）
- *  4. 完全不走 HTTP（手機內建 TTS、GPT-SoVITS 走自己既有的流程）
+ *  4. 完全不走 HTTP（手機內建 TTS）
  */
 interface TtsAdapter {
 
@@ -36,7 +36,7 @@ interface TtsAdapter {
     companion object {
         internal val JSON = "application/json; charset=utf-8".toMediaType()
 
-        /** 只有真的走 HTTP 的流派才有轉接器；SYSTEM／GPT_SOVITS 回 null。 */
+        /** 只有真的走 HTTP 的流派才有轉接器；SYSTEM 回 null。 */
         fun of(entry: TtsApiEntry): TtsAdapter? = when (entry.provider.style) {
             TtsApiStyle.OPENAI_SPEECH -> OpenAiSpeechAdapter
             TtsApiStyle.ELEVENLABS -> ElevenLabsAdapter
@@ -48,7 +48,7 @@ interface TtsAdapter {
             TtsApiStyle.MINIMAX -> MiniMaxAdapter
             TtsApiStyle.PLAYHT -> PlayHtAdapter
             TtsApiStyle.SPEECHIFY -> SpeechifyAdapter
-            TtsApiStyle.SYSTEM, TtsApiStyle.GPT_SOVITS -> null
+            TtsApiStyle.SYSTEM -> null
         }
 
         /** JSON 回應裡挖出錯誤訊息，讓 log 看得懂是哪裡不對。 */

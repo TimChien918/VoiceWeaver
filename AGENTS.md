@@ -4,14 +4,13 @@
 > Repos: `TimChien918/VoiceWeaver` (Android) and `TimChien918/VoiceWeaver-Web`; web app `https://timchien918.github.io/VoiceWeaver-Web/`.
 > Some internal identifiers keep their existing spelling and must not be renamed (doing so would orphan installed apps and user data):
 > package/applicationId `com.speakmylife.app`, classes `SpeakMyLifeCore`/`SpeakMyLifeScreen`, `sml_`/`SML_` prefixes, and the existing
-> Drive library folder and computer-side folder names. Legacy-data migration logic lives in `tools/GPT-SoVITS/sml_migrate.py`
-> (tests in `test_sml_migrate.py`). Firebase project ID is `voiceweaver-af4da`.
+> Drive library folder name. Firebase project ID is `voiceweaver-af4da`.
 
-> 📦 **Computer-side runtime moved out of this project** (2026-06): GPT-SoVITS, the conda
-> env, and miniforge now live in `~/Speak-My-Life-電腦端/` (separate from the Android code).
-> The `tools/GPT-SoVITS/`, `tools/gpt-sovits-env/`, `tools/miniforge3/` paths below now map
-> to `~/Speak-My-Life-電腦端/`. The Android app only talks to those servers over HTTP, so the
-> move does not affect the app build. See `tools/電腦端已搬移.md`.
+> 📱 **Phone-only app** (2026-12): everything runs on the phone or through cloud APIs the user
+> configures (on-device AI, system TTS, cloud TTS/STT/LLM/image providers, Google sign-in, Drive sync).
+> Features that needed a computer, Colab or a self-hosted server (GPT-SoVITS voice cloning, the
+> computer offload / "voice center", Colab/ngrok tunnel, Ollama / LM Studio, local image/STT servers)
+> were removed. Do not add them back.
 
 Purpose: keep AI coding agents fast and focused. Read this file first, then use `rg` from the repo root. The repo has large local model/runtime folders; do not browse them unless the task explicitly asks for model internals.
 
@@ -19,25 +18,19 @@ Purpose: keep AI coding agents fast and focused. Read this file first, then use 
 
 - Use `rg` / `rg --files`; `.ignore` is tuned so searches skip generated output, model weights, Conda runtimes, and large assets.
 - Do not recursively inspect these by default:
-  - `tools/miniforge3/`
-  - `tools/gpt-sovits-env/`
-  - `tools/GPT-SoVITS/GPT_SoVITS/`
-  - `tools/GPT-SoVITS/*weights*/`
-  - `tools/GPT-SoVITS/user_models/`
   - `app/src/main/assets/models/`
   - `app/src/main/assets/poi/`
-- Open ignored files only when the user specifically asks about model runtime, weights, assets, or GPT-SoVITS internals.
+- Open ignored files only when the user specifically asks about model weights or assets.
 
 ## Main App Map
 
 - App entry/core:
   - `app/src/main/java/com/speakmylife/app/MainActivity.kt`
   - `app/src/main/java/com/speakmylife/app/ai/SpeakMyLifeCore.kt`
-- TTS / GPT-SoVITS:
+- TTS (system TTS + cloud providers with failover):
   - `app/src/main/java/com/speakmylife/app/ai/TtsModule.kt`
-  - `app/src/main/java/com/speakmylife/app/ai/LocalSovitsHelper.kt`
-  - `tools/GPT-SoVITS/model_setup_server.py`
-  - `tools/GPT-SoVITS/api_v2.py`
+  - `app/src/main/java/com/speakmylife/app/ai/TtsAdapters.kt`
+  - `app/src/main/java/com/speakmylife/app/data/TtsApi.kt`
 - AAC UI:
   - `app/src/main/java/com/speakmylife/app/ui/AacScreen.kt`
   - `app/src/main/java/com/speakmylife/app/data/AacData.kt`
@@ -54,32 +47,18 @@ Purpose: keep AI coding agents fast and focused. Read this file first, then use 
   - `app/src/main/java/com/speakmylife/app/data/AppDatabase.kt`
   - `app/src/main/java/com/speakmylife/app/data/SettingsRepository.kt`
 
-## GPT-SoVITS Local Workflow
-
-- Start API: `./tools/GPT-SoVITS/start_api.sh`
-- Start model setup page: `./tools/GPT-SoVITS/start_model_setup_page.sh`
-- Setup page URL: `http://127.0.0.1:9890/`
-- API URL: `http://127.0.0.1:9880/`
-- The setup page owns model memory, one-click switching, stop synthesis, test WAV playback, and Finder reveal.
-- Active API state must be verified through `/health`; config alone is not enough.
-
 ## Build / Install
 
 - Build debug APK: `JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :app:assembleDebug`
-- USB API bridge for phone: `/Users/timchien/Library/Android/sdk/platform-tools/adb reverse tcp:9880 tcp:9880`
 - Install debug APK: `/Users/timchien/Library/Android/sdk/platform-tools/adb install -r app/build/outputs/apk/debug/app-debug.apk` (package `com.speakmylife.app`)
 - Launch: `adb shell am start -n com.speakmylife.app/.MainActivity`; debug test hooks: `./tools/sml-test.sh` (see `docs/TESTING_HOOKS.md`)
 
 ## Editing Rules
 
-- Keep changes focused. Do not refactor unrelated app screens while fixing GPT-SoVITS, AAC, location, or settings.
-- Preserve user models, weights, refs, and `tools/GPT-SoVITS/user_models/model_history.json`.
+- Keep changes focused. Do not refactor unrelated app screens while fixing TTS, AAC, location, or settings.
 - Safe-to-delete generated files: `app/build/`, root `build/`, `.DS_Store`, `__pycache__/`, `*.pyc`, temporary caches.
-- Do not delete Conda/runtime folders or model weights unless the user explicitly asks.
+- Do not delete model weights unless the user explicitly asks.
 
 ## Verification Checklist
 
-- For Python setup/API changes: run `python3 -c "compile(open('PATH', encoding='utf-8').read(), 'PATH', 'exec')"`.
-- For UI page changes: restart `9890` and verify `http://127.0.0.1:9890/` in the in-app browser.
-- For Android changes: run `./gradlew :app:assembleDebug`; install only if the user needs it on-device.
-- After model switching changes, verify the page shows `API 使用中`, not only `設定中`.
+- For Android changes: run `./gradlew :app:assembleDebug :app:testDebugUnitTest`; install only if the user needs it on-device.

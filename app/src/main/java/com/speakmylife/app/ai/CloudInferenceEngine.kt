@@ -30,26 +30,11 @@ import java.util.concurrent.atomic.AtomicInteger
  * - API key 缺失、網路逾時、HTTP 錯誤、JSON 解析失敗時，立刻退回本地 Qwen/Regex。
  * - key 只從 BuildConfig 讀取，絕不硬編碼在 repo。
  */
-/** 「AI 直接聽」要用誰的算力。 */
-enum class AudioUnderstandPreference {
-    /** 電腦端就緒就用它，否則走雲端（預設）。 */ Auto,
-    /** 只用電腦端本機模型；不可用就直接失敗，不偷偷改走雲端。 */ LocalOnly,
-    /** 只用雲端。 */ CloudOnly,
-}
-
 class HybridInferenceEngine(
     private val context: Context,
     private val provider: CloudProvider,
     val fallbackEngine: InferenceEngine
 ) : InferenceEngine {
-
-    /**
-     * 電腦端位址。與 GPT-SoVITS 共用同一台電腦、同一組設定，
-     * 只是音訊理解走 9883、語音合成走 9880。
-     */
-    @Volatile var sovitsBaseUrl: String = LocalSovitsHelper.DEFAULT_LOCAL_URL
-
-    @Volatile var audioUnderstandingPreference: AudioUnderstandPreference = AudioUnderstandPreference.Auto
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(5, TimeUnit.SECONDS)
@@ -58,25 +43,6 @@ class HybridInferenceEngine(
         .build()
 
     override suspend fun reconstructSentence(vault: GlobalTagsVault): Result<ReconstructedData> {
-        // 接手計畫＝電腦時，先把重組丟給使用者自己的電腦(9882)，最省手機；它是區網/USB 私有連線，
-        // 即使設成「只用本機」也可用（非雲端）。電腦不可用/回空 → 往下走原本的雲端/本機路徑。
-        if (OffloadManager.shouldUseComputerText()) {
-            val start = System.currentTimeMillis()
-            val p = buildReconstructPrompt(vault)
-            val txt = OffloadManager.computerReconstruct(p.system, p.user)
-                ?.trim()?.replace(Regex("\\s*\\n\\s*"), " ")
-            if (!txt.isNullOrBlank()) {
-                return Result.success(
-                    ReconstructedData(
-                        originalText = vault.rawText,
-                        reconstructedText = txt,
-                        confidence = 0.9,
-                        engineUsed = com.speakmylife.app.ui.I18n.tr("電腦接手（本機/雲端備援待命）"),
-                        inferenceTimeMs = System.currentTimeMillis() - start
-                    )
-                )
-            }
-        }
         if (provider == CloudProvider.LocalOnly) return fallbackEngine.reconstructSentence(vault)
         if (NetworkQualityGate.shouldPreferLocal()) {
             Log.i(TAG, "Skip cloud inference: ${NetworkQualityGate.reason()}")
@@ -172,12 +138,9 @@ class HybridInferenceEngine(
      * 轉寫能力另有 supportsCloudTranscription()，復健跟讀評分走那條。
      */
     override fun supportsAudioUnderstanding(): Boolean =
-        // 電腦端本機模型不需要金鑰、也不算「雲端」，所以連 LocalOnly 模式都能用
-        OffloadManager.audioServerReadyCached ||
-            (provider != CloudProvider.LocalOnly && nativeAudioCandidates().isNotEmpty())
+        provider != CloudProvider.LocalOnly && nativeAudioCandidates().isNotEmpty()
 
     override fun supportsCloudTranscription(): Boolean =
-        // 專屬清單裡的本機電腦不需要金鑰也不算雲端，所以連 LocalOnly 都能用
         dedicatedSttCandidates().isNotEmpty() ||
             (provider != CloudProvider.LocalOnly && transcribeCandidates().isNotEmpty())
 
@@ -239,21 +202,14 @@ class HybridInferenceEngine(
         }
         // 「直接聽」只走原生音訊。沒有這種供應商就直說，不拿 Whisper 轉寫來頂替——
         // 使用者按的是「不轉文字」，偷偷轉一次文字再重組不是同一件事。
-        //
-        // 但「沒有雲端供應商」不等於做不到：電腦端本機模型完全不需要金鑰，
-        // 所以這道檢查只在「連本機也不可用」時才擋，否則沒設金鑰的使用者會被
-        // 擋在門外，白白浪費已經跑在自己電腦上的模型。
         val native = nativeAudioCandidates()
-        val localUsable = audioUnderstandingPreference != AudioUnderstandPreference.CloudOnly &&
-            OffloadManager.audioServerReady(sovitsBaseUrl)
-        if (native.isEmpty() && !localUsable) {
+        if (native.isEmpty()) {
             DiagnosticLog.e(
-                DiagnosticLog.Cat.STT, "音訊理解未啟動：雲端與電腦端都沒有可用的音訊模型",
-                "已設定的 LLM=${cloudCandidates().joinToString("/") { it.label }.ifBlank { "無" }} " +
-                    "電腦端(9883)=未就緒"
+                DiagnosticLog.Cat.STT, "音訊理解未啟動：沒有可用的雲端音訊模型",
+                "已設定的 LLM=${cloudCandidates().joinToString("/") { it.label }.ifBlank { "無" }}"
             )
             return Result.failure(IllegalStateException(
-                "沒有可用的音訊理解：請啟動電腦端的音訊伺服器，或在設定裡加入 Gemini／OpenAI gpt-audio／Mistral Voxtral 任一"))
+                "沒有可用的音訊理解：請在設定裡加入 Gemini／OpenAI gpt-audio／Mistral Voxtral 任一"))
         }
         if (!audioFile.exists() || audioFile.length() == 0L) {
             DiagnosticLog.e(
@@ -285,70 +241,6 @@ class HybridInferenceEngine(
                 else -> "audio/aac"
             }
             val prompt = buildAudioReconstructPrompt(vault, b64, audioMime = audioMime)
-
-            // ── 先試電腦端本機模型（免金鑰、語音不出區網）──
-            // 雲端的免費額度很容易爆（實測連續用幾次就 HTTP 429），而本機這條路
-            // 除了沒有額度問題，病人的語音根本不會離開區網。品質不如雲端時仍可
-            // 由下面的雲端流程接手，所以這裡失敗不算致命，只記錄原因。
-            if (localUsable) {
-                // 本機小模型不給常用詞清單——它聽不清楚時會直接從清單裡挑一句充數，
-                // 詳見 buildAudioReconstructPrompt 的 vocabularyHints 說明。
-                val localPrompt = buildAudioReconstructPrompt(
-                    vault, b64, vocabularyHints = false, audioMime = audioMime,
-                )
-                val raw = OffloadManager.computerUnderstandAudio(
-                    gptSovitBase = sovitsBaseUrl,
-                    audioBase64 = b64,
-                    mime = audioMime,
-                    system = localPrompt.system,
-                    user = localPrompt.user,
-                )
-                // 把模型「聽到什麼」原樣記下來：只記重組結果的話，分不出是聽錯還是重組錯。
-                DiagnosticLog.i(
-                    DiagnosticLog.Cat.STT, "電腦端本機模型原始回應",
-                    raw?.replace(Regex("\\s+"), " ")?.take(300) ?: "（無回應）"
-                )
-                val parsed = raw?.let { runCatching { parseCoT(it) }.getOrNull() }
-                if (parsed != null && parsed.reconstructed.isNotBlank()) {
-                    val elapsed = System.currentTimeMillis() - start
-                    DiagnosticLog.i(
-                        DiagnosticLog.Cat.STT, "音訊理解成功（電腦端本機模型）",
-                        "耗時=${elapsed}ms 信心=${(parsed.confidence * 100).toInt()}% 句子=「${parsed.reconstructed}」"
-                    )
-                    return Result.success(
-                        ReconstructedData(
-                            originalText = "",
-                            reconstructedText = parsed.reconstructed,
-                            confidence = parsed.confidence,
-                            engineUsed = com.speakmylife.app.ui.I18n.tr("電腦本機·直接聽音訊（免金鑰）"),
-                            inferenceTimeMs = elapsed,
-                            alternatives = parsed.alternatives,
-                        )
-                    )
-                }
-                DiagnosticLog.w(
-                    DiagnosticLog.Cat.FALLBACK, "電腦端音訊理解沒有可用結果",
-                    if (audioUnderstandingPreference == AudioUnderstandPreference.LocalOnly)
-                        "設定為只用本機，不轉雲端" else "改試雲端"
-                )
-                if (audioUnderstandingPreference == AudioUnderstandPreference.LocalOnly) {
-                    error("電腦端本機音訊理解失敗（設定為只用本機）")
-                }
-            } else if (audioUnderstandingPreference == AudioUnderstandPreference.LocalOnly) {
-                error("電腦端音訊理解伺服器未就緒（設定為只用本機）")
-            } else if (audioUnderstandingPreference == AudioUnderstandPreference.Auto) {
-                // 沒有這行的話，電腦端沒開時日誌裡完全看不出「本機被跳過了」，
-                // 使用者只會看到一個雲端錯誤，誤以為本機根本沒接上。
-                DiagnosticLog.w(
-                    DiagnosticLog.Cat.FALLBACK, "電腦端音訊伺服器未就緒 → 改用雲端",
-                    "位址=$sovitsBaseUrl:${OffloadManager.AUDIO_PORT}（確認電腦端已啟動，且 USB 有 adb reverse tcp:9883）"
-                )
-            }
-
-            // 走到這裡＝要用雲端。沒有雲端音訊供應商就直說，別讓下面的取樣白跑一輪。
-            if (native.isEmpty()) {
-                error("電腦端本機模型不可用，而且沒有設定任何能直接聽音訊的雲端供應商")
-            }
 
             DiagnosticLog.i(
                 DiagnosticLog.Cat.STT, "音訊理解開始",
@@ -848,7 +740,7 @@ class HybridInferenceEngine(
 
     /**
      * 語音復健 AI 評分：語意完整性 + 流暢性 + 語氣，不用字元差異。
-     * 電腦接手(本機/USB)優先 → 雲端 LLM → 全失敗退回 Levenshtein（PronunciationEvaluator）。
+     * 雲端 LLM → 全失敗退回 Levenshtein（PronunciationEvaluator）。
      */
     override suspend fun scoreRehab(
         target: String,
@@ -856,13 +748,7 @@ class HybridInferenceEngine(
         words: List<WordConf>
     ): RehabEvaluation {
         val prompt = buildRehabEvalPrompt(target, recognized, words)
-        // 1) 電腦接手＝最省手機、離線可用（區網/USB）
-        if (OffloadManager.shouldUseComputerText()) {
-            val txt = OffloadManager.computerReconstruct(prompt.system, prompt.user, temperature = prompt.temperature)?.trim()
-            val parsed = txt?.let { runCatching { parseRehabScore(it) }.getOrNull() }
-            if (parsed != null) return parsed
-        }
-        // 2) 雲端 LLM（LocalOnly 時跳過，交給裝置端引擎或 fallback）
+        // 1) 雲端 LLM（LocalOnly 時跳過，交給裝置端引擎或 fallback）
         if (provider != CloudProvider.LocalOnly && !NetworkQualityGate.shouldPreferLocal()) {
             try {
                 val (_, result) = tryCloudWithFailover(prompt, timeoutMs = 8_000) { raw -> parseRehabScore(raw) }
@@ -871,7 +757,7 @@ class HybridInferenceEngine(
                 Log.w(TAG, "Cloud rehab eval failed: ${e.message}")
             }
         }
-        // 3) 本地備援：先試裝置端引擎(Gemma/Qwen) 的 AI 評分，再退 Levenshtein
+        // 2) 本地備援：先試裝置端引擎(Gemma/Qwen) 的 AI 評分，再退 Levenshtein
         return fallbackEngine.scoreRehab(target, recognized, words)
     }
 
@@ -1096,9 +982,8 @@ class HybridInferenceEngine(
         if (text.isBlank()) return com.speakmylife.app.safety.SafetyGuard.CrisisIntent.NONE
         // 「只用本機」的人，連自殺意念這種最敏感的句子都不該離開裝置。
         //
-        // 這道檢查以前不需要：LocalOnly 時 wrapIfNeeded 根本不會建立 HybridInferenceEngine，
-        // 這支永遠不會被呼叫。現在為了讓電腦端音訊模型可用而改成一律包裝，
-        // 這裡就必須自己擋——否則「只用本機」會變成一句空話。
+        // wrapIfNeeded 一律包裝（連 LocalOnly 也是），所以這裡必須自己擋——
+        // 否則「只用本機」會變成一句空話。
         if (provider == CloudProvider.LocalOnly) {
             DiagnosticLog.i(DiagnosticLog.Cat.LLM, "只用本機：危機意圖分類不送雲端")
             return fallbackEngine.classifyCrisisIntent(text)
@@ -1239,9 +1124,6 @@ class HybridInferenceEngine(
         ): InferenceEngine =
             // 一律包起來，連「只用本機」也是。
             //
-            // 以前 LocalOnly 會直接回 fallbackEngine，於是「AI 直接聽」整條路連進都進不去。
-            // 但電腦端的音訊模型跑在使用者自己的電腦上、不需要金鑰、語音不出區網——
-            // 那正是「只用本機」的人最該拿到的東西，沒有理由擋掉。
             // Hybrid 內部每個雲端方法都已經自己判斷 LocalOnly 並委派回 fallbackEngine，
             // 所以包起來不會讓文字重組偷跑雲端。
             HybridInferenceEngine(context, provider, fallbackEngine)

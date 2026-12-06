@@ -75,7 +75,7 @@ fun SpeakMyLifeScreen(
     val vault by viewModel.globalTagsVault.collectAsState()
     val reconstructionState by viewModel.reconstructionState.collectAsState()
     val settings by viewModel.settings.collectAsState()
-    val synthesisStatus by viewModel.sovitsSynthesisStatus.collectAsState()
+    val synthesisStatus by viewModel.ttsSynthesisStatus.collectAsState()
     val isSynthesizing by viewModel.isSynthesizing.collectAsState()
     val intentImagePath by viewModel.intentImagePath.collectAsState()
     val intentImageLoading by viewModel.intentImageLoading.collectAsState()

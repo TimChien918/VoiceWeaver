@@ -184,7 +184,7 @@ fun ApiKeysPanel(
         val ttsSelId = settings.ttsApiSelectedId
         // 試聽結果要顯示在按下去的那一列旁邊，不然使用者不知道成功或失敗
         var testingId by remember { mutableStateOf("") }
-        val ttsStatus by viewModel.sovitsSynthesisStatus.collectAsState()
+        val ttsStatus by viewModel.ttsSynthesisStatus.collectAsState()
         ttsApis.forEach { entry ->
             TtsApiRow(
                 entry = entry,
@@ -194,7 +194,6 @@ fun ApiKeysPanel(
                 onKey = { viewModel.updateTtsApi(entry.copy(key = it)) },
                 onVoice = { viewModel.updateTtsApi(entry.copy(voice = it)) },
                 onExtra = { viewModel.updateTtsApi(entry.copy(extra = it)) },
-                onEndpoint = { viewModel.updateTtsApi(entry.copy(endpoint = it)) },
                 onPin = { viewModel.selectTtsApi(entry.id) },
                 onTest = { testingId = entry.id; viewModel.testTtsApi(entry) },
                 onDelete = { viewModel.deleteTtsApi(entry.id) },
@@ -457,7 +456,6 @@ private fun TtsApiRow(
     onKey: (String) -> Unit,
     onVoice: (String) -> Unit,
     onExtra: (String) -> Unit,
-    onEndpoint: (String) -> Unit,
     onPin: () -> Unit,
     onTest: () -> Unit,
     onDelete: () -> Unit,
@@ -488,11 +486,6 @@ private fun TtsApiRow(
             }
         }
         if (entry.provider.needsKey) KeyField(I18n.tr("API 金鑰"), entry.key, onKey, p)
-        // 「跑在你的電腦」那種要填區網位址，其他家端點固定不必露出來
-        if (!entry.provider.needsKey && entry.provider.defaultEndpoint.isNotBlank()) {
-            LinkModeChips(entry, onEndpoint, p)
-            PlainField(I18n.tr("電腦位址"), entry.endpoint, onEndpoint, p, hint = entry.provider.defaultEndpoint)
-        }
         if (entry.provider.extraLabel.isNotBlank()) {
             PlainField(I18n.tr(entry.provider.extraLabel), entry.extra, onExtra, p, hint = I18n.tr(entry.provider.extraHint))
         }
@@ -517,57 +510,6 @@ private fun TtsApiRow(
             lineHeight = 16.sp,
             modifier = Modifier.padding(start = 42.dp, top = 2.dp, bottom = 6.dp)
         )
-    }
-}
-
-/**
- * 有線 USB／無線 Wi-Fi 一鍵切換（連到自己電腦的那種供應商才有）。
- *
- * 為什麼要切：Wi-Fi 不穩或外出（醫院、復健中心的 Wi-Fi 常常不能用）時，
- * 直接拿 USB 線接電腦就能繼續用自己錄的聲音。兩種模式差別只在位址：
- *  - 有線：電腦先跑 `adb reverse tcp:9880 tcp:9880`，手機打 127.0.0.1
- *  - 無線：手機與電腦同一個區網，打電腦的區網 IP
- *
- * 切換時保留原本的埠號——使用者可能把 server 開在別的埠，不該被覆蓋掉。
- */
-@Composable
-private fun LinkModeChips(entry: TtsApiEntry, onEndpoint: (String) -> Unit, p: AppPalette) {
-    val current = entry.effectiveEndpoint
-    val wired = current.contains("127.0.0.1") || current.contains("localhost")
-    val port = Regex(":(\\d+)").find(current)?.groupValues?.get(1) ?: "9880"
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.fillMaxWidth().padding(start = 42.dp, top = 2.dp, bottom = 2.dp)
-    ) {
-        LinkChip(I18n.tr("有線 USB"), Icons.Default.Usb, wired, p) {
-            onEndpoint("http://127.0.0.1:$port")
-        }
-        LinkChip(I18n.tr("無線 Wi-Fi"), Icons.Default.Wifi, !wired, p) {
-            // 已經是區網位址就不要覆蓋掉使用者填好的 IP
-            if (wired) onEndpoint("http://192.168.1.x:$port")
-        }
-    }
-}
-
-@Composable
-private fun LinkChip(
-    label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    selected: Boolean,
-    p: AppPalette,
-    onClick: () -> Unit
-) {
-    val accent = Color(0xFF007AFF)
-    OutlinedButton(
-        onClick = onClick,
-        shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.dp, if (selected) accent else p.textMuted.copy(alpha = 0.3f)),
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-        modifier = Modifier.heightIn(min = 32.dp)
-    ) {
-        Icon(icon, null, tint = if (selected) accent else p.textMuted, modifier = Modifier.size(14.dp))
-        Spacer(Modifier.width(4.dp))
-        Text(label, fontSize = 13.sp, color = if (selected) accent else p.textMuted, maxLines = 1)
     }
 }
 

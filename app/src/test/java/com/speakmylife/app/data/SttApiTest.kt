@@ -52,8 +52,11 @@ class SttApiTest {
     }
 
     @Test
-    fun `免金鑰的供應商不填金鑰也可用`() {
-        assertTrue(SttApiEntry(id = "a", provider = SttProvider.LOCAL).usable)
+    fun `舊版存過的本機電腦供應商解碼時直接丟掉`() {
+        // 「本機電腦（Mac）」已移除。不丟掉的話 from() 會把它當成 Groq，
+        // 變成一筆沒有金鑰、位址還指向 127.0.0.1 的怪設定。
+        val json = """[{"id":"old","provider":"LOCAL"},{"id":"g","provider":"GROQ","key":"k"}]"""
+        assertEquals(listOf("g"), SttApiStore.decode(json).map { it.id })
     }
 
     @Test
@@ -77,7 +80,7 @@ class SttApiTest {
     fun `順序在編碼解碼之後保持不變`() {
         // 順序就是實際的嘗試順序，不是排版偏好——亂掉等於使用者的設定失效
         val list = listOf(
-            SttApiEntry("first", SttProvider.LOCAL),
+            SttApiEntry("first", SttProvider.DEEPGRAM, key = "k"),
             SttApiEntry("second", SttProvider.GROQ, key = "k"),
             SttApiEntry("third", SttProvider.OPENAI, key = "k"),
         )
