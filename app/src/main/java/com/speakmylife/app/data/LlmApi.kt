@@ -41,7 +41,7 @@ enum class LlmProvider(
     val transcribeModel: String = ""
 ) {
     // ── OpenAI 相容陣營（業界事實標準，最多家共用同一種 body）──
-    GROQ("Groq", "https://api.groq.com/openai/v1/chat/completions", "qwen/qwen3.6-27b", LlmApiStyle.OPENAI, true,
+    GROQ("Groq", "https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-120b", LlmApiStyle.OPENAI, true,
         "console.groq.com/keys（免費額度大）",
         // Groq 沒有原生音訊對話模型，但有很快的 Whisper 轉寫，當中間路線用
         audioStyle = LlmAudioStyle.WHISPER_TRANSCRIBE,
