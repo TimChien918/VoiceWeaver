@@ -85,6 +85,9 @@ import com.speakmylife.app.ui.GlassNavItem
 import com.speakmylife.app.ui.LiquidAmbientBackdrop
 import com.speakmylife.app.ui.LiquidGlassNavBar
 import com.speakmylife.app.ui.liquidGlassBar
+import com.speakmylife.app.ui.glassBackdropSource
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.background
 import com.speakmylife.app.ui.theme.MyApplicationTheme
 import coil.compose.AsyncImage
@@ -134,6 +137,8 @@ class MainActivity : ComponentActivity() {
                     val navController = rememberNavController()
                     val navBackStackEntry by navController.currentBackStackEntryAsState()
                     val currentRoute = navBackStackEntry?.destination?.route
+                    // 玻璃導覽列要模糊的內容（見 GlassBackdrop.kt）
+                    val navBackdrop = com.speakmylife.app.ui.rememberGlassBackdrop()
 
                     // 自動化測試側門：只在 debug 版接上。BuildConfig.DEBUG 是編譯期常數，
                     // release 建置時整段會被 R8 判定不可達而移除；接收廣播的 receiver
@@ -289,17 +294,31 @@ class MainActivity : ComponentActivity() {
                                         selectedIndex = tabs.indexOfFirst { it.route == currentRoute },
                                         onSelect = { i -> navController.go(tabs[i].route) },
                                         showLabels = navLabels,
+                                        backdrop = navBackdrop,
                                         opacity = if (hasCustomBackground) 0.92f else 0.80f
                                     )
                                 }
                             }
                         ) { innerPadding ->
+                            // 晶透毛玻璃：首頁清單延伸到玻璃導覽列後面，捲動時從模糊的玻璃下穿過。
+                            // 其他分頁照舊停在導覽列上方（它們的清單沒有預留底部空間）。
+                            val underBar = palette.glass && !useRail && currentRoute == "main"
+                            val navInset = innerPadding.calculateBottomPadding()
+                            val ld = androidx.compose.ui.platform.LocalLayoutDirection.current
                             // 平板／橫向：內容置中並收在可讀寬度內。整行拉到兩千像素會讓
                             // 眼睛從行尾找不回行首，對失語症患者更吃力。
+                            androidx.compose.runtime.CompositionLocalProvider(
+                                com.speakmylife.app.ui.LocalBottomOverlayInset provides (if (underBar) navInset else 0.dp)
+                            ) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(innerPadding)
+                                    .padding(
+                                        start = innerPadding.calculateStartPadding(ld),
+                                        top = innerPadding.calculateTopPadding(),
+                                        end = innerPadding.calculateEndPadding(ld),
+                                        bottom = if (underBar) 0.dp else navInset,
+                                    )
                                     .consumeWindowInsets(innerPadding)
                                     // 鍵盤彈出來時把內容區縮到鍵盤上面。
                                     //
@@ -308,7 +327,8 @@ class MainActivity : ComponentActivity() {
                                     // 蓋住輸入框，使用者打字看不到自己打了什麼，要先收鍵盤或
                                     // 手動往下滑才看得到。主畫面上面還有「快速求救」與情境卡，
                                     // 輸入框本來就偏下，蓋住的機率是百分之百。
-                                    .imePadding(),
+                                    .imePadding()
+                                    .glassBackdropSource(navBackdrop),
                                 contentAlignment = Alignment.TopCenter
                             ) {
                             NavHost(
@@ -421,6 +441,7 @@ class MainActivity : ComponentActivity() {
                         // 危機介入「與家人對話」視窗（Dialog 自成 window）
                         com.speakmylife.app.ui.CrisisConversationWindow(viewModel = viewModel)
                         }
+                        }   // CompositionLocalProvider（LocalBottomOverlayInset）
                         }   // Box（內容置中）
                         }   // Row（導覽軌 + 內容）
 

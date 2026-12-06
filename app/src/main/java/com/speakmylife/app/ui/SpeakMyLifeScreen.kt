@@ -93,6 +93,8 @@ fun SpeakMyLifeScreen(
 
     // Colors 從 LocalAppPalette 取（隨設定主題切換立即重組）
     val p = LocalAppPalette.current
+    // 玻璃標題列要模糊的首頁清單（見 GlassBackdrop.kt）
+    val topBackdrop = rememberGlassBackdrop()
     val darkBg = p.darkBg
     val surfaceColor = p.surface
     val neonCyan = p.neonCyan
@@ -161,7 +163,10 @@ fun SpeakMyLifeScreen(
                     scrolledContainerColor = Color.Transparent,
                     titleContentColor = textLight
                 ),
-                modifier = Modifier.liquidGlassBar(p, if (hasCustomBackground) 0.92f else 0.86f, GlassEdge.Bottom)
+                modifier = Modifier
+                    // 晶透毛玻璃：模糊＋提彩從標題列下面捲過去的清單（Android 12+）
+                    .glassBackdropBlur(if (p.glass && !p.isHighContrast) topBackdrop else null, underlay = p.darkBg)
+                    .liquidGlassBar(p, if (hasCustomBackground) 0.92f else 0.86f, GlassEdge.Bottom)
             )
         },
         // 沒有自訂背景圖時用主題漸層底（有深度，不死板平塗）；有圖時維持半透明壓底讓圖透出
@@ -211,6 +216,8 @@ fun SpeakMyLifeScreen(
             state = demoListState,
             modifier = Modifier
                 .fillMaxSize()
+                // 錄進 topBackdrop，玻璃標題列才模糊得到（見 GlassBackdrop.kt）
+                .glassBackdropSource(topBackdrop)
                 // 主題漸層底與光暈改由 MainActivity 最外層畫（玻璃列才透得到同一片底）。
                 // 不再 padding(innerPadding)：清單延伸到玻璃標題列後面，捲動時內容從玻璃下穿過；
                 // 改用 contentPadding 讓第一項仍從標題列下方開始、捲到某項時也停在標題列下。
@@ -221,7 +228,7 @@ fun SpeakMyLifeScreen(
                 .padding(horizontal = 16.dp),
             contentPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding() + 4.dp,
-                bottom = 28.dp + innerPadding.calculateBottomPadding()
+                bottom = 28.dp + innerPadding.calculateBottomPadding() + LocalBottomOverlayInset.current
             ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {

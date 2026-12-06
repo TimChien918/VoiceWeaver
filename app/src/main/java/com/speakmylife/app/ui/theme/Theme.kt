@@ -86,6 +86,8 @@ private fun materialSchemeFor(palette: AppPalette, isLight: Boolean): androidx.c
     // 在綠色品牌畫面上冒出一塊紫非常突兀。從 8 色推導出容器色，讓每種風格都自洽。
     val container = lerp(palette.surface, palette.neonCyan, if (isLight) 0.14f else 0.24f)
     val variant = lerp(palette.surface, palette.neonCyan, if (isLight) 0.06f else 0.10f)
+    // Material 元件（選單、對話框、底部面板）一律用不透明表面：它們會蓋在任意內容上，透明會讓字糊成一片
+    val palette = palette.copy(surface = palette.surface.copy(alpha = 1f))
     return if (isLight) lightColorScheme(
         primary    = palette.neonCyan,
         secondary  = palette.neonGreen,
@@ -165,7 +167,12 @@ fun MyApplicationTheme(
     }
     val palette = when {
         highContrast -> HighContrastPalette
-        else -> (if (dark) BrandNightPalette else BrandDayPalette).copy(glass = glass)
+        else -> (if (dark) BrandNightPalette else BrandDayPalette).let { base ->
+            // 毛玻璃開著：卡片表面半透明，後面的青綠／琥珀光暈透上來——這就是「晶透」看得到的玻璃感。
+            // 關掉：一律不透明實色、不畫光暈（見 LiquidGlass.kt）。
+            if (glass) base.copy(glass = true, surface = base.surface.copy(alpha = if (dark) 0.72f else 0.78f))
+            else base.copy(glass = false)
+        }
     }
     // 深淺由背景亮度決定（可愛風、簡約風、品牌白天版為淺色）；高對比一律深色
     val isLight = !highContrast && palette.isLight

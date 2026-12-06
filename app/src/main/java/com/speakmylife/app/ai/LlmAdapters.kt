@@ -109,6 +109,8 @@ object OpenAiCompatAdapter : LlmAdapter {
                     .put(JSONObject().put("role", "system").put("content", spec.system))
                     .put(JSONObject().put("role", "user").put("content", userContent))
             )
+            // gpt-oss 是推理模型：推理字數也算進 max_tokens，壓低推理量免得答案被截斷。
+            .apply { if (entry.effectiveModel.startsWith("openai/gpt-oss")) put("reasoning_effort", "low") }
             .toString()
 
         return Request.Builder()

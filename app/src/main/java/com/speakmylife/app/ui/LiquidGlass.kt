@@ -103,7 +103,7 @@ import kotlin.math.sin
 /** 是不是高對比模式（玻璃要退成實色）。 */
 internal val AppPalette.isHighContrast: Boolean get() = this == HighContrastPalette
 
-private val AppPalette.isBrand: Boolean get() = copy(glass = true).let { it == BrandDayPalette || it == BrandNightPalette }
+private val AppPalette.isBrand: Boolean get() = neonCyan == BrandDayPalette.neonCyan || neonCyan == BrandNightPalette.neonCyan
 
 /** 晶透的「不用毛玻璃」：浮起來的東西改成不透明實色＋一條細框，不畫高光與光暈。 */
 private val AppPalette.solid: Boolean get() = !glass && !isHighContrast
@@ -201,7 +201,10 @@ fun Modifier.liquidGlassBar(
 ): Modifier = this.drawWithCache {
     val hc = palette.isHighContrast
     val light = palette.isLight
-    val fill = glassFill(palette, opacity)
+    // 毛玻璃開著、而且後面真的模糊得到（Android 12+）：用 Apple 材質的透明度——
+    // 淺色白 66%、深色近黑 55%，模糊＋提彩過的內容才透得出來。做不到模糊時維持原本較不透明的底。
+    val fill = if (!hc && palette.glass && glassBlurSupported) palette.surface.copy(alpha = if (light) 0.66f else 0.55f)
+               else glassFill(palette, opacity)
     val sheen = if (edge == GlassEdge.Bottom) {
         // 標題列：光從上面來，上亮下透
         Brush.verticalGradient(listOf(Color.White.copy(alpha = if (light) 0.30f else 0.06f), Color.Transparent))
@@ -257,13 +260,16 @@ fun LiquidAmbientBackdrop(palette: AppPalette, modifier: Modifier = Modifier) {
     val light = palette.isLight
     val primary = palette.neonCyan
     val warm = if (palette.isBrand) BrandGold else palette.auraAmber
+    // 1.7.0 晶透：毛玻璃開著時卡片也是半透明（見 MyApplicationTheme），光暈要夠亮夠大，
+    // 透明才「看得出來」——舊版 0.10 的光暈在 0.8 不透明的玻璃後面幾乎看不見，開關前後一模一樣。
+    // 亮度上限仍以「次要文字直接壓在光暈上 ≥ 4.5:1」為準：淺色 ≤ 0.30、深色 ≤ 0.38。
     Box(modifier) {
-        // 右上：主色，給標題列透
-        GlowBlob(primary, if (light) 0.10f else 0.20f, 0.88f, 0.06f, 0.75f, 36.dp, 28.dp, 21000, !reduce)
-        // 左中：暖黃
-        GlowBlob(warm, if (light) 0.12f else 0.12f, 0.08f, 0.48f, 0.65f, 30.dp, 40.dp, 26000, !reduce, phaseOffset = 0.33f)
+        // 右上：主色青綠，給標題列透
+        GlowBlob(primary, if (light) 0.30f else 0.38f, 0.92f, 0.04f, 0.95f, 40.dp, 32.dp, 21000, !reduce, blurRadius = 48.dp)
+        // 左中：暖琥珀
+        GlowBlob(warm, if (light) 0.30f else 0.30f, 0.02f, 0.46f, 0.85f, 34.dp, 44.dp, 26000, !reduce, phaseOffset = 0.33f, blurRadius = 48.dp)
         // 底部：葉綠＋主色，給導覽列透
-        GlowBlob(palette.neonGreen, if (light) 0.08f else 0.14f, 0.62f, 0.98f, 0.70f, 44.dp, 20.dp, 23000, !reduce, phaseOffset = 0.66f)
+        GlowBlob(palette.neonGreen, if (light) 0.22f else 0.30f, 0.66f, 1.0f, 0.90f, 48.dp, 24.dp, 23000, !reduce, phaseOffset = 0.66f, blurRadius = 48.dp)
     }
 }
 
@@ -411,6 +417,8 @@ fun LiquidGlassNavBar(
     showLabels: Boolean,
     modifier: Modifier = Modifier,
     opacity: Float = 0.8f,
+    /** 從導覽列下面捲過去的內容（見 GlassBackdrop.kt）；毛玻璃開著時模糊它。 */
+    backdrop: GlassBackdrop? = null,
 ) {
     val reduce = rememberReduceMotion()
     val hc = palette.isHighContrast
@@ -458,6 +466,7 @@ fun LiquidGlassNavBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .glassBackdropBlur(if (palette.glass && !hc) backdrop else null, underlay = palette.darkBg)
             .liquidGlassBar(palette, opacity, GlassEdge.Top)
             .windowInsetsPadding(NavigationBarDefaults.windowInsets)
             .height(if (showLabels) 72.dp else 64.dp)
