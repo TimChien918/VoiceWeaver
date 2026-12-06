@@ -15,9 +15,8 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
 
 [網頁版 Live](https://timchien918.github.io/VoiceWeaver-Web/) ·
-[Android 安裝檔（Releases）](https://github.com/TimChien918/VoiceWeaver/releases) ·
+[Android 安裝檔（Releases）](https://github.com/TimChien918/VoiceWeaver/releases)
 [網頁版原始碼](https://github.com/TimChien918/VoiceWeaver-Web) ·
-[GPT-SoVITS 模型手冊](docs/GPT_SOVITS_MODEL_GUIDE.md)
 
 </div>
 
@@ -61,7 +60,7 @@ flowchart LR
     STT --> LLM[推理引擎<br/>雲端 LLM · 自架伺服器接手 · 裝置端 Gemma／Qwen · 規則備援]
     LLM --> CAND[3 個候選句]
     CAND --> CONFIRM{患者本人確認}
-    CONFIRM --> TTS[TTS 朗讀<br/>雲端／系統語音／GPT-SoVITS]
+    CONFIRM --> TTS[TTS 朗讀<br/>雲端／系統語音]
     LLM -.危機語意.-> SOS[危機介入<br/>GPS＋Telegram＋視訊]
     subgraph SYNC[同步層]
         AUTH[Firebase 認證]
@@ -109,7 +108,6 @@ flowchart LR
 ### AI 供應商
 - 內建支援：**Groq（預設模型 `openai/gpt-oss-120b`）**、Gemini、OpenRouter、Cohere，並可自訂 OpenAI 相容端點；LLM／生圖／TTS／STT 皆可管理多組供應商，依實測成功率與延遲排序，失敗自動換下一家。
 - 推理分層：自架伺服器接手（`OffloadManager`）→ 雲端 → 裝置端 MediaPipe（Gemma／Qwen）→ 規則模板備援。
-- **GPT-SoVITS 聲紋**：連接自架 GPT-SoVITS 伺服器，使用者自行匯入有權使用的素材；啟用前須勾選聲紋知情同意；可依句子情緒切換參考音。
 
 ### Google 登入與雲端同步
 - Firebase Auth（Google／匿名）＋ Firestore，把供應商清單、金鑰與 Telegram 設定同步到 `users/{uid}`，與網頁版共用結構；同一個 Google 帳號登入手機與網頁即可互通。
@@ -181,7 +179,6 @@ app/src/main/java/com/speakmylife/app/
 - **金鑰不入版控**：`.env`、`app/google-services.json` 皆已 `.gitignore`。
 - **危機通報**：畫面、定位與聲音只傳給使用者自行設定的家人 Telegram。
 - **跟讀錄音**：評分完立即刪除。
-- **第三方授權**：[GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) 為 AGPL-3.0。
 - 本專案程式碼尚未公開授權（保留所有權利）；如需重用請先聯絡作者。
 
 ## 參考資料
