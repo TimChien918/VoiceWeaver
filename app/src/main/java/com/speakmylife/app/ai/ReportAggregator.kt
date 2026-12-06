@@ -65,7 +65,7 @@ data class ReportSnapshot(
      */
     fun toTelegramText(): String = buildString {
         val tr = com.speakmylife.app.ui.I18n::tr
-        appendLine("📊 <b>${tr("拾語者")} ${tr("成績單")} · ${tr(range.displayName)}</b>")
+        appendLine("📊 <b>${tr("語織者")} ${tr("成績單")} · ${tr(range.displayName)}</b>")
         appendLine("─────────────")
         appendLine("🎯 ${tr("復健次數")}：$totalRehabSessions")
         appendLine("📈 ${tr("平均分數")}：${"%.1f".format(averageScore)} / 100")

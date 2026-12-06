@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
+import com.speakmylife.app.ui.bilingual.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -51,7 +51,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /*
- * 拾語者品牌視覺元件：logo、「拾起碎詞、織成句子」載入動畫、分數環、聆聽脈動、依序進場。
+ * 語織者品牌視覺元件：logo、「拾起碎詞、織成句子」載入動畫、分數環、聆聽脈動、依序進場。
  *
  * 全部用 Canvas 自己畫，不加任何依賴。每個循環動畫都先看 [rememberReduceMotion]：
  * 使用者在系統關掉動畫時，改畫一張「已經完成」的靜態圖，而不是凍在半路的影格。
@@ -60,7 +60,7 @@ import kotlin.math.sin
 // ─── Logo ──────────────────────────────────────────────────────────────
 
 /**
- * 拾語者 logo：深綠方塊 + 白色對話泡泡 + 暖黃絲線。座標與網頁版 logo 的 64×64 SVG 相同，
+ * 語織者 logo：深綠方塊 + 白色對話泡泡 + 暖黃絲線。座標與網頁版 logo 的 64×64 SVG 相同，
  * 改 logo 時兩邊對著改。
  *
  * [animate] = true 時絲線會在第一次出現時「織」進來（約 0.9 秒），之後靜止——
@@ -374,13 +374,17 @@ fun Modifier.enterStaggered(index: Int, key: Any?): Modifier {
     LaunchedEffect(key) {
         if (p.value < 1f) {
             delay(index.coerceAtLeast(0) * Motion.Stagger.toLong())
-            p.animateTo(1f, tween(Motion.Standard + 80, easing = Motion.Emphasized))
+            // 低回彈彈簧（dampingRatio 0.68）：浮上來時會微微超過一點再落定，像輕輕放下一張紙
+            p.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.68f, stiffness = 220f))
         }
     }
     return this.graphicsLayer {
         val v = p.value
-        alpha = v
+        alpha = v.coerceIn(0f, 1f)
         translationY = (1f - v) * 20.dp.toPx()
+        val sc = 0.97f + 0.03f * v.coerceAtMost(1f)
+        scaleX = sc
+        scaleY = sc
     }
 }
 

@@ -44,23 +44,4 @@ class EnglishSpecializationTest {
         val ok = NativeRuleCritic.audit("I feel ill.", vault("I am still here"))
         assertFalse("still 不該讓 ill 過關", ok)
     }
-
-    @Test
-    fun `英文情緒偵測`() {
-        assertEquals("难过", LocalSovitsHelper.detectEmotion("I am so tired and sad"))
-        assertEquals("恐惧", LocalSovitsHelper.detectEmotion("Help me, I am scared"))
-        assertEquals("开心", LocalSovitsHelper.detectEmotion("Thank you, that is wonderful"))
-    }
-
-    @Test
-    fun `英文情緒不被子字串誤判`() {
-        // "saddle" 含 "sad"，但不該判成難過
-        assertEquals(LocalSovitsHelper.NEUTRAL, LocalSovitsHelper.detectEmotion("the saddle is brown"))
-    }
-
-    @Test
-    fun `中文行為沒有退步`() {
-        assertEquals("难过", LocalSovitsHelper.detectEmotion("我好累，想哭"))
-        assertEquals("恐惧", LocalSovitsHelper.detectEmotion("救命，我好怕"))
-    }
 }

@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit
  * 使用方式：
  * ```
  * TelegramClient.sendEmergency(
- *   "🆘 [拾語者] 失語症使用者送出求救\n地點: 24.123, 120.456",
+ *   "🆘 [語織者] 失語症使用者送出求救\n地點: 24.123, 120.456",
  *   chatId = settings.emergencyChatId  // 使用者在設定頁指定的家人
  * )
  * ```

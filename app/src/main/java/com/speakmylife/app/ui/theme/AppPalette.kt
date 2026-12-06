@@ -20,7 +20,9 @@ data class AppPalette(
     val auraAmber: Color,   // warning/AI（推薦/進度）
     val dangerRose: Color,  // error/destructive
     val textLight: Color,   // 主要文字
-    val textMuted: Color    // 次要文字/說明
+    val textMuted: Color,   // 次要文字/說明
+    /** 晶透的毛玻璃開關：false 時浮起來的列／對話框改成不透明實色、不畫背景光暈（見 LiquidGlass.kt）。 */
+    val glass: Boolean = true,
 )
 
 /**
@@ -39,42 +41,35 @@ val HighContrastPalette = AppPalette(
 )
 
 /**
- * 拾語者品牌風（淺色，預設）：暖米紙底 + 暖白卡片 + logo 深綠為主色、暖黃為 AI／提示色。
- * 色值與網頁版 style.css 的 :root 對齊（--bg #f7f1e6、--card #fffdf8、--accent #2f6f5e），
- * 兩邊看起來要是同一個產品。
- *
- * 每個前景色都對底色與卡片驗過 ≥ 4.5:1（WCAG AA 一般文字）——使用者多是中高齡、
- * 視力退化，品牌色再好看，讀不到就沒有意義。因此有三處刻意比網頁「深一階」：
- *  · 成功綠用 #237A55（網頁 #2a9a6c 在米底上只有 3.2:1，App 裡它常當小字顏色）；
- *  · 求救紅用 #C0392B（網頁 #d33a2f 上的米色字只有 4.2:1，App 按鈕字是 onPrimary＝底色）；
- *  · 暖黃當「文字」時用壓暗的 [BrandThreadDeep]；填色用的暖黃 [BrandGold] 只用在
- *    問候卡的「開始說話」這種大按鈕上，上面配深棕字。
+ * 1.7.0「晶透」淺色（預設）：暖白底 #F7F5F0＋暖白卡片＋深炭灰字，主色花園青綠、重點暖琥珀。
+ * 色值與網頁版 css/glass.css 晶透淺色 token 一致（--bg/--card/--fg/--muted/--accent/--accent2/--cta-ink/--danger），
+ * 每個前景色對底色與卡片都 ≥ 4.5:1（WCAG AA）。琥珀當「文字」用壓暗的 [BrandThreadDeep]，
+ * 填色的琥珀 [BrandGold] 只用在「開始說話」這種大按鈕上，配深棕字。
  */
 val BrandDayPalette = AppPalette(
     darkBg     = BrandPaper,
     surface    = BrandCard,
-    neonCyan   = BrandForest,         // 主色：logo 深綠
-    neonGreen  = Color(0xFF237A55),   // 成功：葉綠
-    auraAmber  = BrandThreadDeep,     // AI／推薦：壓暗的暖黃
-    dangerRose = Color(0xFFC0392B),
-    textLight  = Color(0xFF1C2925),   // 帶綠的墨色，比純黑柔和
-    textMuted  = Color(0xFF58665F)
+    neonCyan   = BrandForest,         // 主色：花園青綠
+    neonGreen  = Color(0xFF2E7D4F),   // 成功：葉綠（--accent2）
+    auraAmber  = BrandThreadDeep,     // AI／推薦：壓暗的琥珀
+    dangerRose = Color(0xFFC8322B),
+    textLight  = Color(0xFF262C30),   // 深炭灰
+    textMuted  = Color(0xFF5B6267)
 )
 
 /**
- * 拾語者品牌風（深色）：深綠黑底（不是純黑——純黑配白字在老花眼裡會暈）+ 玉綠主色、暖黃。
- * 與網頁版深色模式同色（--bg #0d1512、--card #15201c、--accent-ink #7fcdb3）。
- * 系統切到深色模式時自動換上，見 [MyApplicationTheme]。
+ * 1.7.0「晶透」深色：OLED 純黑底＋#1C1D1F 卡片＋柔白字，主色提亮的青綠、暖琥珀。
+ * 與網頁版晶透深色 token 一致。深淺色由設定的 [com.speakmylife.app.data.DarkMode] 決定，見 [MyApplicationTheme]。
  */
 val BrandNightPalette = AppPalette(
     darkBg     = BrandNight,
-    surface    = Color(0xFF15201C),
-    neonCyan   = Color(0xFF7FCDB3),   // 深綠提亮成玉綠：深底上約 10:1
-    neonGreen  = Color(0xFF3CC08A),
-    auraAmber  = Color(0xFFF2C063),
-    dangerRose = Color(0xFFFF6B5E),   // 比網頁 #e5483c 亮一階：深色卡片上才有 4.5:1
-    textLight  = Color(0xFFE8EFEB),
-    textMuted  = Color(0xFF9FB0A8)
+    surface    = Color(0xFF1C1D1F),
+    neonCyan   = Color(0xFF5FB2AD),   // 青綠提亮
+    neonGreen  = Color(0xFF5CC98A),
+    auraAmber  = BrandThread,         // 暖琥珀
+    dangerRose = Color(0xFFFF5F52),
+    textLight  = Color(0xFFEFEDE9),
+    textMuted  = Color(0xFFA8ADB1)
 )
 
 /** 科技風（深色）：近黑底 + iOS 系統色（藍/綠/橙/紅），沉穩專業。 */

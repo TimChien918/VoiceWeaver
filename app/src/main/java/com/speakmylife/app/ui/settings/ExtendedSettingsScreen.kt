@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import com.speakmylife.app.ui.bilingual.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -183,54 +184,6 @@ fun ExtendedSettingsScreen(
                         TextButton(onClick = { scope.launch { settingsRepo.setCustomAacItems("") } }) {
                             Text(I18n.tr("清除全部自訂圖卡"), fontSize = 14.sp, color = Color(0xFFFF3B30))
                         }
-                    }
-                }
-            }
-
-            // ── 無線連結電腦 ──
-            item {
-                Section(title = I18n.tr("無線連結電腦（掃 QR Code）"), icon = Icons.Default.Wifi, p = p) {
-                    var showQr by remember { mutableStateOf(false) }
-                    var scanStatus by remember { mutableStateOf<String?>(null) }
-                    Text(I18n.tr("電腦啟動語音中心後，點「顯示 QR Code」按鈕，再用下方「掃描」對準即可自動填入 IP。"),
-                        fontSize = 13.sp, color = p.textMuted, lineHeight = 15.sp)
-                    Spacer(Modifier.height(10.dp))
-                    Button(
-                        onClick = { showQr = true; scanStatus = null },
-                        shape = BTN_SHAPE,
-                        elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007AFF), contentColor = Color.White),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = BTN_MIN_H.dp)
-                    ) {
-                        Icon(Icons.Default.QrCodeScanner, null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(I18n.tr("掃描電腦 QR Code"), fontWeight = FontWeight.Bold)
-                    }
-                    scanStatus?.let {
-                        Spacer(Modifier.height(6.dp))
-                        Text(it, fontSize = 12.sp,
-                            color = if (it.startsWith("✅")) p.neonGreen
-                                    else if (it.startsWith("❌")) p.dangerRose
-                                    else p.textMuted)
-                    }
-                    if (settings.gptSovitApiBaseUrl.isNotBlank()) {
-                        Spacer(Modifier.height(4.dp))
-                        Text(I18n.tr("已設定：%s").format(settings.gptSovitApiBaseUrl), fontSize = 10.sp, color = p.textMuted)
-                    }
-                    if (showQr) {
-                        com.speakmylife.app.ui.QrScanDialog(
-                            onResult = { url ->
-                                showQr = false
-                                scope.launch {
-                                    settingsRepo.setGptSovitApiBaseUrl(url)
-                                    scanStatus = I18n.tr("✅ 已套用 %s").format(url)
-                                }
-                            },
-                            onDismiss = {
-                                showQr = false
-                                if (scanStatus == null) scanStatus = I18n.tr("已取消")
-                            }
-                        )
                     }
                 }
             }

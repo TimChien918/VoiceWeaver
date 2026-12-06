@@ -45,7 +45,6 @@ object ImageGenClient {
             return Result.failure(IllegalStateException("「${entry.label}」尚未設定金鑰"))
         }
         return when (entry.provider) {
-            ImageProvider.LOCAL -> local(entry, prompt)
             ImageProvider.GEMINI -> GeminiImageClient.generate(entry.effectiveEndpoint, entry.effectiveModel, key, prompt)
             ImageProvider.HUGGINGFACE -> huggingFace(entry, prompt)
             ImageProvider.POLLINATIONS -> pollinations(entry, prompt)
@@ -53,30 +52,6 @@ object ImageGenClient {
             ImageProvider.STABILITY -> stability(entry, key, prompt)
         }
     }
-
-    // ── 本機電腦（Mac）：POST {prompt} → image/png ─────────────────────────────
-    private suspend fun local(entry: ImageApiEntry, prompt: String): Result<ByteArray> =
-        withContext(Dispatchers.IO) {
-            val body = JSONObject().put("prompt", prompt).toString()
-                .toRequestBody("application/json; charset=utf-8".toMediaType())
-            val req = Request.Builder().url(entry.effectiveEndpoint).post(body).build()
-            runCatching {
-                client.newCall(req).execute().use { resp ->
-                    val bytes = resp.body?.bytes() ?: ByteArray(0)
-                    val ct = resp.body?.contentType()?.toString().orEmpty()
-                    if (!resp.isSuccessful || ct.startsWith("application/json")) {
-                        val txt = bytes.toString(Charsets.UTF_8)
-                        val msg = runCatching { JSONObject(txt).optString("error") }
-                            .getOrNull()?.takeIf { it.isNotBlank() } ?: "HTTP ${resp.code}"
-                        return@withContext Result.failure(IllegalStateException("本機生圖：$msg"))
-                    }
-                    if (bytes.size < 256) return@withContext Result.failure(IllegalStateException("本機生圖回應為空"))
-                    Result.success(bytes)
-                }
-            }.getOrElse {
-                Result.failure(IllegalStateException("連不到電腦本機生圖（請確認 Mac 已啟動語音中心並接上 USB/Wi-Fi）：${it.message}"))
-            }
-        }
 
     // ── Hugging Face Inference API ──────────────────────────────────────────
     private suspend fun huggingFace(entry: ImageApiEntry, prompt: String): Result<ByteArray> =

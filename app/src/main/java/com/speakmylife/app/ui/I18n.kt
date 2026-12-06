@@ -31,6 +31,7 @@ object I18n {
         AppLanguage.En -> "英文"
         AppLanguage.Ja -> "日文"
         AppLanguage.Ko -> "韓文"
+        AppLanguage.Ar -> "阿拉伯文"
         else           -> "繁體中文"
     }
 
@@ -45,6 +46,7 @@ object I18n {
         AppLanguage.En -> "English"
         AppLanguage.Ja -> "Japanese"
         AppLanguage.Ko -> "Korean"
+        AppLanguage.Ar -> "Arabic"
         else           -> "Traditional Chinese"
     }
 
@@ -61,6 +63,7 @@ object I18n {
         AppLanguage.En -> "IMPORTANT: the \"$field\" value MUST be written in English."
         AppLanguage.Ja -> "重要：「$field」の値は必ず日本語で書いてください。"
         AppLanguage.Ko -> "중요: \"$field\" 값은 반드시 한국어로 작성하세요."
+        AppLanguage.Ar -> "مهم: يجب أن تكون قيمة \"$field\" مكتوبة باللغة العربية."
         else           -> "重要：「$field」的內容必須用繁體中文書寫。"
     }
 
@@ -76,19 +79,32 @@ object I18n {
         val kana = text.any { it in '\u3040'..'\u309f' || it in '\u30a0'..'\u30ff' }
         val hangul = text.any { it in '\uac00'..'\ud7af' || it in '\u1100'..'\u11ff' }
         val han = text.any { it in '\u4e00'..'\u9fff' }
+        val arabic = text.any { it in '\u0600'..'\u06ff' || it in '\u0750'..'\u077f' || it in '\ufb50'..'\ufdff' || it in '\ufe70'..'\ufeff' }
         return when (lang) {
             AppLanguage.En -> !kana && !hangul && !han       // 英文句子不該有漢字假名諺文
             AppLanguage.Ja -> kana || (han && !hangul)       // 日文一定有假名；純漢字也接受
             AppLanguage.Ko -> hangul                         // 韓文一定有諺文
+            AppLanguage.Ar -> arabic && !kana && !hangul && !han  // 阿拉伯文一定有阿拉伯字母
             else           -> han && !kana && !hangul        // 中文要有漢字，不能混假名諺文
         }
     }
 
     /** 取翻譯；繁中或查無 → 回原文。 */
-    fun tr(zh: String): String {
-        if (lang == AppLanguage.ZhTW) return zh
+    fun tr(zh: String): String = trIn(zh, lang)
+
+    /**
+     * 取指定語言的翻譯（不看目前介面語言）。雙語顯示的副語言走這裡。
+     * 阿拉伯文另存一張表（[ArabicStrings]）；查無時先退英文、再退原文——
+     * 對看不懂中文的阿拉伯語使用者，英文比中文有用。
+     */
+    fun trIn(zh: String, language: AppLanguage): String {
+        if (language == AppLanguage.ZhTW) return zh
+        if (language == AppLanguage.Ar) {
+            ArabicStrings.ui[zh]?.takeIf { it.isNotBlank() }?.let { return it }
+            return M[zh]?.getOrNull(0)?.takeIf { it.isNotBlank() } ?: zh
+        }
         val row = M[zh] ?: return zh
-        val i = when (lang) {
+        val i = when (language) {
             AppLanguage.En -> 0
             AppLanguage.Ja -> 1
             AppLanguage.Ko -> 2
@@ -96,6 +112,9 @@ object I18n {
         }
         return row.getOrNull(i)?.takeIf { it.isNotBlank() } ?: zh
     }
+
+    /** 這張表所有的繁中鍵（雙語顯示建反查表用）。 */
+    internal val keys: Set<String> get() = M.keys
 
     // 鍵 = 繁中原文；值 = [en, ja, ko]
     private val M: Map<String, Array<String>> = mapOf(
@@ -187,7 +206,7 @@ object I18n {
         "切換到識字卡" to arrayOf("Switch to flashcards", "カードに切替", "카드로 전환"),
         "這次有傳達到嗎？" to arrayOf("Did it get through this time?", "今回は伝わった？", "이번엔 전달됐나요?"),
         "已連續 %d 次選錯，再 %d 次將呼叫家屬" to arrayOf("%d wrong picks in a row; %d more will call family", "連続%d回の誤選択、あと%d回で家族に連絡", "연속 %d회 오선택, %d회 더면 가족 호출"),
-        "我目前需要協助，請聯絡我（拾語者 緊急通報）。" to arrayOf("I need help right now, please contact me (Speak My Life alert).", "今すぐ助けが必要です、連絡してください（Speak My Life 通報）。", "지금 도움이 필요해요, 연락해 주세요 (Speak My Life 알림)."),
+        "我目前需要協助，請聯絡我（語織者 緊急通報）。" to arrayOf("I need help right now, please contact me (VoiceWeaver alert).", "今すぐ助けが必要です、連絡してください（VoiceWeaver 通報）。", "지금 도움이 필요해요, 연락해 주세요 (VoiceWeaver 알림)."),
         "搜尋圖卡" to arrayOf("Search cards", "カードを検索", "카드 검색"),
         "全部分類" to arrayOf("All categories", "すべてのカテゴリ", "모든 분류"),
         "基礎溝通" to arrayOf("Basic", "基本コミュニケーション", "기본 소통"),
@@ -274,11 +293,11 @@ object I18n {
             "Restored {n}. Another {total} have text only — record them on this phone to activate.",
             "{n} 件を復元。他に {total} 件はテキストのみ — この端末で録音すると有効になります。",
             "{n}개 복원. 다른 {total}개는 텍스트만 있습니다 — 이 기기에서 녹음하면 활성화됩니다."),
-        // 產品名（更名後）：繁中顯示「拾語者」，英日韓一律用「Speak My Life」。
+        // 產品名（更名後）：繁中顯示「語織者」，英日韓一律用「VoiceWeaver」。
         // 通知標題、Telegram 成績單標題等不走 strings.xml 的地方用這個鍵。
-        "拾語者" to arrayOf("Speak My Life", "Speak My Life", "Speak My Life"),
-        "拾語者 復健成績報告" to arrayOf(
-            "Speak My Life rehab report", "Speak My Life リハビリ成績表", "Speak My Life 재활 리포트"),
+        "語織者" to arrayOf("VoiceWeaver", "VoiceWeaver", "VoiceWeaver"),
+        "語織者 復健成績報告" to arrayOf(
+            "VoiceWeaver rehab report", "VoiceWeaver リハビリ成績表", "VoiceWeaver 재활 리포트"),
         "總練習 {n} 次    平均 {total} / 100" to arrayOf(
             "{n} sessions    average {total} / 100",
             "練習 {n} 回    平均 {total} / 100",
@@ -349,8 +368,8 @@ object I18n {
         // SafetyGuard.EmergencyAlert.toTelegramMessage() 用。
         // 這是發給照顧者的通知，跟著介面語言走——照顧者與使用者共用同一台裝置，
         // 介面語言是目前唯一能拿到的線索。
-        "🆘 拾語者 緊急通報" to arrayOf(
-            "🆘 Speak My Life emergency alert", "🆘 Speak My Life 緊急通報", "🆘 Speak My Life 긴급 알림"),
+        "🆘 語織者 緊急通報" to arrayOf(
+            "🆘 VoiceWeaver emergency alert", "🆘 VoiceWeaver 緊急通報", "🆘 VoiceWeaver 긴급 알림"),
         "使用者輸入觸發危機關鍵字，請立即聯絡。" to arrayOf(
             "The user's input triggered a crisis keyword. Please make contact immediately.",
             "利用者の入力が危機キーワードに該当しました。至急ご連絡ください。",
@@ -650,18 +669,18 @@ object I18n {
         "個單元" to arrayOf("sections", "セクション", "섹션"),
         "旁白與字幕（跟著目前的介面語言）" to arrayOf(
             "Narration + subtitles (in the current interface language)", "ナレーションと字幕（現在の表示言語）", "내레이션 및 자막 (현재 인터페이스 언어)"),
-        "每一句都在開始錄影前先合成好，影片裡不會有等待。電腦用 CPU 跑 GPT-SoVITS 時，第一次每句約 10～30 秒；合成過的會留著，第二次幾乎不用等。" to arrayOf(
-            "Every line is synthesised before recording starts, so the video has no waiting in it. With GPT-SoVITS on a computer CPU that takes roughly 10–30 s per line the first time; lines are cached, so a second run starts almost immediately.",
-            "各行は録画開始前に合成されるため、動画に待ち時間は入りません。GPT-SoVITSをCPUで動かす場合、初回は1行あたり約10〜30秒。合成済みは保持されるので2回目はほぼ待ちません。",
-            "각 문장은 녹화 시작 전에 합성되므로 영상에 대기 시간이 없습니다. 컴퓨터 CPU로 GPT-SoVITS를 돌리면 처음에는 문장당 약 10~30초 걸리며, 합성한 것은 보관되어 두 번째부터는 거의 기다리지 않습니다."),
+        "每一句都在開始錄影前先用雲端語音合成好，影片裡不會有等待。合成過的會留著，第二次幾乎不用等。" to arrayOf(
+            "Every line is synthesised with cloud voice before recording starts, so the video has no waiting in it. Lines are cached, so a second run starts almost immediately.",
+            "各行は録画開始前にクラウド音声で合成されるため、動画に待ち時間は入りません。合成済みは保持されるので2回目はほぼ待ちません。",
+            "각 문장은 녹화 시작 전에 클라우드 음성으로 합성되므로 영상에 대기 시간이 없습니다. 합성한 것은 보관되어 두 번째부터는 거의 기다리지 않습니다."),
         "把畫面錄成影片" to arrayOf(
             "Record the screen to a video file", "画面を動画ファイルに録画", "화면을 동영상 파일로 녹화"),
         "把旁白一起錄進影片" to arrayOf(
             "Include the narration in the video", "ナレーションを動画に含める", "내레이션을 영상에 포함"),
-        "Android 規定 App 錄自己的畫面要你同意，會跳出系統視窗。旁白是直接取自 App 自己的音訊，不經過麥克風，所以不會錄到房間裡的聲音。影片會存到 Movies/Speak-My-Life，在相簿裡看得到。" to arrayOf(
-            "Android only lets an app record its own screen with your permission — a system prompt will appear. The narration is taken straight from the app's own audio, not through the microphone, so nothing in the room is recorded.\nThe finished video is saved to Movies/Speak-My-Life and shows up in your gallery.",
-            "Androidではアプリが自分の画面を録画するのに許可が必要で、システムの確認画面が出ます。ナレーションはアプリ自身の音声から直接取得し、マイクは使わないため周囲の音は入りません。\n動画は Movies/Speak-My-Life に保存され、ギャラリーに表示されます。",
-            "Android에서는 앱이 자기 화면을 녹화하려면 권한이 필요해 시스템 창이 나타납니다. 내레이션은 앱 자체 오디오에서 직접 가져오며 마이크를 쓰지 않으므로 주변 소리는 녹음되지 않습니다.\n영상은 Movies/Speak-My-Life에 저장되어 갤러리에 표시됩니다."),
+        "Android 規定 App 錄自己的畫面要你同意，會跳出系統視窗。旁白是直接取自 App 自己的音訊，不經過麥克風，所以不會錄到房間裡的聲音。影片會存到 Movies/VoiceWeaver，在相簿裡看得到。" to arrayOf(
+            "Android only lets an app record its own screen with your permission — a system prompt will appear. The narration is taken straight from the app's own audio, not through the microphone, so nothing in the room is recorded.\nThe finished video is saved to Movies/VoiceWeaver and shows up in your gallery.",
+            "Androidではアプリが自分の画面を録画するのに許可が必要で、システムの確認画面が出ます。ナレーションはアプリ自身の音声から直接取得し、マイクは使わないため周囲の音は入りません。\n動画は Movies/VoiceWeaver に保存され、ギャラリーに表示されます。",
+            "Android에서는 앱이 자기 화면을 녹화하려면 권한이 필요해 시스템 창이 나타납니다. 내레이션은 앱 자체 오디오에서 직접 가져오며 마이크를 쓰지 않으므로 주변 소리는 녹음되지 않습니다.\n영상은 Movies/VoiceWeaver에 저장되어 갤러리에 표시됩니다."),
         "準備旁白中…" to arrayOf("Preparing narration…", "ナレーションを準備中…", "내레이션 준비 중…"),
         "句" to arrayOf("lines", "行", "문장"),
         "停止" to arrayOf("Stop", "停止", "중지"),
@@ -687,14 +706,14 @@ object I18n {
         // 重試三次＋補漏一輪之後還缺，才會看到這則。所以不能只寫「連不到」——
         // 使用者多半已經連上了，缺的是那條線不夠穩。要指出實際該查的地方，
         // 而且要講清楚無線與 Colab 都是可行的（很多人以為只有插線能用）。
-        "旁白錄不起來（{n}/{total} 句）：已重試仍失敗。USB 直連最穩；走 Wi-Fi／Tailscale／Colab 時請確認電腦或 Colab 沒有休眠、位址是 9880（不是 9879），然後再試一次——已經錄好的句子會保留，不用重來。" to arrayOf(
-            "Could not record the narration ({n} of {total} lines) even after retries. A USB connection is the most reliable; over Wi-Fi, Tailscale or Colab, check that the computer or Colab session has not gone to sleep and that the port is 9880 (not 9879), then try again — lines already recorded are kept, so you do not start over.",
-            "ナレーションを録音できません（{n}/{total} 行）：再試行しても失敗しました。USB 直結が最も安定します。Wi-Fi／Tailscale／Colab の場合は、PC や Colab がスリープしていないか、ポートが 9880（9879 ではない）かを確認して再試行してください。録音済みの行は保持されるのでやり直しにはなりません。",
-            "내레이션을 녹음할 수 없습니다({n}/{total} 문장): 재시도해도 실패했습니다. USB 직결이 가장 안정적입니다. Wi-Fi／Tailscale／Colab을 쓸 때는 컴퓨터나 Colab 세션이 절전에 들어가지 않았는지, 포트가 9880(9879 아님)인지 확인한 뒤 다시 시도하세요. 이미 녹음된 문장은 유지되므로 처음부터 다시 하지 않아도 됩니다."),
-        "電腦端語音（GPT-SoVITS）沒有啟用，旁白合不出來，按下開始會直接中止。請先到設定把電腦端語音打開並連上，或把「旁白與字幕」關掉改錄無旁白版。" to arrayOf(
-            "Computer voice (GPT-SoVITS) is off, so the narration can't be synthesised and the demo will stop as soon as you press Start. Turn on and connect the computer voice in Settings first, or switch off “Narration + subtitles” to record without narration.",
-            "PC音声（GPT-SoVITS）が無効なため、ナレーションを合成できず、開始を押すとすぐに中止されます。先に設定でPC音声を有効にして接続するか、「ナレーションと字幕」をオフにしてナレーションなしで録画してください。",
-            "컴퓨터 음성(GPT-SoVITS)이 꺼져 있어 내레이션을 합성할 수 없으므로 시작을 누르면 바로 중단됩니다. 먼저 설정에서 컴퓨터 음성을 켜고 연결하거나, “내레이션 및 자막”을 끄고 내레이션 없이 녹화하세요."),
+        "旁白錄不起來（{n}/{total} 句）：已重試仍失敗。請確認網路連線與「API 金鑰管理 → 語音合成」的設定，然後再試一次——已經錄好的句子會保留，不用重來。" to arrayOf(
+            "Could not record the narration ({n} of {total} lines) even after retries. Check your network connection and the settings under “API key management → Speech synthesis”, then try again — lines already recorded are kept, so you do not start over.",
+            "ナレーションを録音できません（{n}/{total} 行）：再試行しても失敗しました。ネットワーク接続と「API キー管理 → 音声合成」の設定を確認して再試行してください。録音済みの行は保持されるのでやり直しにはなりません。",
+            "내레이션을 녹음할 수 없습니다({n}/{total} 문장): 재시도해도 실패했습니다. 네트워크 연결과 “API 키 관리 → 음성 합성” 설정을 확인한 뒤 다시 시도하세요. 이미 녹음된 문장은 유지되므로 처음부터 다시 하지 않아도 됩니다."),
+        "還沒有可用的雲端語音，旁白合不出來，按下開始會直接中止。請先到「API 金鑰管理 → 語音合成」加入一家雲端語音，或把「旁白與字幕」關掉改錄無旁白版。" to arrayOf(
+            "No cloud voice is set up yet, so the narration can't be synthesised and the demo will stop as soon as you press Start. Add a cloud voice under “API key management → Speech synthesis” first, or switch off “Narration + subtitles” to record without narration.",
+            "利用できるクラウド音声がないため、ナレーションを合成できず、開始を押すとすぐに中止されます。先に「API キー管理 → 音声合成」でクラウド音声を追加するか、「ナレーションと字幕」をオフにしてナレーションなしで録画してください。",
+            "사용할 수 있는 클라우드 음성이 없어 내레이션을 합성할 수 없으므로 시작을 누르면 바로 중단됩니다. 먼저 “API 키 관리 → 음성 합성”에서 클라우드 음성을 추가하거나, “내레이션 및 자막”을 끄고 내레이션 없이 녹화하세요."),
         "開始" to arrayOf("Start", "開始", "시작"),
         "常用" to arrayOf("For you", "よく使う", "자주 사용"),
         "語音復健" to arrayOf("Rehab", "発話リハビリ", "언어 재활"),
@@ -795,7 +814,7 @@ object I18n {
         "意圖確認大圖卡" to arrayOf("Big intent-confirm card", "意図確認の大カード", "의도 확인 큰 카드"),
         "組句後跳出大圖卡供確認。" to arrayOf("Shows a big card to confirm after composing.", "文の生成後に大カードで確認。", "문장 구성 후 큰 카드로 확인."),
         "AI 生成專屬圖" to arrayOf("AI-generated image", "AI 生成画像", "AI 생성 이미지"),
-        "需搭配電腦生圖服務。" to arrayOf("Requires the PC image service.", "PC の画像生成サービスが必要。", "PC 이미지 생성 서비스 필요."),
+        "需先在 API 金鑰管理設定生圖服務。" to arrayOf("Set up an image service in API key management first.", "先に API キー管理で画像生成サービスを設定してください。", "먼저 API 키 관리에서 이미지 생성 서비스를 설정하세요."),
         "可依句子自動切換中英文樣本。" to arrayOf("Auto-switches CN/EN samples by sentence.", "文に応じて中英サンプルを自動切替。", "문장에 따라 중/영 샘플 자동 전환."),
         "☁️ 用 Colab 免費 GPU（ngrok 通道）" to arrayOf("☁️ Free Colab GPU (ngrok tunnel)", "☁️ Colab 無料 GPU（ngrok トンネル）", "☁️ Colab 무료 GPU (ngrok 터널)"),
         "用 Colab 免費 GPU 跑語音合成時填 ngrok 授權碼。存到雲端後，Colab 用下方配對碼自動取用，授權碼不必貼進 Colab。" to arrayOf(
@@ -805,7 +824,7 @@ object I18n {
         "ngrok 授權碼" to arrayOf("ngrok authtoken", "ngrok トークン", "ngrok 토큰"),
         "從 dashboard.ngrok.com 複製" to arrayOf("Copy from dashboard.ngrok.com", "dashboard.ngrok.com からコピー", "dashboard.ngrok.com에서 복사"),
         "固定網域（選填，建議）" to arrayOf("Static domain (optional, recommended)", "固定ドメイン（任意・推奨）", "고정 도메인 (선택, 권장)"),
-        "例 speakmylife.ngrok-free.app" to arrayOf("e.g. speakmylife.ngrok-free.app", "例 speakmylife.ngrok-free.app", "예 speakmylife.ngrok-free.app"),
+        "例 voiceweaver.ngrok-free.app" to arrayOf("e.g. voiceweaver.ngrok-free.app", "例 voiceweaver.ngrok-free.app", "예 voiceweaver.ngrok-free.app"),
         "Colab 配對碼" to arrayOf("Colab pairing code", "Colab ペアリングコード", "Colab 페어링 코드"),
         "📋 複製" to arrayOf("📋 Copy", "📋 コピー", "📋 복사"),
         "授權碼只存在你的帳號與一份用配對碼保護的雲端文件。需登入雲端同步才會生效。" to arrayOf(
@@ -1728,5 +1747,27 @@ object I18n {
         "中英日韓語音輸入與朗讀" to arrayOf("Speak and listen in 中文 · English · 日本語 · 한국어", "中・英・日・韓の音声入力と読み上げ", "중·영·일·한 음성 입력과 읽기"),
         "雲端同步" to arrayOf("Cloud sync", "クラウド同期", "클라우드 동기화"),
         "Firebase 跨裝置同步" to arrayOf("Firebase sync across devices", "Firebase で端末間同期", "Firebase 기기 간 동기화"),
+
+        // ── 雙語同步顯示 ──
+        "雙語同步顯示" to arrayOf("Bilingual display", "2言語同時表示", "이중 언어 동시 표시"),
+        "主語言（大字）用上面的介面語言；副語言（小字）顯示在下方。" to arrayOf(
+            "The main language (large) is the interface language above; the second language (small) is shown underneath.",
+            "メイン言語（大きい文字）は上で選んだ表示言語、サブ言語（小さい文字）はその下に表示します。",
+            "주 언어(큰 글씨)는 위에서 고른 인터페이스 언어이고, 보조 언어(작은 글씨)는 그 아래에 표시됩니다."),
+        "副語言（小字）" to arrayOf("Second language (small)", "サブ言語（小さい文字）", "보조 언어 (작은 글씨)"),
+        // 1.7.0 晶透：外觀（深淺色＋毛玻璃）
+        "深淺色" to arrayOf("Light & dark", "ライト／ダーク", "라이트/다크"),
+        "跟隨系統" to arrayOf("Match system", "システムに合わせる", "시스템 설정 따름"),
+        "淺色" to arrayOf("Light", "ライト", "라이트"),
+        "深色" to arrayOf("Dark", "ダーク", "다크"),
+        "白天淺色、夜裡深色，跟手機設定走" to arrayOf("Light by day, dark at night — follows your phone", "昼はライト、夜はダーク。端末の設定に合わせます", "낮에는 라이트, 밤에는 다크 — 휴대폰 설정을 따름"),
+        "暖白底、深灰字" to arrayOf("Warm white background, dark grey text", "温かみのある白地に濃いグレーの文字", "따뜻한 흰 배경, 진회색 글자"),
+        "純黑底、柔白字，夜裡不刺眼" to arrayOf("Pure black background, soft white text — easy on the eyes at night", "真っ黒な背景にやわらかい白文字。夜もまぶしくない", "순검정 배경, 부드러운 흰 글자 — 밤에도 눈부시지 않음"),
+        "毛玻璃" to arrayOf("Frosted glass", "すりガラス", "반투명 유리"),
+        "使用毛玻璃" to arrayOf("Use frosted glass", "すりガラスを使う", "반투명 유리 사용"),
+        "標題列、導覽列與對話框半透明，後面透出柔和的光" to arrayOf("Title bar, navigation bar and dialogs are translucent with a soft glow behind", "タイトルバー・ナビゲーション・ダイアログが半透明になり、背後にやわらかな光", "제목 표시줄·탐색 막대·대화상자가 반투명해지고 뒤로 은은한 빛이 비침"),
+        "不用毛玻璃" to arrayOf("No frosted glass", "すりガラスを使わない", "반투명 유리 사용 안 함"),
+        "全部改成實色，字最清楚" to arrayOf("Everything solid — clearest text", "すべて不透明に。文字がいちばん読みやすい", "모두 불투명하게 — 글자가 가장 선명함"),
+        "高對比模式開啟時，一律使用實色。" to arrayOf("While high contrast is on, solid colours are always used.", "ハイコントラスト中は常に不透明になります。", "고대비 모드에서는 항상 불투명하게 표시됩니다.")
     )
 }

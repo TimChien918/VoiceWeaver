@@ -24,15 +24,6 @@ enum class SttProvider(
     /** 請求格式。各家差異大，實際送出在 [com.speakmylife.app.ai.SttClient] 依此分派。 */
     val style: SttApiStyle,
 ) {
-    /** 電腦端本機 Whisper：免金鑰、語音不出區網。實際主機由 App 依 GPT-SoVITS 連線設定帶入。 */
-    LOCAL(
-        "本機電腦（Mac，免金鑰）",
-        "http://127.0.0.1:9883/transcribe",
-        "whisper-base",
-        false,
-        "用電腦本機運算，語音不外傳",
-        SttApiStyle.LOCAL_SERVER,
-    ),
     GROQ(
         "Groq Whisper（快、免費額度大）",
         "https://api.groq.com/openai/v1/audio/transcriptions",
@@ -102,9 +93,6 @@ enum class SttApiStyle {
 
     /** Gemini：inline base64 音訊塞進 generateContent。 */
     GEMINI_INLINE,
-
-    /** 電腦端自架服務：POST JSON {audio_base64, mime, language}。 */
-    LOCAL_SERVER,
 }
 
 /**
@@ -164,6 +152,9 @@ data class SttApiEntry(
 }
 
 /** 語音辨識清單的 JSON 編解碼（存成單一 DataStore 字串）。 */
+
+/** 已移除的供應商（需要電腦才能用）。舊資料裡的這幾筆在解碼時丟掉；其他不認得的名字仍走 from() 的安全預設值。 */
+private val REMOVED_PROVIDERS = setOf("LOCAL")
 object SttApiStore {
     fun encode(list: List<SttApiEntry>): String =
         JSONArray().apply { list.forEach { put(it.toJson()) } }.toString()
@@ -172,7 +163,10 @@ object SttApiStore {
         if (json.isBlank()) return emptyList()
         return runCatching {
             val arr = JSONArray(json)
-            (0 until arr.length()).map { SttApiEntry.fromJson(arr.getJSONObject(it)) }
+            (0 until arr.length()).map { arr.getJSONObject(it) }
+                // 舊版的「本機電腦（Mac）」Whisper 已移除：存過的那筆直接丟掉，不要被 from() 誤認成 Groq
+                .filter { it.optString("provider").uppercase() !in REMOVED_PROVIDERS }
+                .map { SttApiEntry.fromJson(it) }
         }.getOrDefault(emptyList())
     }
 }

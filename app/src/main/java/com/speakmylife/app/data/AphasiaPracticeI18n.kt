@@ -21,10 +21,20 @@ import com.speakmylife.app.ui.I18n
 object AphasiaPracticeI18n {
 
     /** 目前介面語言的譯文；中文介面或查無資料時回 null。 */
-    private fun translate(zh: String): String? {
-        if (I18n.lang == AppLanguage.ZhTW) return null
+    private fun translate(zh: String): String? = translateIn(zh, I18n.lang)
+
+    /** 題庫所有原文鍵（雙語顯示建反查表用）。 */
+    internal val keys: Set<String> get() = M.keys
+
+    /** 指定語言的譯文；中文或查無時回 null。 */
+    internal fun translateIn(zh: String, language: AppLanguage): String? {
+        if (language == AppLanguage.ZhTW) return null
+        if (language == AppLanguage.Ar) {
+            return com.speakmylife.app.ui.ArabicStrings.practice[zh]?.takeIf { it.isNotBlank() }
+                ?: M[zh]?.getOrNull(0)?.takeIf { it.isNotBlank() }
+        }
         val row = M[zh] ?: return null
-        val i = when (I18n.lang) {
+        val i = when (language) {
             AppLanguage.En -> 0
             AppLanguage.Ja -> 1
             AppLanguage.Ko -> 2

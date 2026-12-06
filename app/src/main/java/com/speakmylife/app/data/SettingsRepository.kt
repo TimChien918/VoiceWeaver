@@ -12,24 +12,37 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /**
- * 視覺風格。以 name 存進 DataStore，所以**只能新增、不能改名**。
- * Brand（拾語者品牌風）是新使用者的預設，深淺色跟隨系統；其餘四種維持原樣，
- * 已經自己選過風格的使用者不受影響。
+ * 舊版的「視覺風格」。1.7.0「晶透」起介面只有一種外觀，不再讓使用者選風格
+ * （外觀只剩 [DarkMode] 深淺色與毛玻璃開關）。保留這個 enum 只為了讀得懂舊的 DataStore 值，
+ * 已經沒有任何畫面使用它；以 name 存進 DataStore，所以**只能新增、不能改名**。
  */
 enum class AppTheme(val displayName: String) {
-    Brand("拾語者"),
+    Brand("語織者"),
     Tech("科技風"),
     Cute("可愛風"),
     Anime("動漫風"),
     Minimal("簡約風")
 }
 
-/** 4 種介面語言 */
+/**
+ * 1.7.0「晶透」的深淺色：跟隨系統／一律淺色／一律深色。以 name 存進 DataStore，只能新增、不能改名。
+ */
+enum class DarkMode(val displayName: String) {
+    System("跟隨系統"),
+    Light("淺色"),
+    Dark("深色")
+}
+
+/** 5 種介面語言。阿拉伯文是右到左（RTL）版面，見 [LocaleProvider]。 */
 enum class AppLanguage(val tag: String, val displayName: String) {
     ZhTW("zh-TW", "繁體中文"),
     En("en", "English"),
     Ja("ja", "日本語"),
-    Ko("ko", "한국어")
+    Ko("ko", "한국어"),
+    Ar("ar", "العربية");
+
+    /** 右到左書寫的語言。 */
+    val isRtl: Boolean get() = this == Ar
 }
 
 /** 3 級耗能模式（影響 STT/LLM/相機資源使用）*/
@@ -51,20 +64,6 @@ enum class CloudProvider(val displayName: String) {
     Cohere("Cohere · Command-R")
 }
 
-/**
- * 「AI 直接聽」要用誰的算力。
- *
- * 兩條路的取捨很實際：雲端（Gemini）品質好但免費額度很容易爆（一次直接聽會平行打
- * 3 次 API，實測連續用幾次就 HTTP 429），而且語音必須離開裝置；電腦端本機模型
- * （Gemma 4 E4B，跑在使用者自己的 Mac 上）不用金鑰、語音不出區網，但對含糊發音的
- * 理解力目前未經真實病患語音驗證。所以預設 Auto，讓使用者能自己按情況鎖定。
- */
-enum class AudioUnderstandSource(val displayName: String) {
-    Auto("自動（電腦就緒就用電腦，否則雲端）"),
-    LocalOnly("只用電腦本機（免金鑰、語音不外傳）"),
-    CloudOnly("只用雲端（品質優先）")
-}
-
 /** 眼動控制模式 */
 enum class EyeControlMode(val displayName: String) {
     GazeDwell("凝視停留"),
@@ -76,13 +75,6 @@ enum class CameraLens(val displayName: String, val lensFacing: Int?) {
     Back("後攝影機", androidx.camera.core.CameraSelector.LENS_FACING_BACK),
     Front("前攝影機", androidx.camera.core.CameraSelector.LENS_FACING_FRONT),
     Both("前後一起拍", null)
-}
-
-/** GPT-SoVITS 實驗語音路由。Auto 會依句子文字自動切換中/英樣本槽位。 */
-enum class GptSovitVoiceMode(val displayName: String) {
-    Auto("自動切換"),
-    Chinese("中文語音"),
-    English("英文語音")
 }
 
 /**
@@ -136,12 +128,14 @@ const val MAX_FONT_SCALE = 3.0f
 /** App 全域設定快照（單一資料源，UI 訂閱 [SettingsRepository.settings] 取得即時值）*/
 data class AppSettings(
     val theme: AppTheme = AppTheme.Brand,
+    /** 晶透外觀：深淺色。 */
+    val darkMode: DarkMode = DarkMode.System,
+    /** 晶透外觀：浮在內容上的標題列、導覽列、對話框用毛玻璃（false＝不透明實色）。 */
+    val glass: Boolean = true,
     /** 預設英文：這個 App 以英語使用者為主要對象。 */
     val language: AppLanguage = AppLanguage.En,
     val powerMode: PowerMode = PowerMode.Balanced,
     val cloudProvider: CloudProvider = CloudProvider.Auto,
-    /** 「AI 直接聽」用誰的算力：自動／只用電腦本機／只用雲端。 */
-    val audioUnderstandSource: AudioUnderstandSource = AudioUnderstandSource.Auto,
     val ttsRate: Float = 0.85f,
     val fontScale: Float = 1.0f,
     val autoSaveRehab: Boolean = true,
@@ -149,22 +143,6 @@ data class AppSettings(
     val eyeControlMode: EyeControlMode = EyeControlMode.GazeDwell,
     val eyeScanIntervalMs: Float = 1200f,
     val cameraLens: CameraLens = CameraLens.Back,
-    val gptSovitEnabled: Boolean = false,
-    val gptSovitVoiceMode: GptSovitVoiceMode = GptSovitVoiceMode.Auto,
-    val gptSovitChineseVoiceUri: String = "",
-    val gptSovitEnglishVoiceUri: String = "",
-    val gptSovitModelDirUri: String = "",
-    val gptSovitChineseModelDirUri: String = "",
-    val gptSovitEnglishModelDirUri: String = "",
-    val gptSovitAutoImportRootUri: String = "",
-    val gptSovitApiBaseUrl: String = "",
-    /** 已儲存的 SoVITS 電腦清單：每行一筆「名稱|http://ip:9880」。 */
-    val gptSovitServerList: String = "",
-    val ngrokToken: String = "",
-    val ngrokDomain: String = "",
-    val ngrokPairCode: String = "",
-    /** 聲紋克隆隱私知情同意（未勾選前不可啟用 GPT-SoVITS / 錄音匯入）。 */
-    val sovitsConsentAccepted: Boolean = false,
     /** AAC 意圖確認卡開關：AI 組句後跳大圖卡讓不識字使用者 ✓/✗ 確認。 */
     val aacIntentConfirmEnabled: Boolean = true,
     /**
@@ -272,14 +250,19 @@ data class AppSettings(
     val acousticMatchEnabled: Boolean = true,
     /** 高對比模式：純黑底 + 高彩文字，視力弱者用。 */
     val highContrast: Boolean = false,
+    /**
+     * 雙語同步顯示：介面文字以 [language]（主語言）大字顯示，下方再用小字顯示 [secondaryLanguage]。
+     * 給病人與照護者語言不同的情境（例如外籍看護）。
+     */
+    val bilingualEnabled: Boolean = false,
+    /** 雙語顯示的副語言（小字）。跟主語言相同時不會重複顯示。 */
+    val secondaryLanguage: AppLanguage = AppLanguage.ZhTW,
     /** 每日復健提醒開關。 */
     val dailyReminderEnabled: Boolean = false,
     /** 每日提醒時間（24 小時制的小時，0~23）。 */
     val dailyReminderHour: Int = 19,
     /** 成績單自動推送家屬 Telegram 的頻率（none/daily/weekly）。 */
     val reportPushFrequency: String = "none",
-    /** 已連結電腦的 Firebase 裝置代號（devices/{id}）；空 = 未連結。 */
-    val linkedComputerId: String = "",
     /** 使用者自定的住家地址（純顯示用，給家屬看「目前定為這裡」）。空 = 未設定。 */
     val homeAddress: String = "",
     /** 住家經度。`Double.NaN` = 未設定。配合 [homeLongitude] 一起使用。 */
@@ -313,10 +296,11 @@ class SettingsRepository(private val context: Context) {
 
     private object Keys {
         val Theme               = stringPreferencesKey("theme")
+        val DarkMode            = stringPreferencesKey("dark_mode")
+        val Glass               = booleanPreferencesKey("glass")
         val Language            = stringPreferencesKey("language")
         val PowerMode           = stringPreferencesKey("power_mode")
         val CloudProvider       = stringPreferencesKey("cloud_provider")
-        val AudioUnderstandSrc  = stringPreferencesKey("audio_understand_source")
         val TtsRate             = floatPreferencesKey("tts_rate")
         val FontScale           = floatPreferencesKey("font_scale")
         val AutoSave            = booleanPreferencesKey("auto_save_rehab")
@@ -324,20 +308,6 @@ class SettingsRepository(private val context: Context) {
         val EyeControlMode      = stringPreferencesKey("eye_control_mode")
         val EyeScanIntervalMs   = floatPreferencesKey("eye_scan_interval_ms")
         val CameraLens          = stringPreferencesKey("camera_lens")
-        val GptSovitEnabled     = booleanPreferencesKey("gpt_sovit_enabled")
-        val GptSovitVoiceMode   = stringPreferencesKey("gpt_sovit_voice_mode")
-        val GptSovitZhVoiceUri  = stringPreferencesKey("gpt_sovit_zh_voice_uri")
-        val GptSovitEnVoiceUri  = stringPreferencesKey("gpt_sovit_en_voice_uri")
-        val GptSovitModelDirUri = stringPreferencesKey("gpt_sovit_model_dir_uri")
-        val GptSovitZhModelDirUri = stringPreferencesKey("gpt_sovit_zh_model_dir_uri")
-        val GptSovitEnModelDirUri = stringPreferencesKey("gpt_sovit_en_model_dir_uri")
-        val GptSovitAutoRootUri = stringPreferencesKey("gpt_sovit_auto_root_uri")
-        val GptSovitApiBaseUrl = stringPreferencesKey("gpt_sovit_api_base_url")
-        val GptSovitServerList = stringPreferencesKey("gpt_sovit_server_list")
-        val NgrokToken = stringPreferencesKey("ngrok_token")
-        val NgrokDomain = stringPreferencesKey("ngrok_domain")
-        val NgrokPairCode = stringPreferencesKey("ngrok_pair_code")
-        val SovitsConsent       = booleanPreferencesKey("sovits_consent_accepted")
         val AacIntentConfirm    = booleanPreferencesKey("aac_intent_confirm")
         val AacFlashcardMode    = booleanPreferencesKey("aac_flashcard_mode")
         val AacIntentImage      = booleanPreferencesKey("aac_intent_image")
@@ -393,10 +363,11 @@ class SettingsRepository(private val context: Context) {
         val ShortcutSensitivity = floatPreferencesKey("shortcut_sensitivity")
         val AcousticMatch = booleanPreferencesKey("acoustic_match_enabled")
         val HighContrast        = booleanPreferencesKey("high_contrast")
+        val BilingualEnabled    = booleanPreferencesKey("bilingual_enabled")
+        val SecondaryLanguage   = stringPreferencesKey("secondary_language")
         val DailyReminderEnabled= booleanPreferencesKey("daily_reminder_enabled")
         val DailyReminderHour   = androidx.datastore.preferences.core.intPreferencesKey("daily_reminder_hour")
         val ReportPushFrequency = stringPreferencesKey("report_push_frequency")
-        val LinkedComputerId    = stringPreferencesKey("linked_computer_id")
         val CurrentLocationTag  = stringPreferencesKey("current_location_tag")  // 問題10：保存地點狀態
     }
 
@@ -404,10 +375,11 @@ class SettingsRepository(private val context: Context) {
 
     private fun Preferences.toSettings() = AppSettings(
         theme         = runCatching { AppTheme.valueOf(this[Keys.Theme] ?: AppTheme.Brand.name) }.getOrDefault(AppTheme.Brand),
+        darkMode      = runCatching { DarkMode.valueOf(this[Keys.DarkMode] ?: DarkMode.System.name) }.getOrDefault(DarkMode.System),
+        glass         = this[Keys.Glass] ?: true,
         language      = runCatching { AppLanguage.valueOf(this[Keys.Language] ?: AppLanguage.En.name) }.getOrDefault(AppLanguage.En),
         powerMode     = runCatching { PowerMode.valueOf(this[Keys.PowerMode] ?: PowerMode.Balanced.name) }.getOrDefault(PowerMode.Balanced),
         cloudProvider = runCatching { CloudProvider.valueOf(this[Keys.CloudProvider] ?: CloudProvider.Auto.name) }.getOrDefault(CloudProvider.Auto),
-        audioUnderstandSource = runCatching { AudioUnderstandSource.valueOf(this[Keys.AudioUnderstandSrc] ?: AudioUnderstandSource.Auto.name) }.getOrDefault(AudioUnderstandSource.Auto),
         ttsRate       = this[Keys.TtsRate] ?: 0.85f,
         fontScale     = this[Keys.FontScale] ?: 1.0f,
         autoSaveRehab = this[Keys.AutoSave] ?: true,
@@ -415,20 +387,6 @@ class SettingsRepository(private val context: Context) {
         eyeControlMode    = runCatching { EyeControlMode.valueOf(this[Keys.EyeControlMode] ?: EyeControlMode.GazeDwell.name) }.getOrDefault(EyeControlMode.GazeDwell),
         eyeScanIntervalMs = this[Keys.EyeScanIntervalMs] ?: 1200f,
         cameraLens        = runCatching { CameraLens.valueOf(this[Keys.CameraLens] ?: CameraLens.Back.name) }.getOrDefault(CameraLens.Back),
-        gptSovitEnabled   = this[Keys.GptSovitEnabled] ?: false,
-        gptSovitVoiceMode = runCatching { GptSovitVoiceMode.valueOf(this[Keys.GptSovitVoiceMode] ?: GptSovitVoiceMode.Auto.name) }.getOrDefault(GptSovitVoiceMode.Auto),
-        gptSovitChineseVoiceUri = this[Keys.GptSovitZhVoiceUri] ?: "",
-        gptSovitEnglishVoiceUri = this[Keys.GptSovitEnVoiceUri] ?: "",
-        gptSovitModelDirUri = this[Keys.GptSovitModelDirUri] ?: "",
-        gptSovitChineseModelDirUri = this[Keys.GptSovitZhModelDirUri] ?: (this[Keys.GptSovitModelDirUri] ?: ""),
-        gptSovitEnglishModelDirUri = this[Keys.GptSovitEnModelDirUri] ?: "",
-        gptSovitAutoImportRootUri = this[Keys.GptSovitAutoRootUri] ?: "",
-        gptSovitApiBaseUrl = this[Keys.GptSovitApiBaseUrl] ?: "",
-        gptSovitServerList = this[Keys.GptSovitServerList] ?: "",
-        ngrokToken = this[Keys.NgrokToken] ?: "",
-        ngrokDomain = this[Keys.NgrokDomain] ?: "",
-        ngrokPairCode = this[Keys.NgrokPairCode] ?: "",
-        sovitsConsentAccepted = this[Keys.SovitsConsent] ?: false,
         aacIntentConfirmEnabled = this[Keys.AacIntentConfirm] ?: true,
         // 沒設定過時看嚴重程度：重度預設就是識字卡
         aacFlashcardMode = this[Keys.AacFlashcardMode]
@@ -476,18 +434,20 @@ class SettingsRepository(private val context: Context) {
         shortcutSensitivity= this[Keys.ShortcutSensitivity] ?: 1.0f,
         acousticMatchEnabled = this[Keys.AcousticMatch] ?: true,
         highContrast       = this[Keys.HighContrast] ?: false,
+        bilingualEnabled   = this[Keys.BilingualEnabled] ?: false,
+        secondaryLanguage  = runCatching { AppLanguage.valueOf(this[Keys.SecondaryLanguage] ?: AppLanguage.ZhTW.name) }.getOrDefault(AppLanguage.ZhTW),
         dailyReminderEnabled = this[Keys.DailyReminderEnabled] ?: false,
         dailyReminderHour  = this[Keys.DailyReminderHour] ?: 19,
         reportPushFrequency = this[Keys.ReportPushFrequency] ?: "none",
-        linkedComputerId    = this[Keys.LinkedComputerId] ?: "",
         currentLocationTag  = this[Keys.CurrentLocationTag] ?: ""  // 問題10：讀取保存的地點
     )
 
     suspend fun setTheme(theme: AppTheme)            = update { it[Keys.Theme] = theme.name }
+    suspend fun setDarkMode(mode: DarkMode)          = update { it[Keys.DarkMode] = mode.name }
+    suspend fun setGlass(on: Boolean)                = update { it[Keys.Glass] = on }
     suspend fun setLanguage(lang: AppLanguage)       = update { it[Keys.Language] = lang.name }
     suspend fun setPowerMode(mode: PowerMode)        = update { it[Keys.PowerMode] = mode.name }
     suspend fun setCloudProvider(p: CloudProvider)   = update { it[Keys.CloudProvider] = p.name }
-    suspend fun setAudioUnderstandSource(s: AudioUnderstandSource) = update { it[Keys.AudioUnderstandSrc] = s.name }
     suspend fun setTtsRate(rate: Float)              = update { it[Keys.TtsRate] = rate.coerceIn(0.5f, 1.5f) }
     // 上限跟畫面層共用同一組常數。這裡原本各寫死一個 1.8——滑桿放寬到 3.0 之後，
     // 使用者拉到底、放開、數字又跳回 1.8，看起來像設定存不起來。
@@ -498,29 +458,6 @@ class SettingsRepository(private val context: Context) {
     suspend fun setEyeControlMode(m: EyeControlMode) = update { it[Keys.EyeControlMode] = m.name }
     suspend fun setEyeScanIntervalMs(ms: Float)      = update { it[Keys.EyeScanIntervalMs] = ms.coerceIn(600f, 2200f) }
     suspend fun setCameraLens(lens: CameraLens)      = update { it[Keys.CameraLens] = lens.name }
-    suspend fun setGptSovitEnabled(on: Boolean)      = update { it[Keys.GptSovitEnabled] = on }
-    suspend fun setGptSovitVoiceMode(mode: GptSovitVoiceMode) = update { it[Keys.GptSovitVoiceMode] = mode.name }
-    suspend fun setGptSovitChineseVoiceUri(uri: String) = update { it[Keys.GptSovitZhVoiceUri] = uri }
-    suspend fun setGptSovitEnglishVoiceUri(uri: String) = update { it[Keys.GptSovitEnVoiceUri] = uri }
-    suspend fun setGptSovitModelDirUri(uri: String) = update { it[Keys.GptSovitModelDirUri] = uri }
-    suspend fun setGptSovitChineseModelDirUri(uri: String) = update { it[Keys.GptSovitZhModelDirUri] = uri }
-    suspend fun setGptSovitEnglishModelDirUri(uri: String) = update { it[Keys.GptSovitEnModelDirUri] = uri }
-    suspend fun setGptSovitAutoImportRootUri(uri: String) = update { it[Keys.GptSovitAutoRootUri] = uri }
-    suspend fun setGptSovitApiBaseUrl(url: String) = update { it[Keys.GptSovitApiBaseUrl] = url.trim() }
-    suspend fun setGptSovitServerList(list: String) = update { it[Keys.GptSovitServerList] = list }
-    suspend fun setNgrokToken(v: String) = update { it[Keys.NgrokToken] = v.trim() }
-    suspend fun setNgrokDomain(v: String) = update { it[Keys.NgrokDomain] = v.trim() }
-    suspend fun setNgrokPairCode(v: String) = update { it[Keys.NgrokPairCode] = v }
-    suspend fun setSovitsConsentAccepted(on: Boolean) = update { it[Keys.SovitsConsent] = on }
-    /**
-     * 撤回聲紋同意：同意旗標與 GPT-SoVITS 開關在**同一次寫入**裡一起關掉。
-     * 分兩次寫的話，中間那一瞬間會是「未同意但仍啟用」，TTS 可能剛好用自訂聲紋念出一句。
-     * 參考音檔與模型放在使用者自己的電腦上，App 碰不到也不該代刪，這裡只停止使用。
-     */
-    suspend fun revokeSovitsConsent() = update {
-        it[Keys.SovitsConsent] = false
-        it[Keys.GptSovitEnabled] = false
-    }
     suspend fun setAacIntentConfirmEnabled(on: Boolean) = update { it[Keys.AacIntentConfirm] = on }
     suspend fun setAacFlashcardMode(on: Boolean) = update { it[Keys.AacFlashcardMode] = on }
     suspend fun setAacIntentImageEnabled(on: Boolean) = update { it[Keys.AacIntentImage] = on }
@@ -585,6 +522,8 @@ class SettingsRepository(private val context: Context) {
     suspend fun setCustomAacItems(json: String) = update { it[Keys.CustomAacItems] = json }
     suspend fun setNoseSensitivity(v: Float) = update { it[Keys.NoseSensitivity] = v.coerceIn(0.5f, 2.0f) }
     suspend fun setHighContrast(on: Boolean) = update { it[Keys.HighContrast] = on }
+    suspend fun setBilingualEnabled(on: Boolean) = update { it[Keys.BilingualEnabled] = on }
+    suspend fun setSecondaryLanguage(lang: AppLanguage) = update { it[Keys.SecondaryLanguage] = lang.name }
     suspend fun setDailyReminder(enabled: Boolean, hour: Int) = update {
         it[Keys.DailyReminderEnabled] = enabled
         it[Keys.DailyReminderHour] = hour.coerceIn(0, 23)

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Speak My Life</string>
+    <string name="app_name">VoiceWeaver</string>
 
     <string name="nav_main">재구성</string>
     <string name="nav_rehab">재활</string>
@@ -41,7 +41,7 @@
     <string name="section_tts_rate">읽기 속도</string>
     <string name="section_font_size">글자 크기</string>
     <string name="section_other">기타</string>
-    <string name="theme_brand">Speak My Life</string>
+    <string name="theme_brand">VoiceWeaver</string>
     <string name="theme_tech">테크</string>
     <string name="theme_cute">큐트</string>
     <string name="theme_anime">애니메</string>
@@ -72,6 +72,7 @@
     <string name="lang_en">English</string>
     <string name="lang_ja">日本語</string>
     <string name="lang_ko">한국어</string>
+    <string name="lang_ar">العربية</string>
     <string name="tts_rate_slow">느림 (0.5x)</string>
     <string name="tts_rate_fast">빠름 (1.5x)</string>
     <string name="other_autosave_label">재활 로그 자동 저장</string>

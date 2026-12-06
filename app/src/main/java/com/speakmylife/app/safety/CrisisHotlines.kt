@@ -86,6 +86,9 @@ object CrisisHotlineDirectory {
             AppLanguage.Ja -> "JP"
             AppLanguage.Ko -> "KR"
             AppLanguage.ZhTW -> "TW"
+            // 阿拉伯語國家很多、號碼表裡尚未有經過查證的阿拉伯語國家，先跟英文一樣退到 US。
+            // 號碼會顯示在按鈕上（見檔頭①），國別判錯時看得出來；定位判得出國別時不會走到這裡。
+            AppLanguage.Ar -> "US"
         }
         return BY_COUNTRY.getValue(cc)
     }

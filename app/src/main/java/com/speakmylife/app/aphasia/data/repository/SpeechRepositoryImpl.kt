@@ -15,9 +15,8 @@ import kotlin.coroutines.resume
 /**
  * 包住既有的 [TtsModule]。
  *
- * 沒有重寫語音合成：GPT-SoVITS 的參考音檔配對、多引擎切換、語言判斷這些
- * 都是踩過坑才修對的（參考音檔與逐字稿必須成對決定，拆開就會發出怪聲），
- * 重寫等於把那些坑再踩一次。
+ * 沒有重寫語音合成：雲端多供應商備援、系統 TTS 退路、語言判斷這些
+ * 都是踩過坑才修對的，重寫等於把那些坑再踩一次。
  */
 class SpeechRepositoryImpl(
     private val tts: TtsModule,

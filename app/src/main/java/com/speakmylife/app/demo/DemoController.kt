@@ -23,8 +23,8 @@ import kotlin.coroutines.resume
  * 三個不會妥協的點：
  * ① 演示期間不寫入任何資料，也不送出任何訊息（不碰緊急通報／危機介入的送出路徑）。
  *    會動到的設定（字級、嚴重度、高對比）開始前快照、結束一定還原。
- * ② 旁白在**開始錄影之前**全部合成完。GPT-SoVITS 在電腦 CPU 上一句要 10～30 秒，
- *    邊演邊合成等於把幾十分鐘的空白錄進影片裡。
+ * ② 旁白在**開始錄影之前**全部用雲端語音合成完。邊演邊合成等於把網路等待
+ *    錄進影片裡。
  * ③ 字幕與旁白跟著按下開始時的介面語言（中英日韓，見 [demoLang]），途中不變。
  *    2027 TEYI 世界青少年發明展的演示是在評審面前或錄影播放的，評審看哪種語言的畫面，
  *    就該聽到同一種語言的解說。段落與用語與網頁版 js/demo.js 對齊。
@@ -48,20 +48,18 @@ object DemoController {
     // 這一步的重點就是讓觀眾看到真實的等待，所以它不該比真的短。
     private const val RECONSTRUCT_WAIT_MS = 4_500L
 
-    // 專屬聲音「合成」的停頓。音檔是預錄好的，所以其實不必等，但真的按下去
-    // 是要等電腦跑 10～30 秒的——瞬間出聲會讓觀眾以為這個 App 是即時的。
+    // 「合成」的停頓。演示其實不必等，但真的按下去雲端合成是要等幾秒的——
+    // 瞬間出聲會讓觀眾以為這個 App 是即時的。
     // 停的長度是縮短的，但「要等」這件事本身不是演的。
     private const val VOICE_SYNTH_DELAY_MS = 2_000L
 
     // ── 預錄旁白的重試 ──────────────────────────────────────────────────
     //
-    // 一段旁白大約 60 句，每句要電腦合成 10～30 秒。USB（adb reverse）是直通的，
-    // 幾乎不會掉；但走 Wi-Fi／Tailscale／ngrok(Colab) 只要**其中一句**遇到一次
-    // 抖動，原本的寫法就整支中止——而且是在使用者等完全部 60 句之後才中止。
-    // 體感就是「只有插線才錄得起來」。
+    // 一段旁白大約 60 句，每句都要走一次雲端語音。只要**其中一句**遇到一次
+    // 網路抖動或 429，沒有重試的寫法就整支中止——而且是在使用者等完全部 60 句之後才中止。
     //
-    // 一次失敗不代表這條線不能用，所以每句重試。退避是為了讓隧道有時間重建：
-    // 剛掉包的下一秒通常還是掉包。
+    // 一次失敗不代表這條線不能用，所以每句重試。退避是為了讓網路／額度有時間恢復：
+    // 剛失敗的下一秒通常還是失敗。
     private const val PRERECORD_ATTEMPTS = 3
     private const val PRERECORD_BACKOFF_MS = 1_500L
 
@@ -83,10 +81,10 @@ object DemoController {
      */
     fun stepMillis(cap: String, narrated: Boolean): Long {
         if (!narrated) return MIN_STEP_SILENT_MS
-        val cjkRate = when (com.speakmylife.app.ai.LocalSovitsHelper.detectLang(cap)) {
-            com.speakmylife.app.ai.LocalSovitsHelper.VoiceLang.ZH -> 4.2
-            com.speakmylife.app.ai.LocalSovitsHelper.VoiceLang.JA -> 6.5
-            com.speakmylife.app.ai.LocalSovitsHelper.VoiceLang.KO -> 5.5
+        val cjkRate = when (com.speakmylife.app.ai.TextLanguage.detect(cap)) {
+            com.speakmylife.app.ai.VoiceLang.ZH -> 4.2
+            com.speakmylife.app.ai.VoiceLang.JA -> 6.5
+            com.speakmylife.app.ai.VoiceLang.KO -> 5.5
             else -> 0.0
         }
         val ms = if (cjkRate > 0) cap.count { !it.isWhitespace() } / cjkRate * 1000
@@ -164,8 +162,6 @@ object DemoController {
         fun safetyLock(message: String?)
         /** 安全閘門：顯示醫療／疼痛內容的確認卡（傳 null 收起來）。不會真的唸出或記錄。 */
         fun safetyConfirm(text: String?)
-        /** 打開設定裡的子面板（"voice"＝角色語音與雲端曲庫；null＝關掉）。 */
-        fun openPanel(key: String?)
         /** 演示開始前先快照會存檔的設定。 */
         fun snapshotSettings()
         /** 把快照的設定放回去。**只在演示結束時呼叫一次**，不能混進 clear()。 */
@@ -184,13 +180,6 @@ object DemoController {
         val onStage: (suspend (Stage) -> kotlin.Unit)? = null,
         /** onStage 裡大約會自己等多久（估時用；不影響實際執行）。 */
         val stageMs: Long = 0,
-        /**
-         * 這一步要用**專屬聲音**（GPT-SoVITS）唸的句子。
-         *
-         * 只有「我的專屬聲音」那一段用得到：那一段整段都在講這個功能，
-         * 用系統機器音唸等於在示範這個功能不存在。和旁白分開預錄、用不同角色。
-         */
-        val voiceSample: String? = null,
         /**
          * 這一步在講畫面上的哪個地方（"top"／"sos"／"context"／"input"／"result"）。
          *
@@ -225,7 +214,6 @@ object DemoController {
         val crisis: String,
         val crisisLog: List<String>,
         val crisisQuick: List<String>,
-        val own: String,
         val sim: String,
         val lockMsg: String,
     )
@@ -241,7 +229,6 @@ object DemoController {
             crisis = "好累  不想活了",
             crisisLog = listOf("📍 目前位置已傳給家人", "📹 視訊連結已傳給家人", "我馬上過去，先跟著圓圈慢慢呼吸。"),
             crisisQuick = listOf("我好害怕", "請快來", "我現在安全"),
-            own = "謝謝你們一直陪著我，我好多了。",
             sim = "已通知家人（演示模擬，未實際送出）",
             lockMsg = "偵測到高風險訊息，已改為危機介入（演示模擬，未實際送出）",
         )
@@ -255,7 +242,6 @@ object DemoController {
             crisis = "つかれた  生きたくない",
             crisisLog = listOf("📍 現在地を家族に送信しました", "📹 ビデオ通話のリンクを家族に送信しました", "すぐ行くよ。丸に合わせてゆっくり呼吸してね。"),
             crisisQuick = listOf("こわい", "すぐ来て", "いまは大丈夫"),
-            own = "いつもそばにいてくれてありがとう。だいぶ良くなりました。",
             sim = "家族に通知しました（デモの再現・実際には送信していません）",
             lockMsg = "危険な内容を検知したため、危機介入に切り替えました（デモの再現・実際には送信していません）",
         )
@@ -269,7 +255,6 @@ object DemoController {
             crisis = "지쳤어  살기 싫어",
             crisisLog = listOf("📍 현재 위치를 가족에게 보냈습니다", "📹 영상 통화 링크를 가족에게 보냈습니다", "지금 갈게. 원을 따라 천천히 숨 쉬어."),
             crisisQuick = listOf("무서워요", "빨리 와 주세요", "지금은 괜찮아요"),
-            own = "늘 곁에 있어 줘서 고마워요. 많이 좋아졌어요.",
             sim = "가족에게 알렸습니다(데모 재현 · 실제로 보내지 않음)",
             lockMsg = "위험한 내용이 감지되어 위기 개입으로 전환했습니다(데모 재현 · 실제로 보내지 않음)",
         )
@@ -283,7 +268,6 @@ object DemoController {
             crisis = "tired  don't want  to live",
             crisisLog = listOf("📍 Location sent to family", "📹 Video link sent to family", "I'm on my way. Breathe with the circle."),
             crisisQuick = listOf("I'm scared", "Please come", "I'm safe now"),
-            own = "Thank you for staying with me. I feel much better.",
             sim = "Family notified (demo simulation — nothing sent)",
             lockMsg = "High-risk message detected — switched to crisis intervention (demo simulation — nothing sent)",
         )
@@ -300,8 +284,8 @@ object DemoController {
     /** 片頭／片尾卡的內容；null＝沒有卡片。 */
     data class TitleCard(val main: String, val sub: String)
 
-    /** 品牌字（標題卡）。旁白裡英日韓只唸 Speak My Life——英文語音碰到漢字會跳過或唸成亂碼。 */
-    private const val BRAND = "拾語者 Speak My Life"
+    /** 品牌字（標題卡）。旁白裡英日韓只唸 VoiceWeaver——英文語音碰到漢字會跳過或唸成亂碼。 */
+    private const val BRAND = "語織者 VoiceWeaver"
 
     /**
      * 這一次演示的語言（"zh"／"en"／"ja"／"ko"）。
@@ -321,9 +305,10 @@ object DemoController {
     val UNITS: List<Unit> get() = units(demoLang())
 
     /**
-     * 演示單元。順序＝設計書的敘事線，與網頁版（js/demo.js）同樣七段：
-     *   開場（拾語者是什麼、為誰）→ ① 語意織句與情境補位 → ② 多模態無障礙
-     *   → ③ AI 語音復健與復健軌跡 → ④ 語意防護與危機介入 → ⑤ 擬真聲紋與情感語音 → 收尾。
+     * 演示單元。順序＝設計書的敘事線，與網頁版（js/demo.js）對齊：
+     *   開場（語織者是什麼、為誰）→ ① 語意織句與情境補位 → ② 多模態無障礙
+     *   → ③ AI 語音復健與復健軌跡 → ④ 語意防護與危機介入 → 收尾。
+     * （網頁版還有「⑤ 擬真聲紋」一段；那需要電腦端語音合成，App 已移除該功能，所以這裡沒有。）
      * 文字逐句對齊網頁版；每一步的畫面動作都是 App 裡真的存在的畫面或狀態。
      */
     internal fun units(l: String): List<Unit> {
@@ -336,7 +321,7 @@ object DemoController {
             "脳卒中後の失語症の方のための AI コミュニケーションと在宅リハビリ",
             "뇌졸중 실어증 환자를 위한 AI 의사소통과 재택 재활")
         return listOf(
-            Unit("intro", "🎬", c("開場：拾語者是什麼", "Opening: what Speak My Life is", "オープニング：拾語者とは", "오프닝: Speak My Life란"), steps = listOf(
+            Unit("intro", "🎬", c("開場：語織者是什麼", "Opening: what VoiceWeaver is", "オープニング：語織者とは", "오프닝: VoiceWeaver란"), steps = listOf(
                 Step(c("全球每年約有一千兩百萬人新發生中風，其中約三成在急性期伴隨失語症。",
                     "Every year about twelve million people have a stroke, and roughly a third of them develop aphasia in the acute phase.",
                     "世界では毎年およそ1,200万人が脳卒中を発症し、その約3割が急性期に失語症を伴います。",
@@ -348,17 +333,17 @@ object DemoController {
                     "실어증, 말실행증, 마비말장애. 하고 싶은 말은 분명한데 입 밖으로 나오지 않습니다."),
                     card = TitleCard(BRAND, c("失語症 · 言語失用症 · 吶語症", "Aphasia · Apraxia of speech · Dysarthria",
                         "失語症 · 発語失行 · 構音障害", "실어증 · 말실행증 · 마비말장애"))),
-                Step(c("拾語者 Speak My Life，是為中風失語者打造的 AI 溝通與居家復健系統。",
-                    "Speak My Life is an AI communication and home-rehabilitation system for stroke survivors with aphasia.",
-                    "拾語者 Speak My Life は、脳卒中後の失語症の方のための AI コミュニケーション・在宅リハビリシステムです。",
-                    "Speak My Life(拾語者)는 뇌졸중 실어증 환자를 위한 AI 의사소통·재택 재활 시스템입니다."),
+                Step(c("語織者 VoiceWeaver，是為中風失語者打造的 AI 溝通與居家復健系統。",
+                    "VoiceWeaver is an AI communication and home-rehabilitation system for stroke survivors with aphasia.",
+                    "語織者 VoiceWeaver は、脳卒中後の失語症の方のための AI コミュニケーション・在宅リハビリシステムです。",
+                    "VoiceWeaver(語織者)는 뇌졸중 실어증 환자를 위한 AI 의사소통·재택 재활 시스템입니다."),
                     card = TitleCard(BRAND, tagline)),
                 Step(c("它把散落的碎詞拾起，重新組成自然、有溫度的句子，再由患者本人確認後說出口。",
                     "It picks up scattered words and weaves them into natural, warm sentences — spoken only after the patient confirms them.",
                     "ばらばらの言葉を拾い上げ、自然で温かい文に組み直し、ご本人が確認してから声にします。",
                     "흩어진 단어를 주워 자연스럽고 따뜻한 문장으로 엮고, 환자 본인이 확인한 뒤에야 소리 내어 말합니다.")),
-                Step(c("接下來，依五大功能模組實際操作一遍。", "Let's walk through its five core modules.",
-                    "それでは、5つの主要モジュールを順にご覧ください。", "이제 다섯 가지 핵심 모듈을 차례로 보겠습니다."),
+                Step(c("接下來，依四大功能模組實際操作一遍。", "Let's walk through its four core modules.",
+                    "それでは、4つの主要モジュールを順にご覧ください。", "이제 네 가지 핵심 모듈을 차례로 보겠습니다."),
                     hideCard = true),
             )),
             Unit("semantic", "💬", c("① 語意織句引擎・情境感知補位", "① Semantic sentence engine & context", "① 意味織文エンジンと状況補完", "① 의미 문장 엔진과 상황 보완"), steps = listOf(
@@ -546,36 +531,9 @@ object DemoController {
                         delay(900); it.press("sos_0"); delay(400); it.press(null)
                     }, holdMs = 600, stageMs = 1300L),
             )),
-            Unit("voice", "🗣", c("⑤ 擬真聲紋・情感語音", "⑤ Personal voice & emotional speech", "⑤ 本人の声と感情音声", "⑤ 실제 같은 목소리와 감정 음성"), steps = listOf(
-                // 只切到 "settings" 是一頁設定清單；要真的打開「角色語音與雲端曲庫」子面板。
-                Step(c("模組五，擬真聲紋。失去語言的同時，很多人也失去了自己的聲音。",
-                    "Module five: a voice that sounds like you. Losing speech often means losing one's own voice, too.",
-                    "モジュール5、本人そっくりの声。言葉を失うと、自分の声も失ってしまうことが多いのです。",
-                    "모듈 5, 실제 같은 목소리. 말을 잃으면 자기 목소리도 함께 잃는 경우가 많습니다."),
-                    route = "settings", onStage = { it.openPanel(null); delay(500); it.openPanel("voice") }, stageMs = 500L),
-                Step(c("拾語者用 GPT-SoVITS，從病發前的錄音或家人的聲音，複製出專屬聲音模型，存在使用者自己的 Google Drive。",
-                    "Speak My Life uses GPT-SoVITS to clone a personal voice from recordings made before the stroke, or from a family member, and keeps it in the user's own Google Drive.",
-                    "GPT-SoVITSで、発症前の録音や家族の声から専用の音声モデルを作り、ご本人のGoogleドライブに保存します。",
-                    "GPT-SoVITS로 발병 전 녹음이나 가족의 목소리에서 전용 음성 모델을 만들어 사용자 본인의 Google 드라이브에 저장합니다."),
-                    holdMs = 600),
-                // 面板上方就是聲紋同意狀態列（已同意／尚未同意＋撤回同意）。演示不改同意狀態。
-                Step(c("但聲紋一定要先經過本人或法定代理人同意；隨時可以撤回，撤回後立刻停用。",
-                    "But a voiceprint is used only with consent from its owner or a legal guardian — and consent can be withdrawn at any time, taking effect immediately.",
-                    "ただし声紋は、本人または法定代理人の同意があって初めて使えます。同意はいつでも撤回でき、撤回すればすぐに停止します。",
-                    "단, 성문은 본인이나 법정대리인의 동의가 있어야만 쓸 수 있고, 언제든 철회할 수 있으며 철회하면 즉시 사용이 중지됩니다."),
-                    holdMs = 800),
-                // 用**專屬聲音**（另一個角色的 GPT-SoVITS 預錄檔）唸一句；情緒由 TtsModule
-                // 依句子內容自動挑參考音檔（LocalSovitsHelper.detectEmotion）。
-                Step(c("說出口時，還會依句子的情緒，切換喜、怒、哀、樂的語氣。",
-                    "And when it speaks, the tone follows the feeling of each sentence — happy, angry, sad or cheerful.",
-                    "話すときは、文の感情に合わせて喜怒哀楽の口調を切り替えます。",
-                    "말할 때는 문장의 감정에 맞춰 기쁨, 분노, 슬픔, 즐거움의 어조를 바꿉니다."),
-                    onStage = { delay(400); speakInOwnVoice(it, s.own); it.openPanel(null) },
-                    holdMs = 600, stageMs = VOICE_SYNTH_DELAY_MS + 3000L, voiceSample = s.own),
-            )),
             Unit("outro", "🏁", c("收尾", "Closing", "エンディング", "마무리"), steps = listOf(
-                Step(c("拾語者：從發聲走向語意重建；AI 協助，但由患者決定；介面隨能力調整；",
-                    "Speak My Life goes beyond pronunciation to rebuilding meaning. AI assists, but the patient decides. The interface adapts to each ability.",
+                Step(c("語織者：從發聲走向語意重建；AI 協助，但由患者決定；介面隨能力調整；",
+                    "VoiceWeaver goes beyond pronunciation to rebuilding meaning. AI assists, but the patient decides. The interface adapts to each ability.",
                     "発声練習から意味の再構築へ。AIは手助けし、決めるのはご本人。画面は能力に合わせて変わります。",
                     "발성을 넘어 의미를 다시 세우고, AI는 돕되 결정은 환자가 하며, 화면은 능력에 맞춰 바뀝니다."),
                     onStage = { it.clear() },
@@ -583,18 +541,18 @@ object DemoController {
                         "Beyond pronunciation, to meaning · AI assists, the patient decides · Adapts to each ability",
                         "発声から意味の再構築へ · AIが手助けし、本人が決める · 能力に合わせて変わる画面",
                         "발성을 넘어 의미로 · AI는 돕고 결정은 환자가 · 능력에 맞춰 바뀌는 화면"))),
-                Step(c("跨裝置持續復健；復健歷程可追蹤；兼顧安全與隱私——聲紋需經同意、錄音評分後刪除、危機訊息只傳給指定家人。",
-                    "Rehab continues across devices. Progress is tracked over time. And safety and privacy come first: voiceprints need consent, recordings are deleted after scoring, and crisis alerts go only to chosen family.",
-                    "端末をまたいでリハビリを継続し、経過を記録し、安全とプライバシーを守ります。声紋は同意制、録音は採点後に削除、危機の通知は指定した家族だけに届きます。",
-                    "기기를 넘나들며 재활을 이어 가고, 과정을 기록하며, 안전과 개인정보를 지킵니다. 성문은 동의가 필요하고, 녹음은 채점 후 삭제되며, 위기 알림은 지정한 가족에게만 갑니다."),
+                Step(c("跨裝置持續復健；復健歷程可追蹤；兼顧安全與隱私——錄音評分後刪除、危機訊息只傳給指定家人。",
+                    "Rehab continues across devices. Progress is tracked over time. And safety and privacy come first: recordings are deleted after scoring, and crisis alerts go only to chosen family.",
+                    "端末をまたいでリハビリを継続し、経過を記録し、安全とプライバシーを守ります。録音は採点後に削除、危機の通知は指定した家族だけに届きます。",
+                    "기기를 넘나들며 재활을 이어 가고, 과정을 기록하며, 안전과 개인정보를 지킵니다. 녹음은 채점 후 삭제되며, 위기 알림은 지정한 가족에게만 갑니다."),
                     card = TitleCard(BRAND, c("跨裝置持續復健 · 復健歷程可追蹤 · 兼顧安全與隱私",
                         "Rehab across devices · Progress you can track · Safety and privacy built in",
                         "端末をまたいで続くリハビリ · 経過を追える · 安全とプライバシー",
                         "기기를 넘나드는 재활 · 추적 가능한 과정 · 안전과 개인정보 보호"))),
-                Step(c("讓失語症患者即使無法說話，也能被世界聽見。拾語者 Speak My Life。",
-                    "So that people with aphasia, even when they cannot speak, can still be heard by the world. Speak My Life.",
-                    "失語症の方が、たとえ話せなくても、世界に声を届けられるように。拾語者 Speak My Life。",
-                    "실어증 환자가 말할 수 없어도 세상에 들릴 수 있도록. Speak My Life."),
+                Step(c("讓失語症患者即使無法說話，也能被世界聽見。語織者 VoiceWeaver。",
+                    "So that people with aphasia, even when they cannot speak, can still be heard by the world. VoiceWeaver.",
+                    "失語症の方が、たとえ話せなくても、世界に声を届けられるように。語織者 VoiceWeaver。",
+                    "실어증 환자가 말할 수 없어도 세상에 들릴 수 있도록. VoiceWeaver."),
                     holdMs = 1200,
                     card = TitleCard(BRAND, c("讓失語症患者即使無法說話，也能被世界聽見",
                         "Even without speech, heard by the world",
@@ -632,7 +590,7 @@ object DemoController {
     /** 已預錄好的旁白：句子 → 音檔。跨次執行保留，第二次跑就不用再合成。 */
     private val clips = mutableMapOf<String, java.io.File>()
 
-    /** 上一次預錄用的是哪個角色。換角色就要整批重錄，否則會播到上一個人的聲音。 */
+    /** 上一次預錄用的是哪組雲端語音。換了就要整批重錄，否則會播到上一個聲音。 */
     private var clipsVoice: String = ""
 
     /** 快取檔可能被 TtsModule 的 LRU 清掉 → 播之前再確認一次檔案還在。 */
@@ -643,10 +601,9 @@ object DemoController {
     /**
      * 預錄一句，失敗就重試。
      *
-     * 為什麼要重試：走 Wi-Fi／Tailscale／ngrok(Colab) 時，掉一句的原因幾乎都是
-     * 暫時的（隧道剛冷啟動、手機剛從休眠醒來、DERP 中繼換路徑），不是「這條線
-     * 不能用」。原本沒有重試，於是六十句裡掉一句就整支中止——而且是在使用者
-     * 等完全部六十句之後。USB 幾乎不會遇到，所以看起來像「只有插線才能錄」。
+     * 為什麼要重試：雲端語音掉一句的原因幾乎都是暫時的（網路抖動、手機剛從休眠
+     * 醒來、短暫的 429），不是「這家不能用」。沒有重試的話，六十句裡掉一句就整支
+     * 中止——而且是在使用者等完全部六十句之後。
      *
      * 退避是必要的：剛掉包的下一秒通常還是掉包，立刻重打只是把三次機會一次用完。
      *
@@ -702,27 +659,10 @@ object DemoController {
      * 借用那份快取的話，這句話會用旁白角色的聲音唸出來，聽起來就變成旁白
      * 在唸它，而不是 App 在講話。
      *
-     * 那 2 秒是給「合成需要時間」用的。真的按下去要等電腦跑 10～30 秒，
+     * 那 2 秒是給「合成需要時間」用的。真的按下去雲端合成要等幾秒，
      * 瞬間出聲會讓觀眾以為這個 App 是即時的；停的長度縮短了，但「要等」
      * 這件事本身不是演的。
      */
-    /**
-     * 用**專屬聲音**（GPT-SoVITS 預錄檔）唸一句。給「我的專屬聲音」那一段用。
-     *
-     * 那一段整段都在講這個功能，用系統機器音唸等於在示範它不存在。
-     * 角色刻意不是旁白那個，觀眾才聽得出這是「他自己的聲音」而不是旁白又講了一句。
-     * 合不出來才退回系統 TTS——寧可音色不對，也不能整段沒有聲音。
-     */
-    private suspend fun speakInOwnVoice(stage: Stage, text: String) {
-        stage.synthesizing(true)
-        try { delay(VOICE_SYNTH_DELAY_MS) } finally { stage.synthesizing(false) }
-        val clip = voiceClips[text]?.takeIf { it.exists() && it.length() > 0 }
-        if (clip != null) playClip(clip) else speakAndWait(stage, text)
-    }
-
-    /** 專屬聲音的預錄檔（和旁白那份分開：不同角色，不能互相覆蓋）。 */
-    private val voiceClips = mutableMapOf<String, java.io.File>()
-
     private suspend fun speakDemoSentence(stage: Stage, text: String) {
         stage.synthesizing(true)
         try { delay(VOICE_SYNTH_DELAY_MS) } finally { stage.synthesizing(false) }
@@ -793,20 +733,18 @@ object DemoController {
         scope: CoroutineScope,
         ids: Set<String>,
         narrate: Boolean,
-        /** 這次旁白用的角色名。換角色時整批快取要作廢。 */
+        /** 這次旁白用的雲端語音設定。換設定時整批快取要作廢。 */
         voiceTag: String,
         navigate: (String) -> kotlin.Unit,
         /** 對畫面動手的入口（由 MainActivity 用 ViewModel 實作）。 */
         stage: Stage,
         /** 預錄一句旁白成音檔（錄影開始前做）。合不出來回 null。 */
         prerecord: (String, (java.io.File?) -> kotlin.Unit) -> kotlin.Unit,
-        /** 預錄「專屬聲音」示範句——用的是**另一個角色**，不是旁白那個。 */
-        prerecordVoice: (String, (java.io.File?) -> kotlin.Unit) -> kotlin.Unit = { _, d -> d(null) },
         /** 沒有預錄檔時的退路：照一般流程唸（會是系統語音）。 */
         speakFallback: (String, () -> kotlin.Unit) -> kotlin.Unit,
         onReady: suspend () -> kotlin.Unit = {},
         onFinish: () -> kotlin.Unit = {},
-        /** 有旁白錄不起來（連不到電腦端語音）→ 中止並回報，缺幾句 / 共幾句。 */
+        /** 有旁白錄不起來（雲端語音合成失敗）→ 中止並回報，缺幾句 / 共幾句。 */
         onNarrationMissing: (Int, Int) -> kotlin.Unit = { _, _ -> },
     ) {
         if (_active.value) return
@@ -822,9 +760,9 @@ object DemoController {
                     // 先把每一句旁白**錄成檔案**。演示時直接播那個檔，不再走一次 TTS——
                     // 那條路每次都會重新判語言、可能切模型，也可能在任何一步掉回系統機器音。
                     // 錄好的檔案留著，第二次跑完全不用合成。
-                    // 換過角色就把整批快取作廢——不然舊句子會用上一個角色的聲音播，
+                    // 換過語音設定就把整批快取作廢——不然舊句子會用上一個聲音播，
                     // 同一支影片裡兩種音色交錯出現。
-                    if (voiceTag != clipsVoice) { clips.clear(); voiceClips.clear(); clipsVoice = voiceTag }
+                    if (voiceTag != clipsVoice) { clips.clear(); clipsVoice = voiceTag }
                     // **只錄旁白。** 演示裡「App 自己唸出來」那幾句不在這裡——
                     // 它們走的是 App 自己的發聲路徑（系統 TTS），和旁白是兩回事。
                     // 混進來的話會被用旁白角色的聲音合成，聽起來就像旁白在唸那句話，
@@ -847,15 +785,6 @@ object DemoController {
                             _prep.value = i to stillMissing.size
                             prerecordWithRetry(line, prerecord)?.let { clips[line] = it }
                         }
-                    }
-                    // 專屬聲音的示範句另外錄一輪（不同角色，所以不能混在同一批）。
-                    // 錄不起來不中止——退回系統 TTS 仍然演得下去，只是音色不對；
-                    // 而旁白少一句是真的不能開錄（整支影片的解說會斷掉）。
-                    val samples = units.flatMap { u -> u.steps.mapNotNull { it.voiceSample } }
-                        .distinct().filter { voiceClips[it]?.exists() != true }
-                    samples.forEachIndexed { i, line ->
-                        _prep.value = (todo.size + i) to (todo.size + samples.size)
-                        prerecordWithRetry(line, prerecordVoice)?.let { voiceClips[line] = it }
                     }
                     _prep.value = null
 

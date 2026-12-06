@@ -74,12 +74,14 @@ object ApiKeyOverrides {
  * LLM 內建預設端點與模型。使用者在 API 金鑰管理留空時採用。
  * 2026-07-29 更新：llama-3.3-70b-versatile 將於 2026-08-16 被 Groq 淘汰，
  * 官方建議改用 openai/gpt-oss-120b，但該模型中文（C-Eval）表現差；
- * 本 App 重組提示詞全繁中，改採 qwen/qwen3.6-27b（Groq 預覽模型，中文能力較好）。
+ * 本 App 重組提示詞全繁中，曾改採 qwen/qwen3.6-27b（Groq 預覽模型）。
+ * 2026-12-06：qwen3.6-27b 已於 2026-09 被 Groq 下架（404），改回正式版 openai/gpt-oss-120b，
+ * 並以 reasoning_effort=low 避免推理吃掉 max_tokens。預覽模型隨時會下架，預設值只用正式版。
  * OpenRouter 同步升級到 Qwen3 世代（qwen3-14b，價格更低、上下文更大）。
  */
 object LlmDefaults {
     const val GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
-    const val GROQ_MODEL = "qwen/qwen3.6-27b"
+    const val GROQ_MODEL = "openai/gpt-oss-120b"
     const val OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
     const val OPENROUTER_MODEL = "qwen/qwen3-14b"
     const val COHERE_ENDPOINT = "https://api.cohere.com/v2/chat"

@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
+import com.speakmylife.app.ui.bilingual.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.scale
@@ -74,7 +75,7 @@ fun SpeakMyLifeScreen(
     val vault by viewModel.globalTagsVault.collectAsState()
     val reconstructionState by viewModel.reconstructionState.collectAsState()
     val settings by viewModel.settings.collectAsState()
-    val synthesisStatus by viewModel.sovitsSynthesisStatus.collectAsState()
+    val synthesisStatus by viewModel.ttsSynthesisStatus.collectAsState()
     val isSynthesizing by viewModel.isSynthesizing.collectAsState()
     val intentImagePath by viewModel.intentImagePath.collectAsState()
     val intentImageLoading by viewModel.intentImageLoading.collectAsState()
@@ -92,6 +93,8 @@ fun SpeakMyLifeScreen(
 
     // Colors 從 LocalAppPalette 取（隨設定主題切換立即重組）
     val p = LocalAppPalette.current
+    // 玻璃標題列要模糊的首頁清單（見 GlassBackdrop.kt）
+    val topBackdrop = rememberGlassBackdrop()
     val darkBg = p.darkBg
     val surfaceColor = p.surface
     val neonCyan = p.neonCyan
@@ -119,7 +122,7 @@ fun SpeakMyLifeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        // 拾語者 logo（與網頁版同一個圖形）：絲線在開 App 時「織」進來一次
+                        // 語織者 logo（與網頁版同一個圖形）：絲線在開 App 時「織」進來一次
                         BrandMark(
                             size = 36.dp,
                             contentDescription = stringResource(R.string.app_name)
@@ -152,10 +155,18 @@ fun SpeakMyLifeScreen(
                         }
                     }
                 },
+                // 液態玻璃標題列：內容從下面捲過去時透出一點顏色。會蓋在任意內容
+                // （包括深綠問候卡）上，所以不透明度 0.86——標語小字壓在深綠上也有 4.5:1。
+                // 高對比：不透明實色＋下緣 2dp 實線。
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = scaffoldBg,
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent,
                     titleContentColor = textLight
-                )
+                ),
+                modifier = Modifier
+                    // 晶透毛玻璃：模糊＋提彩從標題列下面捲過去的清單（Android 12+）
+                    .glassBackdropBlur(if (p.glass && !p.isHighContrast) topBackdrop else null, underlay = p.darkBg)
+                    .liquidGlassBar(p, if (hasCustomBackground) 0.92f else 0.86f, GlassEdge.Bottom)
             )
         },
         // 沒有自訂背景圖時用主題漸層底（有深度，不死板平塗）；有圖時維持半透明壓底讓圖透出
@@ -205,13 +216,20 @@ fun SpeakMyLifeScreen(
             state = demoListState,
             modifier = Modifier
                 .fillMaxSize()
-                .then(
-                    if (hasCustomBackground) Modifier
-                    else Modifier.background(p.backgroundGradient)
+                // 錄進 topBackdrop，玻璃標題列才模糊得到（見 GlassBackdrop.kt）
+                .glassBackdropSource(topBackdrop)
+                // 主題漸層底與光暈改由 MainActivity 最外層畫（玻璃列才透得到同一片底）。
+                // 不再 padding(innerPadding)：清單延伸到玻璃標題列後面，捲動時內容從玻璃下穿過；
+                // 改用 contentPadding 讓第一項仍從標題列下方開始、捲到某項時也停在標題列下。
+                .padding(
+                    start = innerPadding.calculateStartPadding(androidx.compose.ui.unit.LayoutDirection.Ltr),
+                    end = innerPadding.calculateEndPadding(androidx.compose.ui.unit.LayoutDirection.Ltr)
                 )
-                .padding(innerPadding)
                 .padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(bottom = 28.dp),
+            contentPadding = PaddingValues(
+                top = innerPadding.calculateTopPadding() + 4.dp,
+                bottom = 28.dp + innerPadding.calculateBottomPadding() + LocalBottomOverlayInset.current
+            ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
@@ -249,8 +267,10 @@ fun SpeakMyLifeScreen(
                             listOf(I18n.tr("😖 我痛") to I18n.tr("我很痛，請幫幫我。"),
                                    I18n.tr("💧 喝水") to I18n.tr("我想要喝水。"),
                                    I18n.tr("🚻 廁所") to I18n.tr("我想上廁所，請帶我去。")).forEachIndexed { i, (label, phrase) ->
+                                val sosSrc = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
                                 Button(
                                     onClick = { viewModel.speakClinicalPhrase(phrase) },
+                                    interactionSource = sosSrc,
                                     colors = ButtonDefaults.buttonColors(containerColor = dangerRose),
                                     shape = RoundedCornerShape(20.dp),   // 大圓角膠囊（同網頁求救鈕）
                                     contentPadding = PaddingValues(horizontal = 4.dp, vertical = 14.dp),
@@ -258,6 +278,7 @@ fun SpeakMyLifeScreen(
                                     // 畫面上卻沒有任何按鈕動過——觀眾會以為是自己播的。
                                     modifier = Modifier
                                         .weight(1f)
+                                        .pressBounce(sosSrc)
                                         .scale(if (demoPressed == "sos_$i") 0.94f else 1f)
                                 ) {
                                     Text(label, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
@@ -1496,7 +1517,7 @@ fun SpeakMyLifeScreen(
                                         OutlinedButton(
                                             onClick = {
                                                 val clip = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                                                clip.setPrimaryClip(android.content.ClipData.newPlainText("Speak My Life", data.reconstructedText))
+                                                clip.setPrimaryClip(android.content.ClipData.newPlainText("VoiceWeaver", data.reconstructedText))
                                             },
                                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                             shape = RoundedCornerShape(10.dp),
@@ -1531,7 +1552,8 @@ fun SpeakMyLifeScreen(
                                             "🇹🇼 中" to com.speakmylife.app.data.AppLanguage.ZhTW,
                                             "🇺🇸 EN" to com.speakmylife.app.data.AppLanguage.En,
                                             "🇯🇵 日" to com.speakmylife.app.data.AppLanguage.Ja,
-                                            "🇰🇷 한" to com.speakmylife.app.data.AppLanguage.Ko
+                                            "🇰🇷 한" to com.speakmylife.app.data.AppLanguage.Ko,
+                                            "ع" to com.speakmylife.app.data.AppLanguage.Ar
                                         ).forEach { (label, lang) ->
                                             OutlinedButton(
                                                 onClick = { if (ttsInitialized) viewModel.speakIn(data.reconstructedText, lang) },

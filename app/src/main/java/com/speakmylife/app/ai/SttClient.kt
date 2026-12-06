@@ -155,20 +155,6 @@ object SttClient {
                     .build()
             }
 
-            // 電腦端自架：跟既有的 9883 音訊伺服器同一種 JSON 約定
-            SttApiStyle.LOCAL_SERVER -> {
-                val b64 = android.util.Base64.encodeToString(audio, android.util.Base64.NO_WRAP)
-                val payload = JSONObject()
-                    .put("audio_base64", b64)
-                    .put("mime", mime)
-                    .put("language", lang)
-                    .put("model", model)
-                Request.Builder()
-                    .url(endpoint)
-                    .header("Content-Type", "application/json")
-                    .post(payload.toString().toRequestBody("application/json".toMediaType()))
-                    .build()
-            }
         }
     }
 
@@ -191,9 +177,5 @@ object SttClient {
             ?.optJSONArray("parts")?.optJSONObject(0)
             ?.optString("text").orEmpty().trim()
 
-        SttApiStyle.LOCAL_SERVER -> JSONObject(body).let {
-            // 自架服務兩種欄位名都見過，兩個都接才不會因為換版本就壞掉
-            it.optString("text").ifBlank { it.optString("transcription") }
-        }.trim()
     }
 }

@@ -42,7 +42,7 @@ object DriveApi {
     /** 這個行程裡舊資料夾改名已經失敗過一次：之後不再每次重試，直接沿用舊的。 */
     @Volatile private var legacyRenameFailed = false
 
-    /** 語音模型（GPT-SoVITS 聲文權重）。手機不合成，只會讀這一層來顯示有哪些聲音。 */
+    /** 舊版曲庫的語音模型資料夾。手機不讀內容，只用來判斷哪個同名根資料夾才是正本。 */
     const val MODELS_DIR = "Models"
 
     /** 聲波模型（專屬發音的關鍵字樣板）。跟語音模型分開，兩者性質完全不同。 */

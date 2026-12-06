@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import com.speakmylife.app.ui.bilingual.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.focus.onFocusChanged
 import kotlinx.coroutines.launch
@@ -45,10 +46,9 @@ import com.speakmylife.app.ai.ModelProbeState
 import com.speakmylife.app.ai.SpeakMyLifeViewModel
 import com.speakmylife.app.data.AppLanguage
 import com.speakmylife.app.data.AppSettings
-import com.speakmylife.app.data.AppTheme
+import com.speakmylife.app.data.DarkMode
 import com.speakmylife.app.data.CloudProvider
 import com.speakmylife.app.data.EyeControlMode
-import com.speakmylife.app.data.GptSovitVoiceMode
 import com.speakmylife.app.data.PowerMode
 import com.speakmylife.app.ui.theme.LocalAppPalette
 import com.speakmylife.app.data.MAX_FONT_SCALE
@@ -62,7 +62,7 @@ import java.io.File
 
 /**
  * App 全域設定分頁（底部 4th tab）。
- * 區塊：視覺風格 / 耗能模式 / 介面語言 / 朗讀語速 / 字體大小 / 其他。
+ * 區塊：外觀（晶透：深淺色＋毛玻璃）/ 耗能模式 / 介面語言 / 朗讀語速 / 字體大小 / 其他。
  * 所有變更立即寫入 DataStore；主題、語言、語速立即生效（語言透過 LocaleProvider）。
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
@@ -89,7 +89,7 @@ fun SettingsScreen(
         }
     }
     val modelDownloadState by viewModel.modelDownloadState.collectAsState()
-    val sovitsSynthesisStatus by viewModel.sovitsSynthesisStatus.collectAsState()
+    val ttsSynthesisStatus by viewModel.ttsSynthesisStatus.collectAsState()
     val p = LocalAppPalette.current
     val context = LocalContext.current
     val backgroundPicker = rememberLauncherForActivityResult(
@@ -154,39 +154,6 @@ fun SettingsScreen(
             DiagnosticLogPanel(p = p)
         }
     }
-    // 角色語音與雲端曲庫（獨立子頁，iOS 風整頁）——不是開發者工具，是日常會用的真實功能
-    var showGptSovit by remember { mutableStateOf(false) }
-    // 自動演示要能把這一頁打開：旁白在講聲音模型時，畫面必須真的是這一頁，
-    // 不能停在設定首頁的清單上。演示結束會送 null 把它收回去。
-    val demoPanel by viewModel.demoPanel.collectAsState()
-    LaunchedEffect(demoPanel) {
-        if (demoPanel == "voice") showGptSovit = true
-        else if (demoPanel == null && com.speakmylife.app.demo.DemoController.active.value) showGptSovit = false
-    }
-    if (showGptSovit) {
-        FloatingPanel(title = I18n.tr("🎙 角色語音與雲端曲庫"), icon = Icons.Default.GraphicEq, onDismiss = { showGptSovit = false }) {
-            GptSovitSection(
-                viewModel = viewModel,
-                settings = settings,
-                onGptSovitEnabled = { viewModel.setGptSovitEnabled(it) },
-                onGptSovitVoiceMode = { viewModel.setGptSovitVoiceMode(it) },
-                onChineseVoiceUri = { viewModel.setGptSovitChineseVoiceUri(it) },
-                onEnglishVoiceUri = { viewModel.setGptSovitEnglishVoiceUri(it) },
-                onModelDirUri = { viewModel.setGptSovitModelDirUri(it) },
-                onChineseModelDirUri = { viewModel.setGptSovitChineseModelDirUri(it) },
-                onEnglishModelDirUri = { viewModel.setGptSovitEnglishModelDirUri(it) },
-                onAutoImportRootUri = { viewModel.setGptSovitAutoImportRootUri(it) },
-                onApiBaseUrl = { viewModel.setGptSovitApiBaseUrl(it) },
-                onTestLang = { lang, done -> viewModel.testGptSovitLang(lang, done) },
-                onSovitsConsentAccepted = { viewModel.setSovitsConsentAccepted(true) },
-                onServerListChange = { viewModel.setGptSovitServerList(it) },
-                synthesisStatus = sovitsSynthesisStatus,
-                onClose = { showGptSovit = false },
-                p = p.iosReadable
-            )
-        }
-    }
-
     // 使用模式（嚴重程度）子頁
     var showSeverity by remember { mutableStateOf(false) }
     if (showSeverity) {
@@ -213,7 +180,8 @@ fun SettingsScreen(
         FloatingPanel(title = I18n.tr("外觀"), icon = Icons.Default.Palette, onDismiss = { showAppearance = false }) {
             AppearanceSettingsPanel(
                 settings = settings,
-                onThemeChange = { viewModel.setTheme(it) },
+                onDarkModeChange = { viewModel.setDarkMode(it) },
+                onGlassChange = { viewModel.setGlass(it) },
                 onPickBackground = { backgroundPicker.launch(arrayOf("image/*")) },
                 onClearBackground = { viewModel.setCustomBackgroundUri("") },
                 p = p.iosReadable
@@ -233,7 +201,6 @@ fun SettingsScreen(
                 onDownloadDefault = { viewModel.startModelDownload() },
                 onCancelDownload = { viewModel.cancelModelDownload() },
                 onCloudProviderChange = { viewModel.setCloudProvider(it) },
-                onAudioSourceChange = { viewModel.setAudioUnderstandSource(it) },
                 p = p.iosReadable
             )
         }
@@ -245,6 +212,8 @@ fun SettingsScreen(
             DisplaySettingsPanel(
                 settings = settings,
                 onLanguageChange = { viewModel.setLanguage(it) },
+                onBilingualChange = { viewModel.setBilingualEnabled(it) },
+                onSecondaryLanguageChange = { viewModel.setSecondaryLanguage(it) },
                 onTtsRateChange = { viewModel.setTtsRate(it) },
                 onFontScaleChange = { viewModel.setFontScale(it) },
                 p = p.iosReadable
@@ -389,10 +358,6 @@ fun SettingsScreen(
                         label = I18n.tr("API 金鑰管理"), onClick = { showApiKeys = true }, p = p,
                         icon = Icons.Filled.VpnKey, iconTint = IosCategory.Gray
                     )
-                    AdvancedEntryRow(
-                        label = I18n.tr("角色語音與雲端曲庫"), onClick = { showGptSovit = true }, p = p,
-                        icon = Icons.Filled.Mic, iconTint = IosCategory.Pink
-                    )
                     if (showComplex) {
                         AdvancedEntryRow(
                             label = I18n.tr("進階設定"), onClick = { showExtended = true }, p = p,
@@ -433,33 +398,6 @@ fun SettingsScreen(
 
 // ─── string res 對應 helper ───
 
-private fun themeLabelRes(t: AppTheme) = when (t) {
-    AppTheme.Brand   -> R.string.theme_brand
-    AppTheme.Tech    -> R.string.theme_tech
-    AppTheme.Cute    -> R.string.theme_cute
-    AppTheme.Anime   -> R.string.theme_anime
-    AppTheme.Minimal -> R.string.theme_minimal
-}
-private fun themeBlurbRes(t: AppTheme) = when (t) {
-    AppTheme.Brand   -> R.string.theme_blurb_brand
-    AppTheme.Tech    -> R.string.theme_blurb_tech
-    AppTheme.Cute    -> R.string.theme_blurb_cute
-    AppTheme.Anime   -> R.string.theme_blurb_anime
-    AppTheme.Minimal -> R.string.theme_blurb_minimal
-}
-/**
- * 已存電腦的名稱是「按下＋存目前位址」當下產生並寫進 DataStore 的字串，
- * 所以在中文介面存的機器，之後切到英文介面還是會顯示「電腦 1」。
- * 這裡在顯示端把自動產生的名稱（「電腦 N」／「USB 電腦」）翻回當前語言；
- * 使用者自己改過的名稱不符合這兩個型樣，會原樣保留。
- */
-private fun localizedServerName(name: String): String {
-    Regex("^電腦 (\\d+)$").find(name)?.let {
-        return I18n.tr("電腦 %d").format(it.groupValues[1].toInt())
-    }
-    return I18n.tr(name)
-}
-
 private fun powerLabelRes(m: PowerMode) = when (m) {
     PowerMode.Saver       -> R.string.power_saver
     PowerMode.Balanced    -> R.string.power_balanced
@@ -475,6 +413,7 @@ private fun langLabelRes(l: AppLanguage) = when (l) {
     AppLanguage.En   -> R.string.lang_en
     AppLanguage.Ja   -> R.string.lang_ja
     AppLanguage.Ko   -> R.string.lang_ko
+    AppLanguage.Ar   -> R.string.lang_ar
 }
 private fun cloudLabelRes(p: CloudProvider) = when (p) {
     CloudProvider.Auto       -> R.string.cloud_auto
@@ -525,28 +464,65 @@ private fun FontPresetChip(
     )
 }
 
-/** 「外觀」子頁：佈景主題選色 + 自訂背景圖片。從頂層「一般」卡片的 chevron 進入。 */
+/**
+ * 「外觀」子頁（1.7.0 晶透）：只有深淺色與毛玻璃開關兩件事，加上自訂背景圖片。
+ * 不再讓使用者選「風格」——全 App 一種外觀，青綠＋暖琥珀。從頂層「一般」卡片的 chevron 進入。
+ */
 @Composable
 private fun AppearanceSettingsPanel(
     settings: AppSettings,
-    onThemeChange: (AppTheme) -> Unit,
+    onDarkModeChange: (DarkMode) -> Unit,
+    onGlassChange: (Boolean) -> Unit,
     onPickBackground: () -> Unit,
     onClearBackground: () -> Unit,
     p: com.speakmylife.app.ui.theme.AppPalette
 ) {
     val iosC = currentIosScheme()
-    Section(title = stringResource(R.string.section_theme), icon = Icons.Default.Palette, p = p) {
+    Section(title = I18n.tr("深淺色"), icon = Icons.Default.Contrast, p = p) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            AppTheme.values().forEach { t ->
+            DarkMode.values().forEach { m ->
                 ChoiceRow(
-                    label = stringResource(themeLabelRes(t)),
-                    sub = stringResource(themeBlurbRes(t)),
-                    selected = settings.theme == t,
-                    onClick = { onThemeChange(t) },
+                    label = I18n.tr(m.displayName),
+                    sub = when (m) {
+                        DarkMode.System -> I18n.tr("白天淺色、夜裡深色，跟手機設定走")
+                        DarkMode.Light -> I18n.tr("暖白底、深灰字")
+                        DarkMode.Dark -> I18n.tr("純黑底、柔白字，夜裡不刺眼")
+                    },
+                    selected = settings.darkMode == m,
+                    onClick = { onDarkModeChange(m) },
                     p = p,
-                    icon = Icons.Filled.Palette, iconTint = IosCategory.Purple
+                    icon = when (m) {
+                        DarkMode.System -> Icons.Filled.BrightnessAuto
+                        DarkMode.Light -> Icons.Filled.LightMode
+                        DarkMode.Dark -> Icons.Filled.DarkMode
+                    },
+                    iconTint = IosCategory.Teal
                 )
             }
+        }
+    }
+    Section(title = I18n.tr("毛玻璃"), icon = Icons.Default.BlurOn, p = p) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            ChoiceRow(
+                label = I18n.tr("使用毛玻璃"),
+                sub = I18n.tr("標題列、導覽列與對話框半透明，後面透出柔和的光"),
+                selected = settings.glass,
+                onClick = { onGlassChange(true) },
+                p = p,
+                icon = Icons.Filled.BlurOn, iconTint = IosCategory.Teal
+            )
+            ChoiceRow(
+                label = I18n.tr("不用毛玻璃"),
+                sub = I18n.tr("全部改成實色，字最清楚"),
+                selected = !settings.glass,
+                onClick = { onGlassChange(false) },
+                p = p,
+                icon = Icons.Filled.CropSquare, iconTint = IosCategory.Gray
+            )
+        }
+        if (settings.highContrast) {
+            Text(I18n.tr("高對比模式開啟時，一律使用實色。"), fontSize = 13.sp, color = currentIosScheme().secondary,
+                modifier = Modifier.padding(top = 6.dp))
         }
     }
     Section(title = I18n.tr("自訂背景"), icon = Icons.Default.Image, p = p) {
@@ -604,7 +580,6 @@ private fun PerformanceSettingsPanel(
     onDownloadDefault: () -> Unit,
     onCancelDownload: () -> Unit,
     onCloudProviderChange: (CloudProvider) -> Unit,
-    onAudioSourceChange: (com.speakmylife.app.data.AudioUnderstandSource) -> Unit,
     p: com.speakmylife.app.ui.theme.AppPalette
 ) {
     Section(title = stringResource(R.string.section_power), icon = Icons.Default.BatteryChargingFull, p = p) {
@@ -652,38 +627,6 @@ private fun PerformanceSettingsPanel(
         )
     }
 
-    // 「AI 直接聽」是獨立的一項選擇，跟上面的文字 LLM 不是同一件事：
-    // 上面決定「句子怎麼重組」，這裡決定「誰來聽這段錄音」。
-    Section(title = I18n.tr("AI 直接聽（不轉文字）"), icon = Icons.Default.Hearing, p = p) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            com.speakmylife.app.data.AudioUnderstandSource.values().forEach { src ->
-                ChoiceRow(
-                    label = when (src) {
-                        com.speakmylife.app.data.AudioUnderstandSource.Auto -> I18n.tr("自動")
-                        com.speakmylife.app.data.AudioUnderstandSource.LocalOnly -> I18n.tr("只用電腦本機")
-                        com.speakmylife.app.data.AudioUnderstandSource.CloudOnly -> I18n.tr("只用雲端")
-                    },
-                    sub = when (src) {
-                        com.speakmylife.app.data.AudioUnderstandSource.Auto ->
-                            I18n.tr("電腦端就緒就用電腦，否則用雲端。")
-                        com.speakmylife.app.data.AudioUnderstandSource.LocalOnly ->
-                            I18n.tr("免金鑰、不會用掉雲端額度，語音不離開你的區網。電腦沒開就會直接告訴你，不偷偷改用雲端。")
-                        com.speakmylife.app.data.AudioUnderstandSource.CloudOnly ->
-                            I18n.tr("品質優先。注意：免費額度容易用完（每次會打 3 次 API）。")
-                    },
-                    selected = settings.audioUnderstandSource == src,
-                    onClick = { onAudioSourceChange(src) },
-                    p = p,
-                    icon = Icons.Filled.Hearing, iconTint = IosCategory.Teal
-                )
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            I18n.tr("電腦本機需要在電腦上執行「音訊理解伺服器」（tools/GPT-SoVITS/start_audio_infer.sh，埠 9883）。"),
-            fontSize = 10.sp, color = p.textMuted, lineHeight = 14.sp
-        )
-    }
 }
 
 /** 「顯示與朗讀」子頁：介面語言 + 朗讀語速 + 字體大小。從頂層「一般」卡片的 chevron 進入。 */
@@ -691,6 +634,8 @@ private fun PerformanceSettingsPanel(
 private fun DisplaySettingsPanel(
     settings: AppSettings,
     onLanguageChange: (AppLanguage) -> Unit,
+    onBilingualChange: (Boolean) -> Unit,
+    onSecondaryLanguageChange: (AppLanguage) -> Unit,
     onTtsRateChange: (Float) -> Unit,
     onFontScaleChange: (Float) -> Unit,
     p: com.speakmylife.app.ui.theme.AppPalette
@@ -706,6 +651,31 @@ private fun DisplaySettingsPanel(
                     p = p,
                     icon = Icons.Filled.Language, iconTint = IosCategory.Teal
                 )
+            }
+        }
+    }
+    // 雙語同步顯示：主語言＝上面選的介面語言（大字），副語言小字顯示在下方。
+    Section(title = I18n.tr("雙語同步顯示"), icon = Icons.Default.Language, p = p) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            IosToggleRow(
+                title = I18n.tr("雙語同步顯示"),
+                sub = I18n.tr("主語言（大字）用上面的介面語言；副語言（小字）顯示在下方。"),
+                checked = settings.bilingualEnabled,
+                onChange = onBilingualChange,
+                icon = Icons.Filled.Language, iconTint = IosCategory.Teal
+            )
+            if (settings.bilingualEnabled) {
+                Text(I18n.tr("副語言（小字）"), fontSize = 13.sp, color = p.textMuted)
+                AppLanguage.values().filter { it != settings.language }.forEach { lang ->
+                    ChoiceRow(
+                        label = stringResource(langLabelRes(lang)),
+                        sub = lang.tag,
+                        selected = settings.secondaryLanguage == lang,
+                        onClick = { onSecondaryLanguageChange(lang) },
+                        p = p,
+                        icon = Icons.Filled.Language, iconTint = IosCategory.Teal
+                    )
+                }
             }
         }
     }
@@ -797,7 +767,7 @@ private fun AccessibilitySettingsPanel(
         )
         IosToggleRow(
             title = I18n.tr("AI 生成專屬圖"),
-            sub = I18n.tr("需搭配電腦生圖服務。"),
+            sub = I18n.tr("需先在 API 金鑰管理設定生圖服務。"),
             checked = settings.aacIntentImageEnabled,
             onChange = onAacIntentImageChange,
             icon = Icons.Filled.PhotoLibrary, iconTint = IosCategory.Purple
@@ -843,1319 +813,6 @@ private fun HardwareAllocationSection(
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable
-private fun GptSovitDeveloperPanel(
-    enabled: Boolean,
-    mode: GptSovitVoiceMode,
-    chineseVoiceUri: String,
-    englishVoiceUri: String,
-    modelDirUri: String,
-    chineseModelDirUri: String,
-    englishModelDirUri: String,
-    autoImportRootUri: String,
-    autoImportStatus: String?,
-    apiBaseUrl: String,
-    serverList: String,
-    synthesisStatus: String?,
-    consentAccepted: Boolean,
-    onConsentAccepted: () -> Unit,
-    onServerListChange: (String) -> Unit,
-    onEnabledChange: (Boolean) -> Unit,
-    onModeChange: (GptSovitVoiceMode) -> Unit,
-    onApiBaseUrlChange: (String) -> Unit,
-    onPickChinese: () -> Unit,
-    onPickEnglish: () -> Unit,
-    onPickModelDir: () -> Unit,
-    onPickChineseModelDir: () -> Unit,
-    onPickEnglishModelDir: () -> Unit,
-    onAutoImport: () -> Unit,
-    onClearImportWaste: () -> Unit,
-    onTestLang: (lang: com.speakmylife.app.ai.LocalSovitsHelper.VoiceLang, onDone: () -> Unit) -> Unit,
-    onClearChinese: () -> Unit,
-    onClearEnglish: () -> Unit,
-    onClearModelDir: () -> Unit,
-    onClearChineseModelDir: () -> Unit,
-    onClearEnglishModelDir: () -> Unit,
-    onClearAutoImport: () -> Unit,
-    onBack: () -> Unit,
-    viewModel: SpeakMyLifeViewModel,
-    settings: AppSettings,
-    appLangTag: String = "zh-TW",
-    p: com.speakmylife.app.ui.theme.AppPalette
-) {
-    // 拿掉外層的青色描邊底框：這一層本來就已經在 FloatingPanel 裡面，
-    // 再套一個有色邊框等於卡中卡中卡，視覺很擠也很胖。改成平的、只靠留白分段。
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(p.surface)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            // 面板本身已有返回鍵，這裡不再重複一顆
-            Column(modifier = Modifier.weight(1f)) {
-                Text(I18n.tr("GPT-SoVITS 實驗語音"), fontSize = 16.sp, color = p.textLight)
-                Text(I18n.tr("可依句子自動切換中英文樣本。"), fontSize = 13.sp, color = p.textMuted, lineHeight = 17.sp)
-            }
-            // 聲紋授權（醫師臨床建議）：未勾選知情同意前不可啟用語音克隆
-            var showConsentDialog by remember { mutableStateOf(false) }
-            Switch(
-                checked = enabled,
-                onCheckedChange = { want ->
-                    if (want && !consentAccepted) showConsentDialog = true
-                    else onEnabledChange(want)
-                }
-            )
-            if (showConsentDialog) {
-                var agreeChecked by remember { mutableStateOf(false) }
-                AlertDialog(
-                    onDismissRequest = { showConsentDialog = false },
-                    icon = { Icon(Icons.Default.PrivacyTip, null, tint = p.auraAmber) },
-                    title = { Text(I18n.tr("聲紋克隆隱私知情同意"), color = p.textLight) },
-                    text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                I18n.tr("啟用 GPT-SoVITS 語音克隆前請確認：\n1. 參考音檔之聲音主體已同意其聲紋被用於本機語音合成。\n2. 合成語音僅供本人輔助溝通之個人非商業用途。\n3. 不得用合成語音冒充他人或散布誤導內容。\n4. 錄音與模型只存於你的手機與自己的電腦，不上傳雲端。"),
-                                fontSize = 12.sp, color = p.textMuted, lineHeight = 18.sp
-                            )
-                            // 知情同意必須講清楚「可以撤回」與撤回的效果，不然不算知情。
-                            Text(
-                                I18n.tr("5. 同意可隨時撤回：在本頁按「撤回同意」，自訂聲紋會立即停用、改回一般語音；電腦上的檔案由你自行決定是否刪除。"),
-                                fontSize = 12.sp, color = p.textMuted, lineHeight = 18.sp
-                            )
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.clickable { agreeChecked = !agreeChecked }
-                            ) {
-                                Checkbox(checked = agreeChecked, onCheckedChange = { agreeChecked = it })
-                                Text(I18n.tr("我已閱讀並同意上述條款"), fontSize = 12.sp, color = p.textLight)
-                            }
-                        }
-                    },
-                    confirmButton = {
-                        TextButton(
-                            enabled = agreeChecked,
-                            onClick = {
-                                onConsentAccepted()
-                                onEnabledChange(true)
-                                showConsentDialog = false
-                            }
-                        ) { Text(I18n.tr("同意並啟用"), color = if (agreeChecked) p.neonGreen else p.textMuted) }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showConsentDialog = false }) {
-                            Text(I18n.tr("取消"), color = p.textMuted)
-                        }
-                    },
-                    containerColor = p.surface
-                )
-            }
-        }
-
-        // ── 聲紋同意狀態 + 撤回 ── 同意不是一次性的：要看得到目前狀態，也要有一鍵收回的出口。
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text(
-                if (consentAccepted) I18n.tr("🔒 已同意使用自訂聲紋（可隨時撤回）")
-                else I18n.tr("🔒 尚未同意：不會使用任何自訂聲紋"),
-                fontSize = 11.sp, color = if (consentAccepted) p.neonGreen else p.textMuted,
-                lineHeight = 15.sp, modifier = Modifier.weight(1f)
-            )
-            if (consentAccepted) {
-                TextButton(onClick = { viewModel.revokeSovitsConsent() }) {
-                    Text(I18n.tr("撤回同意"), fontSize = 12.sp, color = p.dangerRose)
-                }
-            }
-        }
-
-        // ── Mac SoVITS 伺服器面板 ── 連線健檢、多電腦切換、遠端模型切換、指令複製
-        TermuxSovitsPanel(
-            apiBaseUrl = apiBaseUrl,
-            onApiBaseUrlChange = onApiBaseUrlChange,
-            serverList = serverList,
-            onServerListChange = onServerListChange,
-            appLangTag = appLangTag,
-            p = p
-        )
-        // ── 用 Colab 免費 GPU（ngrok 通道）── 與「連接電腦」同一頁：填授權碼/網域、一鍵切雲端
-        Text(I18n.tr("☁️ 用 Colab 免費 GPU（ngrok 通道）"), fontSize = 12.sp, fontWeight = FontWeight.Bold,
-            color = p.textLight, modifier = Modifier.padding(top = 4.dp))
-        NgrokCloudSection(viewModel = viewModel, settings = settings, p = p)
-        // ── 雲端曲庫（Apple Music 式）── 瀏覽 Drive 上整個曲庫、按需請運算端下載
-        CloudLibraryPanel(apiBaseUrl = apiBaseUrl, p = p)
-        // 舊的「自動/中文/English」模式 chip 已移除：語言現在由文字自動偵測（中/英/日/韓），
-        // 與下方多語言測試按鈕功能重複，故拿掉避免混淆。
-        Text(
-            I18n.tr("語言會依輸入文字自動切換（中／英／日／韓），不需手動選。"),
-            fontSize = 10.sp, color = p.textMuted, lineHeight = 14.sp
-        )
-        // 用本地編輯狀態，避免「值綁定到 DataStore 非同步流」造成打字/刪除被覆寫回舊值。
-        // 只有「未聚焦時」才同步外部值（例如按了預設位址按鈕），聚焦打字時不被回填。
-        var urlText by remember { mutableStateOf(apiBaseUrl) }
-        var urlFocused by remember { mutableStateOf(false) }
-        LaunchedEffect(apiBaseUrl) {
-            if (!urlFocused && apiBaseUrl != urlText) urlText = apiBaseUrl
-        }
-        // 防抖存檔：打字時只更新本地狀態（不掉字）；停手 350ms 後才寫入設定。
-        LaunchedEffect(urlText) {
-            if (urlFocused && urlText != apiBaseUrl) {
-                kotlinx.coroutines.delay(350)
-                onApiBaseUrlChange(urlText)
-            }
-        }
-        OutlinedTextField(
-            value = urlText,
-            onValueChange = { urlText = it },
-            modifier = Modifier
-                .fillMaxWidth()
-                .onFocusChanged { st ->
-                    urlFocused = st.isFocused
-                    if (!st.isFocused && urlText != apiBaseUrl) onApiBaseUrlChange(urlText)  // 失焦立即存
-                },
-            singleLine = true,
-            label = { Text(I18n.tr("GPT-SoVITS API 位址")) },
-            placeholder = { Text(I18n.tr("http://電腦IP:9880")) },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = p.textLight,
-                unfocusedTextColor = p.textLight,
-                focusedBorderColor = p.neonCyan,
-                unfocusedBorderColor = p.textMuted.copy(alpha = 0.35f),
-                focusedContainerColor = p.darkBg.copy(alpha = 0.25f),
-                unfocusedContainerColor = p.darkBg.copy(alpha = 0.18f)
-            )
-        )
-        // 「合成測試」多語言：中／英／日／韓各一顆，按下用該語言句子合成（會自動切到對應語言模型）。
-        val scope = androidx.compose.runtime.rememberCoroutineScope()
-        var testingLang by remember { mutableStateOf<com.speakmylife.app.ai.LocalSovitsHelper.VoiceLang?>(null) }
-        var testGeneration by remember { mutableStateOf(0) }
-        Text(I18n.tr("模型合成測試（多語言）"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.textLight)
-        val langs = com.speakmylife.app.ai.LocalSovitsHelper.VoiceLang.values()
-        androidx.compose.foundation.layout.FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            langs.forEach { lang ->
-                val busy = testingLang == lang
-                Button(
-                    onClick = {
-                        if (testingLang != null) return@Button
-                        testingLang = lang
-                        val gen = ++testGeneration
-                        onTestLang(lang) { if (gen == testGeneration) testingLang = null }
-                        scope.launch {
-                            kotlinx.coroutines.delay(120000)
-                            if (gen == testGeneration) testingLang = null
-                        }
-                    },
-                    enabled = enabled && (testingLang == null || busy),
-                    colors = ButtonDefaults.buttonColors(containerColor = p.neonCyan, contentColor = Color.White),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    modifier = Modifier.heightIn(min = 42.dp)
-                ) {
-                    if (busy) {
-                        CircularProgressIndicator(modifier = Modifier.size(14.dp), color = Color.White, strokeWidth = 2.dp)
-                        Spacer(Modifier.width(6.dp))
-                        Text(I18n.tr("合成中…"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    } else {
-                        Icon(Icons.Default.GraphicEq, null, modifier = Modifier.size(15.dp))
-                        Spacer(Modifier.width(5.dp))
-                        Text(lang.displayName, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-        }
-        // 合成狀態（人話回饋：以前失敗只寫進隱藏 log，使用者只看到 spinner 消失什麼都沒發生）
-        synthesisStatus?.let { st ->
-            Text(
-                st,
-                fontSize = 11.sp,
-                lineHeight = 15.sp,
-                color = when {
-                    st.startsWith("✅") -> p.neonGreen
-                    st.startsWith("❌") -> p.dangerRose
-                    else -> p.auraAmber
-                }
-            )
-        }
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .background(p.darkBg.copy(alpha = 0.22f))
-                .border(1.dp, p.neonCyan.copy(alpha = 0.22f), RoundedCornerShape(10.dp))
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Computer, null, tint = p.neonCyan, modifier = Modifier.size(17.dp))
-                Spacer(Modifier.width(7.dp))
-                Text(I18n.tr("模型由電腦設定頁管理"), fontSize = 12.sp, color = p.textLight, fontWeight = FontWeight.Bold)
-            }
-            Text(
-                I18n.tr("在 Mac 開啟 http://127.0.0.1:9890 匯入 .ckpt / .pth / .wav 與參考文字。App 只負責呼叫目前電腦 server 載入的模型。"),
-                fontSize = 10.sp,
-                color = p.textMuted,
-                lineHeight = 14.sp
-            )
-        }
-    }
-}
-
-/**
- * 「用 Mac 跑 GPT-SoVITS server」助手面板。支援雙模式：
- *  - **無線 (Wi-Fi)**：手機與 Mac 同個 LAN，填 `http://<Mac_LAN_IP>:9880`
- *  - **有線 (USB)**：Mac 跑 `adb reverse tcp:9880 tcp:9880`，App 填 `http://127.0.0.1:9880`
- *
- * 顯示：
- *  - 模式切換 chip（自動填對應 URL）
- *  - 連線健檢（測當前填的 URL）
- *  - 「複製啟動指令」「複製 adb reverse 指令」按鈕
- *  - 依模式不同的教學
- */
-/**
- * ngrok 雲端通道：授權碼／固定網域存進帳號雲端（像其他 API），並鏡射到 cloudbridge/{配對碼}，
- * 讓 Colab 用一組非機密配對碼自動取回授權碼——授權碼完全不必貼進 Colab。
- */
-@Composable
-private fun NgrokCloudSection(
-    viewModel: SpeakMyLifeViewModel,
-    settings: com.speakmylife.app.data.AppSettings,
-    p: com.speakmylife.app.ui.theme.AppPalette
-) {
-    val context = LocalContext.current
-    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-    var token by remember(settings.ngrokToken) { mutableStateOf(settings.ngrokToken) }
-    var domain by remember(settings.ngrokDomain) { mutableStateOf(settings.ngrokDomain) }
-    var pairCode by remember { mutableStateOf(settings.ngrokPairCode) }
-    // 首次進入就確保有配對碼可顯示／複製
-    LaunchedEffect(Unit) { if (pairCode.isBlank()) pairCode = viewModel.ensureNgrokPairCode() }
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        Text(
-            I18n.tr("用 Colab 免費 GPU 跑語音合成時填 ngrok 授權碼。存到雲端後，Colab 用下方配對碼自動取用，授權碼不必貼進 Colab。"),
-            fontSize = 11.sp, color = p.textMuted, lineHeight = 15.sp
-        )
-        OutlinedTextField(
-            value = token, onValueChange = { token = it },
-            modifier = Modifier.fillMaxWidth().onFocusChanged { st ->
-                if (!st.isFocused && token != settings.ngrokToken) viewModel.saveNgrok(token.trim(), domain.trim())
-            },
-            singleLine = true,
-            label = { Text(I18n.tr("ngrok 授權碼")) },
-            placeholder = { Text(I18n.tr("從 dashboard.ngrok.com 複製")) }
-        )
-        OutlinedTextField(
-            value = domain, onValueChange = { domain = it },
-            modifier = Modifier.fillMaxWidth().onFocusChanged { st ->
-                if (!st.isFocused && domain != settings.ngrokDomain) viewModel.saveNgrok(token.trim(), domain.trim())
-            },
-            singleLine = true,
-            label = { Text(I18n.tr("固定網域（選填，建議）")) },
-            placeholder = { Text(I18n.tr("例 speakmylife.ngrok-free.app")) }
-        )
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(I18n.tr("Colab 配對碼"), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.textLight)
-                Text(pairCode.ifBlank { "…" }, fontSize = 11.sp, color = p.textMuted, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
-            }
-            TextButton(onClick = {
-                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("SML_PAIR_CODE", pairCode))
-            }) { Text(I18n.tr("📋 複製"), fontSize = 11.sp, color = p.neonCyan) }
-        }
-        Text(
-            I18n.tr("授權碼只存在你的帳號與一份用配對碼保護的雲端文件。需登入雲端同步才會生效。"),
-            fontSize = 10.sp, color = p.textMuted, lineHeight = 14.sp
-        )
-
-        // ── 一鍵把「手機語音」指到 Colab 雲端（讀 Drive 上的角色）或改回本機 ──
-        val cloudBase = domain.trim().let { d ->
-            when {
-                d.isBlank() -> ""
-                d.startsWith("http", ignoreCase = true) -> d.trimEnd('/')
-                else -> "https://" + d.trimEnd('/')
-            }
-        }
-        val curBase = settings.gptSovitApiBaseUrl.trim().trimEnd('/')
-        val isCloud = cloudBase.isNotBlank() && curBase == cloudBase
-        Text(
-            I18n.tr("手機語音要用電腦還是 Colab 免費 GPU 合成？切到雲端後，角色清單直接來自 Drive 上的資料夾。"),
-            fontSize = 11.sp, color = p.textMuted, lineHeight = 15.sp
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            Button(
-                onClick = {
-                    if (cloudBase.isBlank()) return@Button
-                    // 先確保網域已存雲端（供 Colab 用配對碼取用），再把手機語音指向雲端
-                    viewModel.saveNgrok(token.trim(), domain.trim())
-                    viewModel.setGptSovitApiBaseUrl(cloudBase)
-                },
-                enabled = cloudBase.isNotBlank(),
-                modifier = Modifier.weight(1f)
-            ) { Text(if (isCloud) I18n.tr("☁️ 使用中（雲端）") else I18n.tr("☁️ 改用雲端 Colab"), fontSize = 12.sp) }
-            OutlinedButton(
-                onClick = { viewModel.setGptSovitApiBaseUrl(com.speakmylife.app.ai.LocalSovitsHelper.DEFAULT_LOCAL_URL) },
-                modifier = Modifier.weight(1f)
-            ) { Text(I18n.tr("💻 改回本機"), fontSize = 12.sp) }
-        }
-        Text(
-            I18n.tr("目前語音伺服器：") + curBase.ifBlank { com.speakmylife.app.ai.LocalSovitsHelper.DEFAULT_LOCAL_URL },
-            fontSize = 10.sp, color = if (isCloud) p.neonCyan else p.textMuted,
-            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, lineHeight = 14.sp
-        )
-    }
-}
-
-@Composable
-private fun CloudLibraryPanel(
-    apiBaseUrl: String,
-    p: com.speakmylife.app.ui.theme.AppPalette
-) {
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var entries by remember { mutableStateOf<List<com.speakmylife.app.ai.LocalSovitsHelper.CatalogEntry>>(emptyList()) }
-    var loading by remember { mutableStateOf(false) }
-    var msg by remember { mutableStateOf("") }
-    var preparing by remember { mutableStateOf<String?>(null) }
-
-    fun refresh() {
-        loading = true; msg = ""
-        scope.launch {
-            entries = com.speakmylife.app.ai.LocalSovitsHelper.fetchCatalog(apiBaseUrl)
-            loading = false
-            if (entries.isEmpty()) msg = I18n.tr("曲庫是空的，或伺服器未連線。")
-        }
-    }
-    LaunchedEffect(apiBaseUrl) { refresh() }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(p.neonCyan.copy(alpha = 0.06f))
-            .border(1.dp, p.neonCyan.copy(alpha = 0.20f), RoundedCornerShape(12.dp))
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Default.Cloud, null, tint = p.neonCyan, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(I18n.tr("雲端曲庫"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = p.textLight,
-                modifier = Modifier.weight(1f))
-            TextButton(onClick = { refresh() }, enabled = !loading) {
-                Text(if (loading) I18n.tr("讀取中…") else I18n.tr("🔄 重新整理"), fontSize = 12.sp, color = p.neonCyan)
-            }
-        }
-        Text(
-            I18n.tr("整個雲端曲庫的角色（來自 Drive）。未下載的按「下載」請電腦/Colab 先抓到運算端，之後合成不用等。"),
-            fontSize = 10.sp, color = p.textMuted, lineHeight = 14.sp
-        )
-        if (msg.isNotBlank()) Text(msg, fontSize = 11.sp, color = p.auraAmber)
-        entries.forEach { e ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(p.darkBg.copy(alpha = 0.20f))
-                    .padding(horizontal = 10.dp, vertical = 8.dp)
-            ) {
-                // 綠＝已下載到運算端（可直接用）；灰＝只在雲端，要先下載
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(if (e.downloaded) p.neonGreen else p.textMuted)
-                )
-                Spacer(Modifier.width(8.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("${e.character}${e.lang.tag}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.textLight)
-                    Text(
-                        (if (e.downloaded) I18n.tr("✅ 已下載") else I18n.tr("☁️ 未下載")) +
-                            " · ${e.sizeLabel} · ${if (e.emotions.isEmpty()) I18n.tr("無情緒") else e.emotions.joinToString("／") { I18n.tr(it) }}",
-                        fontSize = 10.sp, color = p.textMuted
-                    )
-                }
-                if (e.downloaded) {
-                    Text(I18n.tr("✅ 已下載"), fontSize = 11.sp, color = p.neonGreen,
-                        modifier = Modifier.padding(horizontal = 8.dp))
-                } else {
-                    TextButton(
-                        onClick = {
-                            preparing = e.name; msg = ""
-                            scope.launch {
-                                val (ok, m) = com.speakmylife.app.ai.LocalSovitsHelper.prepareCharacter(apiBaseUrl, e.character, e.lang)
-                                preparing = null
-                                msg = (if (ok) "✅ " else "⚠️ ") + "${e.character}${e.lang.tag}：$m"
-                                if (ok) refresh()   // 下載完要刷新，狀態才會變「已下載」
-                            }
-                        },
-                        enabled = preparing == null
-                    ) {
-                        Text(if (preparing == e.name) I18n.tr("下載中…") else I18n.tr("⬇ 下載"),
-                            fontSize = 11.sp, color = if (preparing == e.name) p.textMuted else p.neonCyan)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable
-private fun TermuxSovitsPanel(
-    apiBaseUrl: String,
-    onApiBaseUrlChange: (String) -> Unit,
-    serverList: String,
-    onServerListChange: (String) -> Unit,
-    appLangTag: String = "zh-TW",
-    p: com.speakmylife.app.ui.theme.AppPalette
-) {
-    val context = LocalContext.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var pingResult by remember { mutableStateOf<com.speakmylife.app.ai.LocalSovitsHelper.PingResult?>(null) }
-    var pinging by remember { mutableStateOf(false) }
-    var switchStatus by remember { mutableStateOf<String?>(null) }
-    var switching by remember { mutableStateOf(false) }
-    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-    // 依當前 URL 自動判斷現在是哪種模式
-    val currentMode = remember(apiBaseUrl) {
-        if (apiBaseUrl.contains("127.0.0.1") || apiBaseUrl.contains("localhost"))
-            com.speakmylife.app.ai.LocalSovitsHelper.ConnectionMode.Wired
-        else
-            com.speakmylife.app.ai.LocalSovitsHelper.ConnectionMode.Wireless
-    }
-    fun copy(label: String, text: String) {
-        clipboard.setPrimaryClip(android.content.ClipData.newPlainText(label, text))
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(p.neonCyan.copy(alpha = 0.06f))
-            .border(1.dp, p.neonCyan.copy(alpha = 0.22f), RoundedCornerShape(10.dp))
-            .padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.Computer, null, tint = p.neonCyan, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(I18n.tr("用 Mac 跑 SoVITS（無線 / 有線）"), fontSize = 12.sp, color = p.textLight, fontWeight = FontWeight.Bold)
-        }
-        Text(
-            I18n.tr(
-                "GPT-SoVITS 要 Python + PyTorch，Android 內跑不了 .pth 權重。\n" +
-                "做法：Mac 開 server，手機用 Wi-Fi 或 USB 連過去。"
-            ),
-            fontSize = 10.sp, color = p.textMuted, lineHeight = 14.sp
-        )
-
-        // ── 模式 chip：點切換時自動更新 placeholder URL ──
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-            com.speakmylife.app.ai.LocalSovitsHelper.ConnectionMode.values().forEach { m ->
-                FilterChip(
-                    selected = currentMode == m,
-                    onClick = {
-                        if (m == com.speakmylife.app.ai.LocalSovitsHelper.ConnectionMode.Wired) {
-                            onApiBaseUrlChange(com.speakmylife.app.ai.LocalSovitsHelper.DEFAULT_LOCAL_URL)
-                        } else if (currentMode != com.speakmylife.app.ai.LocalSovitsHelper.ConnectionMode.Wireless) {
-                            onApiBaseUrlChange("http://192.168.1.x:9880")
-                        }
-                    },
-                    label = { Text(I18n.tr(m.displayName), fontSize = 10.sp) },
-                    leadingIcon = {
-                        Icon(
-                            if (m == com.speakmylife.app.ai.LocalSovitsHelper.ConnectionMode.Wired) Icons.Default.Usb else Icons.Default.Wifi,
-                            null,
-                            modifier = Modifier.size(13.dp)
-                        )
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = p.neonCyan.copy(alpha = 0.18f),
-                        selectedLabelColor = p.textLight,
-                        selectedLeadingIconColor = p.neonCyan,
-                        containerColor = p.darkBg.copy(alpha = 0.3f),
-                        labelColor = p.textMuted,
-                        iconColor = p.textMuted
-                    ),
-                    border = FilterChipDefaults.filterChipBorder(
-                        enabled = true, selected = currentMode == m,
-                        borderColor = p.textMuted.copy(alpha = 0.25f),
-                        selectedBorderColor = p.neonCyan
-                    ),
-                    modifier = Modifier.weight(1f).heightIn(min = 34.dp)
-                )
-            }
-        }
-        Text(I18n.tr(currentMode.description), fontSize = 10.sp, color = p.textMuted, lineHeight = 14.sp)
-
-        // ── 已存電腦清單：可切換多台電腦（每台一個 chip，✚ 存目前位址）──
-        val servers = com.speakmylife.app.ai.LocalSovitsHelper.parseServerList(serverList)
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text(I18n.tr("電腦清單"), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.textLight, modifier = Modifier.weight(1f))
-            TextButton(
-                onClick = {
-                    val url = apiBaseUrl.trim().trimEnd('/')
-                    if (url.isNotBlank() && servers.none { it.url == url }) {
-                        val name = if (url.contains("127.0.0.1")) I18n.tr("USB 電腦") else I18n.tr("電腦 %d").format(servers.size + 1)
-                        onServerListChange(
-                            com.speakmylife.app.ai.LocalSovitsHelper.encodeServerList(
-                                servers + com.speakmylife.app.ai.LocalSovitsHelper.SovitsServer(name, url)
-                            )
-                        )
-                    }
-                },
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-            ) { Text(I18n.tr("＋ 存目前位址"), fontSize = 10.sp, color = p.neonCyan) }
-        }
-        if (servers.isEmpty()) {
-            Text(I18n.tr("尚無已存電腦。填好 API 位址後按「＋ 存目前位址」。"), fontSize = 10.sp, color = p.textMuted)
-        } else {
-            androidx.compose.foundation.layout.FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                servers.forEach { srv ->
-                    val active = apiBaseUrl.trim().trimEnd('/') == srv.url
-                    // 名稱是存檔當下就寫死的字串（可能是別的語言存的），顯示時再翻一次
-                    val srvName = localizedServerName(srv.name)
-                    FilterChip(
-                        selected = active,
-                        onClick = { onApiBaseUrlChange(srv.url); pingResult = null; switchStatus = null },
-                        label = { Text("$srvName（${srv.url.removePrefix("http://")}）", fontSize = 10.sp) },
-                        trailingIcon = {
-                            Icon(
-                                Icons.Default.Close, I18n.tr("刪除 %s").format(srvName),
-                                modifier = Modifier
-                                    .size(14.dp)
-                                    .clickable {
-                                        onServerListChange(
-                                            com.speakmylife.app.ai.LocalSovitsHelper.encodeServerList(servers - srv)
-                                        )
-                                    }
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = p.neonCyan.copy(alpha = 0.18f),
-                            selectedLabelColor = p.textLight,
-                            containerColor = p.darkBg.copy(alpha = 0.3f),
-                            labelColor = p.textMuted
-                        )
-                    )
-                }
-            }
-        }
-
-        // 連線健檢
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                pingResult?.label ?: I18n.tr("尚未測試連線"),
-                fontSize = 11.sp,
-                color = when (pingResult?.kind) {
-                    com.speakmylife.app.ai.LocalSovitsHelper.PingResultKind.Reachable  -> p.neonGreen
-                    com.speakmylife.app.ai.LocalSovitsHelper.PingResultKind.PortClosed -> p.dangerRose
-                    com.speakmylife.app.ai.LocalSovitsHelper.PingResultKind.HttpError  -> p.auraAmber
-                    com.speakmylife.app.ai.LocalSovitsHelper.PingResultKind.BridgePort -> p.auraAmber
-                    null -> p.textMuted
-                },
-                modifier = Modifier.weight(1f)
-            )
-            OutlinedButton(
-                onClick = {
-                    if (pinging) return@OutlinedButton
-                    pinging = true
-                    scope.launch {
-                        pingResult = com.speakmylife.app.ai.LocalSovitsHelper.pingServer(apiBaseUrl)
-                        // 連得到 → 順便問電腦的 Tailscale IP，自動加入電腦清單（之後外網/4G/5G 一按填入）
-                        if (pingResult?.kind == com.speakmylife.app.ai.LocalSovitsHelper.PingResultKind.Reachable) {
-                            val info = com.speakmylife.app.ai.LocalSovitsHelper.discoverComputer(apiBaseUrl)
-                            if (info != null) {
-                                val url = com.speakmylife.app.ai.LocalSovitsHelper.tailscaleApiUrl(info.tailscaleIp)
-                                val servers = com.speakmylife.app.ai.LocalSovitsHelper.parseServerList(serverList)
-                                if (servers.none { it.url == url }) {
-                                    onServerListChange(
-                                        com.speakmylife.app.ai.LocalSovitsHelper.encodeServerList(
-                                            servers + com.speakmylife.app.ai.LocalSovitsHelper.SovitsServer("${info.hostname} (Tailscale)", url)
-                                        )
-                                    )
-                                    switchStatus = I18n.tr("已加入 Tailscale 電腦：%s（%s）").format(info.hostname, info.tailscaleIp)
-                                }
-                            }
-                        }
-                        pinging = false
-                    }
-                },
-                enabled = !pinging,
-                border = BorderStroke(1.dp, p.neonCyan.copy(alpha = 0.55f)),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-            ) {
-                if (pinging) {
-                    CircularProgressIndicator(modifier = Modifier.size(12.dp), color = p.neonCyan, strokeWidth = 2.dp)
-                } else {
-                    Icon(Icons.Default.NetworkCheck, null, tint = p.neonCyan, modifier = Modifier.size(13.dp))
-                }
-                Spacer(Modifier.width(4.dp))
-                Text(I18n.tr("測試連線"), fontSize = 11.sp, color = p.neonCyan)
-            }
-        }
-
-        // ── 角色模型（依介面語言過濾）──
-        LaunchedEffect(apiBaseUrl) {
-            runCatching { com.speakmylife.app.ai.LocalSovitsHelper.refreshModels(apiBaseUrl) }
-        }
-        val voices by com.speakmylife.app.ai.LocalSovitsHelper.voicesFlow.collectAsState()
-        val curVoice = com.speakmylife.app.ai.LocalSovitsHelper.currentVoice()
-        // 依目前 App 介面語言過濾：只顯示對應語言的模型
-        val voiceLangFilter = com.speakmylife.app.ai.LocalSovitsHelper.langFromAppTag(appLangTag)
-        val filteredVoices = voices.filter { it.lang == voiceLangFilter }
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(I18n.tr("角色模型"), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.textLight)
-            Spacer(Modifier.width(6.dp))
-            Text("（${voiceLangFilter.displayName}）", fontSize = 10.sp, color = p.neonCyan)
-            Spacer(Modifier.weight(1f))
-            if (voices.size > filteredVoices.size) {
-                Text(I18n.tr("顯示 %d/%d").format(filteredVoices.size, voices.size), fontSize = 9.sp, color = p.textMuted)
-            }
-        }
-        if (filteredVoices.isEmpty()) {
-            Text(
-                if (voices.isEmpty())
-                    I18n.tr("電腦上尚無任何模型，請在 Mac 語音中心匯入後按上方「測試連線」重新整理。")
-                else
-                    I18n.tr("目前介面語言（%s）沒有對應模型。請在 Mac 語音中心匯入含「%s」標籤的模型。").format(voiceLangFilter.displayName, voiceLangFilter.tag),
-                fontSize = 11.sp, color = p.textMuted, lineHeight = 16.sp
-            )
-        }
-        // 2 欄宮格，每排兩張卡，全部展開不捲動
-        Column(verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
-            filteredVoices.chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
-                    row.forEach { v ->
-                        val active = curVoice?.character == v.character && curVoice.lang == v.lang
-                        val borderColor = if (active) p.neonCyan else p.textMuted.copy(alpha = 0.35f)
-                        val bgColor = if (active) p.neonCyan.copy(alpha = 0.12f) else p.surface.copy(alpha = 0.6f)
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(bgColor)
-                                .border(1.dp, borderColor, RoundedCornerShape(8.dp))
-                                .clickable(enabled = !switching) {
-                                    if (switching) return@clickable
-                                    switching = true
-                                    switchStatus = I18n.tr("⏳ 正在切換到 %s…").format(v.displayLabel)
-                                    scope.launch {
-                                        val r = com.speakmylife.app.ai.LocalSovitsHelper.switchModel(apiBaseUrl, v)
-                                        switchStatus = r.fold(
-                                            onSuccess = { I18n.tr("✅ 已切換到 %s，ref/prompt 已自動跟上").format(it) },
-                                            onFailure = { "❌ ${it.message}" }
-                                        )
-                                        pingResult = com.speakmylife.app.ai.LocalSovitsHelper.pingServer(apiBaseUrl)
-                                        switching = false
-                                    }
-                                }
-                                .padding(horizontal = 10.dp, vertical = 7.dp),
-                            contentAlignment = Alignment.CenterStart
-                        ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(
-                                        v.character,
-                                        fontSize = 13.sp,
-                                        color = if (active) p.neonCyan else p.textLight,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f, fill = false)
-                                    )
-                                    if (active) {
-                                        Text("●", fontSize = 8.sp, color = p.neonCyan)
-                                    }
-                                }
-                                Text(
-                                    v.lang.displayName,
-                                    fontSize = 9.sp,
-                                    color = p.textMuted
-                                )
-                            }
-                        }
-                    }
-                    // 奇數模型時補空白佔位，維持左對齊
-                    if (row.size == 1) {
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
-                }
-            }
-        }
-        Text(
-            I18n.tr("切換 App 介面語言即可篩選對應聲音模型；切換約需數十秒（CPU 載權重），同語言內連續講不會重切。"),
-            fontSize = 9.sp, color = p.textMuted, lineHeight = 13.sp
-        )
-        switchStatus?.let {
-            Text(it, fontSize = 10.sp, color = if (it.startsWith("✅")) p.neonGreen else if (it.startsWith("❌")) p.dangerRose else p.auraAmber, lineHeight = 14.sp)
-        }
-
-        // Mac 指令複製按鈕
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-            OutlinedButton(
-                onClick = { copy("Start GPT-SoVITS", com.speakmylife.app.ai.LocalSovitsHelper.START_SERVER_COMMAND) },
-                border = BorderStroke(1.dp, p.neonCyan.copy(alpha = 0.5f)),
-                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
-                modifier = Modifier.weight(1f)
-            ) {
-                Icon(Icons.Default.ContentCopy, null, tint = p.neonCyan, modifier = Modifier.size(13.dp))
-                Spacer(Modifier.width(3.dp))
-                Text(I18n.tr("複製啟動指令"), fontSize = 10.sp, color = p.neonCyan, fontWeight = FontWeight.Bold)
-            }
-            if (currentMode == com.speakmylife.app.ai.LocalSovitsHelper.ConnectionMode.Wired) {
-                OutlinedButton(
-                    onClick = { copy("adb reverse", com.speakmylife.app.ai.LocalSovitsHelper.ADB_REVERSE_COMMAND) },
-                    border = BorderStroke(1.dp, p.neonCyan.copy(alpha = 0.5f)),
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Default.Usb, null, tint = p.neonCyan, modifier = Modifier.size(13.dp))
-                    Spacer(Modifier.width(3.dp))
-                    Text(I18n.tr("複製 USB 指令"), fontSize = 10.sp, color = p.neonCyan, fontWeight = FontWeight.Bold)
-                }
-            } else {
-                OutlinedButton(
-                    onClick = { copy("Get Mac LAN IP", "ipconfig getifaddr en0") },
-                    border = BorderStroke(1.dp, p.neonCyan.copy(alpha = 0.5f)),
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Default.Wifi, null, tint = p.neonCyan, modifier = Modifier.size(13.dp))
-                    Spacer(Modifier.width(3.dp))
-                    Text(I18n.tr("複製查 IP"), fontSize = 10.sp, color = p.neonCyan, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-
-        // 依模式不同的教學
-        val instructions = if (currentMode == com.speakmylife.app.ai.LocalSovitsHelper.ConnectionMode.Wired) {
-            I18n.tr(
-                "① USB 線把手機接上 Mac，授權 USB 偵錯\n" +
-                "② Mac 雙擊「Speak-My-Life語音中心.app」(會自動 adb reverse 並啟動伺服器)\n" +
-                "③ 按「測試連線」綠燈 → 用「🎤 合成測試」確認授權角色音色"
-            )
-        } else {
-            I18n.tr(
-                "① 手機與 Mac 連同一個 Wi-Fi\n" +
-                "② Mac 雙擊「Speak-My-Life語音中心.app」啟動伺服器\n" +
-                "③ 看控制中心(自動開啟)顯示的區網 IP，上方 API URL 改成 http://<那個IP>:9880\n" +
-                "④ 按「測試連線」綠燈（外網可裝 Tailscale，改填 100.x IP）"
-            )
-        }
-        Text(instructions, fontSize = 10.sp, color = p.textMuted, lineHeight = 15.sp)
-    }
-}
-
-@Composable
-private fun GptSovitModeChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier,
-    p: com.speakmylife.app.ui.theme.AppPalette
-) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label, fontSize = 11.sp, maxLines = 1) },
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = p.neonGreen.copy(alpha = 0.18f),
-            selectedLabelColor = p.textLight,
-            labelColor = p.textMuted
-        ),
-        border = FilterChipDefaults.filterChipBorder(
-            enabled = true,
-            selected = selected,
-            borderColor = p.textMuted.copy(alpha = 0.24f),
-            selectedBorderColor = p.neonGreen
-        ),
-        modifier = modifier.heightIn(min = 36.dp)
-    )
-}
-
-@Composable
-private fun VoiceSampleRow(
-    label: String,
-    uri: String,
-    readyText: String = I18n.tr("已永久保存 URI 權限"),
-    emptyText: String = I18n.tr("尚未匯入"),
-    onPick: () -> Unit,
-    onClear: () -> Unit,
-    p: com.speakmylife.app.ui.theme.AppPalette
-) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(label, fontSize = 12.sp, color = p.textLight, fontWeight = FontWeight.Bold)
-            Text(if (uri.isBlank()) emptyText else readyText, fontSize = 10.sp, color = p.textMuted, lineHeight = 14.sp)
-        }
-        OutlinedButton(
-            onClick = onPick,
-            border = BorderStroke(1.dp, p.neonCyan.copy(alpha = 0.55f)),
-            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-        ) {
-            Icon(Icons.Default.UploadFile, null, tint = p.neonCyan, modifier = Modifier.size(15.dp))
-            Spacer(Modifier.width(5.dp))
-            Text(I18n.tr("匯入"), fontSize = 11.sp, color = p.neonCyan)
-        }
-        Spacer(Modifier.width(6.dp))
-        IconButton(onClick = onClear, enabled = uri.isNotBlank(), modifier = Modifier.size(34.dp)) {
-            Icon(Icons.Default.Delete, null, tint = if (uri.isBlank()) p.textMuted.copy(alpha = 0.45f) else p.dangerRose, modifier = Modifier.size(18.dp))
-        }
-    }
-}
-
-private data class GptSovitDetectedBundle(
-    val chineseDirUri: String?,
-    val englishDirUri: String?,
-    val message: String
-)
-
-private data class GptSovitImportDialogState(
-    val title: String,
-    val message: String,
-    val openSystemPicker: () -> Unit,
-    val useDefaultFolder: (() -> Unit)? = null
-)
-
-private data class GptSovitTreeEntry(
-    val name: String,
-    val uri: Uri,
-    val isDirectory: Boolean,
-    val pathHint: String
-)
-
-@Composable
-private fun GptSovitImportDialog(
-    state: GptSovitImportDialogState,
-    onDismiss: () -> Unit,
-    p: com.speakmylife.app.ui.theme.AppPalette
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = p.surface,
-        titleContentColor = p.textLight,
-        textContentColor = p.textMuted,
-        title = { Text(state.title, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
-        text = { Text(state.message, fontSize = 12.sp, lineHeight = 17.sp) },
-        confirmButton = {
-            Button(
-                onClick = {
-                    onDismiss()
-                    state.openSystemPicker()
-                },
-                colors = ButtonDefaults.buttonColors(containerColor = p.neonCyan)
-            ) {
-                Text(I18n.tr("開啟系統檔案頁"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            }
-        },
-        dismissButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                state.useDefaultFolder?.let { useDefault ->
-                    OutlinedButton(
-                        onClick = {
-                            onDismiss()
-                            useDefault()
-                        },
-                        border = BorderStroke(1.dp, p.auraAmber.copy(alpha = 0.55f))
-                    ) {
-                        Text(I18n.tr("使用預設資料夾"), fontSize = 12.sp, color = p.auraAmber)
-                    }
-                }
-                TextButton(onClick = onDismiss) {
-                    Text(I18n.tr("取消"), fontSize = 12.sp, color = p.textMuted)
-                }
-            }
-        }
-    )
-}
-
-private fun persistTreePermission(context: Context, uri: Uri) {
-    runCatching {
-        context.contentResolver.takePersistableUriPermission(
-            uri,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-        )
-    }
-}
-
-private fun detectGptSovitBundle(context: Context, rootUri: Uri): GptSovitDetectedBundle {
-    val candidates = collectGptSovitCandidates(context, rootUri)
-    val chinese = candidates
-        .filter { languageScore(it.pathHint, true) > 0 }
-        .maxByOrNull { languageScore(it.pathHint, true) }
-    val english = candidates
-        .filter { languageScore(it.pathHint, false) > 0 }
-        .maxByOrNull { languageScore(it.pathHint, false) }
-
-    val fallback = candidates.filter { it.uri != chinese?.uri && it.uri != english?.uri }
-    val finalChinese = chinese ?: fallback.firstOrNull()
-    val finalEnglish = english ?: fallback.firstOrNull { it.uri != finalChinese?.uri }
-    val found = listOfNotNull(
-        finalChinese?.let { "中文=${it.name}" },
-        finalEnglish?.let { "英文=${it.name}" }
-    ).joinToString("，")
-
-    return GptSovitDetectedBundle(
-        chineseDirUri = finalChinese?.uri?.toString(),
-        englishDirUri = finalEnglish?.uri?.toString(),
-        message = if (found.isBlank()) {
-            "沒有偵測到完整 GPT-SoVITS 模型包。請確認資料夾內有 SoVITS_weights/*.pth 與 GPT_weights/*.ckpt。"
-        } else {
-            "自動匯入完成：$found"
-        }
-    )
-}
-
-private fun defaultGptSovitDir(context: Context): File {
-    val mediaRoot = context.externalMediaDirs.firstOrNull()
-        ?: File(context.filesDir, "media")
-    val dir = File(mediaRoot, "Speak-My-Life/GPT-SoVITS")
-    // 改名前（原名 VoiceWeaver）的預設匯入資料夾：同 App 內若有舊的，整個資料夾改名過來
-    val legacyRoot = File(mediaRoot, "VoiceWeaver")
-    if (!dir.parentFile!!.exists() && legacyRoot.isDirectory) {
-        runCatching { legacyRoot.renameTo(dir.parentFile!!) }
-    }
-    return dir.apply { mkdirs() }
-}
-
-private fun defaultGptSovitInitialTreeUri(context: Context): Uri? {
-    defaultGptSovitDir(context)
-    val relative = "Android/media/${context.packageName}/Speak-My-Life/GPT-SoVITS"
-    return runCatching {
-        DocumentsContract.buildDocumentUri(
-            "com.android.externalstorage.documents",
-            "primary:$relative"
-        )
-    }.getOrNull()
-}
-
-private fun clearDefaultGptSovitDir(context: Context): String {
-    val root = defaultGptSovitDir(context)
-    val deleted = root.listFiles().orEmpty().count { child ->
-        runCatching { child.deleteRecursively() }.getOrDefault(false)
-    }
-    root.mkdirs()
-    return "已清除預設匯入資料夾的 $deleted 個項目：${root.absolutePath}"
-}
-
-private fun detectGptSovitBundleFromDefaultFolder(context: Context): GptSovitDetectedBundle {
-    val root = defaultGptSovitDir(context)
-    val candidates = collectFileGptSovitCandidates(root)
-    val chinese = candidates
-        .filter { languageScore(it.absolutePath, true) > 0 }
-        .maxByOrNull { languageScore(it.absolutePath, true) }
-    val english = candidates
-        .filter { languageScore(it.absolutePath, false) > 0 }
-        .maxByOrNull { languageScore(it.absolutePath, false) }
-    val fallback = candidates.filter { it != chinese && it != english }
-    val finalChinese = chinese ?: fallback.firstOrNull()
-    val finalEnglish = english ?: fallback.firstOrNull { it != finalChinese }
-    val found = listOfNotNull(
-        finalChinese?.let { "中文=${it.name}" },
-        finalEnglish?.let { "英文=${it.name}" }
-    ).joinToString("，")
-    return GptSovitDetectedBundle(
-        chineseDirUri = finalChinese?.toURI()?.toString(),
-        englishDirUri = finalEnglish?.toURI()?.toString(),
-        message = if (found.isBlank()) {
-            "預設資料夾尚未找到模型。請把整包放到 ${root.absolutePath}"
-        } else {
-            "預設資料夾匯入完成：$found"
-        }
-    )
-}
-
-private fun collectFileGptSovitCandidates(root: File): List<File> {
-    val result = mutableListOf<File>()
-    fun scan(dir: File, depth: Int) {
-        val children = dir.listFiles().orEmpty()
-        val names = children.map { it.name.lowercase() }
-        val hasSovits = names.any { it.startsWith("sovits_weights") || it.endsWith(".pth") }
-        val hasGpt = names.any { it.startsWith("gpt_weights") || it.endsWith(".ckpt") }
-        if (hasSovits && hasGpt) result += dir
-        if (depth < 4) {
-            children.filter { it.isDirectory }.forEach { scan(it, depth + 1) }
-        }
-    }
-    if (root.exists()) scan(root, 0)
-    return result.distinctBy { it.absolutePath }
-}
-
-private fun collectGptSovitCandidates(context: Context, rootUri: Uri): List<GptSovitTreeEntry> {
-    val result = mutableListOf<GptSovitTreeEntry>()
-    fun scan(entry: GptSovitTreeEntry, depth: Int) {
-        val children = listTreeChildren(context, rootUri, entry.uri)
-        val names = children.map { it.name.lowercase() }
-        val hasSovits = names.any { it.startsWith("sovits_weights") || it.endsWith(".pth") }
-        val hasGpt = names.any { it.startsWith("gpt_weights") || it.endsWith(".ckpt") }
-        if (hasSovits && hasGpt) result += entry
-        if (depth < 4) {
-            children.filter { it.isDirectory }.forEach { scan(it, depth + 1) }
-        }
-    }
-
-    val root = GptSovitTreeEntry("選取的資料夾", rootUri, true, "")
-    scan(root, 0)
-    return result.distinctBy { it.uri.toString() }
-}
-
-private fun listTreeChildren(context: Context, treeUri: Uri, folderUri: Uri): List<GptSovitTreeEntry> {
-    val folderDocId = runCatching { DocumentsContract.getDocumentId(folderUri) }
-        .getOrElse { runCatching { DocumentsContract.getTreeDocumentId(folderUri) }.getOrNull() }
-        ?: return emptyList()
-    val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, folderDocId)
-    val projection = arrayOf(
-        DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-        DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-        DocumentsContract.Document.COLUMN_MIME_TYPE
-    )
-    return runCatching {
-        context.contentResolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
-            buildList {
-                val idCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
-                val nameCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-                val mimeCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE)
-                while (cursor.moveToNext()) {
-                    val docId = cursor.getString(idCol)
-                    val name = cursor.getString(nameCol).orEmpty()
-                    val mime = cursor.getString(mimeCol).orEmpty()
-                    val childUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId)
-                    val parentPath = folderUri.toString().substringAfterLast("%2F", "")
-                    add(
-                        GptSovitTreeEntry(
-                            name = name,
-                            uri = childUri,
-                            isDirectory = mime == DocumentsContract.Document.MIME_TYPE_DIR,
-                            pathHint = "$parentPath/$name"
-                        )
-                    )
-                }
-            }
-        } ?: emptyList()
-    }.getOrDefault(emptyList())
-}
-
-private fun languageScore(text: String, chinese: Boolean): Int {
-    val t = text.lowercase()
-    return if (chinese) {
-        listOf("zh", "zhtw", "zh-tw", "cn", "chinese", "中文", "漢", "汉").count { it in t }
-    } else {
-        listOf("en", "eng", "english", "英文").count { it in t }
-    }
-}
-
-@Composable
-private fun GptSovitSection(
-    viewModel: SpeakMyLifeViewModel,
-    settings: AppSettings,
-    onGptSovitEnabled: (Boolean) -> Unit,
-    onGptSovitVoiceMode: (GptSovitVoiceMode) -> Unit,
-    onChineseVoiceUri: (String) -> Unit,
-    onEnglishVoiceUri: (String) -> Unit,
-    onModelDirUri: (String) -> Unit,
-    onChineseModelDirUri: (String) -> Unit,
-    onEnglishModelDirUri: (String) -> Unit,
-    onAutoImportRootUri: (String) -> Unit,
-    onApiBaseUrl: (String) -> Unit,
-    onTestLang: (lang: com.speakmylife.app.ai.LocalSovitsHelper.VoiceLang, onDone: () -> Unit) -> Unit,
-    onSovitsConsentAccepted: () -> Unit,
-    onServerListChange: (String) -> Unit,
-    synthesisStatus: String?,
-    onClose: () -> Unit,
-    p: com.speakmylife.app.ui.theme.AppPalette
-) {
-    var autoImportStatus by remember { mutableStateOf<String?>(null) }
-    var importDialog by remember { mutableStateOf<GptSovitImportDialogState?>(null) }
-    val context = LocalContext.current
-    val chineseVoicePicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri != null) {
-            runCatching {
-                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            onChineseVoiceUri(uri.toString())
-        }
-    }
-    val englishVoicePicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri != null) {
-            runCatching {
-                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            onEnglishVoiceUri(uri.toString())
-        }
-    }
-    val modelDirPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocumentTree()
-    ) { uri ->
-        if (uri != null) {
-            runCatching {
-                context.contentResolver.takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                )
-            }
-            onModelDirUri(uri.toString())
-        }
-    }
-    val chineseModelDirPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocumentTree()
-    ) { uri ->
-        if (uri != null) {
-            persistTreePermission(context, uri)
-            onChineseModelDirUri(uri.toString())
-        }
-    }
-    val englishModelDirPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocumentTree()
-    ) { uri ->
-        if (uri != null) {
-            persistTreePermission(context, uri)
-            onEnglishModelDirUri(uri.toString())
-        }
-    }
-    val autoImportPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocumentTree()
-    ) { uri ->
-        if (uri != null) {
-            persistTreePermission(context, uri)
-            onAutoImportRootUri(uri.toString())
-            val detected = detectGptSovitBundle(context, uri)
-            detected.chineseDirUri?.let(onChineseModelDirUri)
-            detected.englishDirUri?.let(onEnglishModelDirUri)
-            autoImportStatus = detected.message
-        }
-    }
-
-    // 不再包一層 Section：FloatingPanel 頂部已經有「角色語音與雲端曲庫」標題，
-    // 再包一層等於同一個標題連出現三次（面板列 → Section → 內層卡），純粹浪費垂直空間。
-    Column(modifier = Modifier.fillMaxWidth()) {
-        importDialog?.let { state ->
-            GptSovitImportDialog(
-                state = state,
-                onDismiss = { importDialog = null },
-                p = p
-            )
-        }
-
-        GptSovitDeveloperPanel(
-            viewModel = viewModel,
-            settings = settings,
-            // 沒同意（或已撤回）就顯示為關閉：跟 TTS 實際的行為一致，見 SpeakMyLifeViewModel 的 configureGptSovit。
-            enabled = settings.gptSovitEnabled && settings.sovitsConsentAccepted,
-            mode = settings.gptSovitVoiceMode,
-            chineseVoiceUri = settings.gptSovitChineseVoiceUri,
-            englishVoiceUri = settings.gptSovitEnglishVoiceUri,
-            modelDirUri = settings.gptSovitModelDirUri,
-            chineseModelDirUri = settings.gptSovitChineseModelDirUri,
-            englishModelDirUri = settings.gptSovitEnglishModelDirUri,
-            autoImportRootUri = settings.gptSovitAutoImportRootUri,
-            autoImportStatus = autoImportStatus,
-            apiBaseUrl = settings.gptSovitApiBaseUrl,
-            serverList = settings.gptSovitServerList,
-            synthesisStatus = synthesisStatus,
-            consentAccepted = settings.sovitsConsentAccepted,
-            onConsentAccepted = onSovitsConsentAccepted,
-            onServerListChange = onServerListChange,
-            onEnabledChange = onGptSovitEnabled,
-            onModeChange = onGptSovitVoiceMode,
-            onApiBaseUrlChange = onApiBaseUrl,
-            onPickChinese = {
-                importDialog = GptSovitImportDialogState(
-                    title = I18n.tr("匯入中文參考音檔"),
-                    message = I18n.tr("這會開啟 Android 系統檔案頁。若不想進檔案頁，請先用模型資料夾或自動匯入整包。"),
-                    openSystemPicker = { chineseVoicePicker.launch(arrayOf("audio/*")) }
-                )
-            },
-            onPickEnglish = {
-                importDialog = GptSovitImportDialogState(
-                    title = I18n.tr("匯入英文參考音檔"),
-                    message = I18n.tr("這會開啟 Android 系統檔案頁。若不想進檔案頁，請先用模型資料夾或自動匯入整包。"),
-                    openSystemPicker = { englishVoicePicker.launch(arrayOf("audio/*")) }
-                )
-            },
-            onPickModelDir = {
-                importDialog = GptSovitImportDialogState(
-                    title = I18n.tr("選擇舊版模型資料夾"),
-                    message = I18n.tr("建議改用中文/英文模型資料夾。系統檔案頁若沒有關閉鈕，請用手機返回鍵離開。"),
-                    openSystemPicker = { modelDirPicker.launch(defaultGptSovitInitialTreeUri(context)) }
-                )
-            },
-            onPickChineseModelDir = {
-                importDialog = GptSovitImportDialogState(
-                    title = I18n.tr("匯入中文模型資料夾"),
-                    message = I18n.tr("選包含 SoVITS_weights / GPT_weights 的中文授權模型資料夾。也可以把整包放到預設資料夾後自動掃描。"),
-                    openSystemPicker = { chineseModelDirPicker.launch(defaultGptSovitInitialTreeUri(context)) },
-                    useDefaultFolder = {
-                        val detected = detectGptSovitBundleFromDefaultFolder(context)
-                        detected.chineseDirUri?.let(onChineseModelDirUri)
-                        autoImportStatus = detected.message
-                    }
-                )
-            },
-            onPickEnglishModelDir = {
-                importDialog = GptSovitImportDialogState(
-                    title = I18n.tr("匯入英文模型資料夾"),
-                    message = I18n.tr("選包含 SoVITS_weights / GPT_weights 的英文授權模型資料夾。也可以把整包放到預設資料夾後自動掃描。"),
-                    openSystemPicker = { englishModelDirPicker.launch(defaultGptSovitInitialTreeUri(context)) },
-                    useDefaultFolder = {
-                        val detected = detectGptSovitBundleFromDefaultFolder(context)
-                        detected.englishDirUri?.let(onEnglishModelDirUri)
-                        autoImportStatus = detected.message
-                    }
-                )
-            },
-            onAutoImport = {
-                importDialog = GptSovitImportDialogState(
-                    title = I18n.tr("自動匯入整包資料夾"),
-                    message = I18n.tr("你可以開系統檔案頁選最外層資料夾，也可以把整包放到預設資料夾後直接掃描。預設資料夾：%s")
-                        .format(defaultGptSovitDir(context).absolutePath),
-                    openSystemPicker = { autoImportPicker.launch(defaultGptSovitInitialTreeUri(context)) },
-                    useDefaultFolder = {
-                        val detected = detectGptSovitBundleFromDefaultFolder(context)
-                        detected.chineseDirUri?.let(onChineseModelDirUri)
-                        detected.englishDirUri?.let(onEnglishModelDirUri)
-                        onAutoImportRootUri(defaultGptSovitDir(context).toURI().toString())
-                        autoImportStatus = detected.message
-                    }
-                )
-            },
-            onClearImportWaste = {
-                autoImportStatus = clearDefaultGptSovitDir(context)
-                onChineseVoiceUri("")
-                onEnglishVoiceUri("")
-                onModelDirUri("")
-                onChineseModelDirUri("")
-                onEnglishModelDirUri("")
-                onAutoImportRootUri("")
-            },
-            onTestLang = onTestLang,
-            onClearChinese = { onChineseVoiceUri("") },
-            onClearEnglish = { onEnglishVoiceUri("") },
-            onClearModelDir = { onModelDirUri("") },
-            onClearChineseModelDir = { onChineseModelDirUri("") },
-            onClearEnglishModelDir = { onEnglishModelDirUri("") },
-            onClearAutoImport = {
-                onAutoImportRootUri("")
-                autoImportStatus = null
-            },
-            onBack = onClose,
-            appLangTag = settings.language.tag,
-            p = p.iosReadable
-        )
-    }
-}
-
 @Composable
 private fun TierBadge(tier: DeviceTier, p: com.speakmylife.app.ui.theme.AppPalette) {
     val color = tierColor(tier, p)
@@ -2349,7 +1006,7 @@ private fun DiagnosticLogPanel(p: com.speakmylife.app.ui.theme.AppPalette) {
                         android.content.Intent.createChooser(
                             android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(android.content.Intent.EXTRA_SUBJECT, I18n.tr("拾語者") + " " + I18n.tr("診斷日誌"))
+                                putExtra(android.content.Intent.EXTRA_SUBJECT, I18n.tr("語織者") + " " + I18n.tr("診斷日誌"))
                                 putExtra(android.content.Intent.EXTRA_TEXT, text)
                             }, I18n.tr("分享診斷日誌")
                         )

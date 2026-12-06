@@ -15,11 +15,9 @@ import com.speakmylife.app.data.Currency
 import com.speakmylife.app.data.customAmountItem
 import com.speakmylife.app.data.AppLanguage
 import com.speakmylife.app.data.AppSettings
-import com.speakmylife.app.data.AppTheme
 import com.speakmylife.app.data.CameraLens
 import com.speakmylife.app.data.CloudProvider
 import com.speakmylife.app.data.EyeControlMode
-import com.speakmylife.app.data.GptSovitVoiceMode
 import com.speakmylife.app.data.ImageApiEntry
 import com.speakmylife.app.data.ImageApiStore
 import com.speakmylife.app.data.ImageProvider
@@ -244,7 +242,7 @@ interface InferenceEngine {
     /**
      * 語音復健跟讀評分：完全由 AI 依「語意完整性／流暢性／語氣」判讀，非字元差異。
      * 預設（無 LLM 或 LOW-END）退回 Levenshtein + 字元差異標記，確保離線也有分數。
-     * CloudInferenceEngine（雲端／電腦接手）與 MediaPipeLLMEngine（裝置端 Gemma/Qwen）會覆寫為真 AI 評分。
+     * CloudInferenceEngine（雲端）與 MediaPipeLLMEngine（裝置端 Gemma/Qwen）會覆寫為真 AI 評分。
      */
     suspend fun scoreRehab(
         target: String,
@@ -476,7 +474,7 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
     private val _deviceRam = MutableStateFlow(0.0)
     val deviceRam: StateFlow<Double> = _deviceRam.asStateFlow()
 
-    // 電腦效能分級
+    // 裝置效能分級
     private val _deviceTier = MutableStateFlow(DeviceTier.LOW_END)
     val deviceTier: StateFlow<DeviceTier> = _deviceTier.asStateFlow()
 
@@ -914,8 +912,7 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
     fun dismissSpeakGate() { _speakGate.value = SpeakGate.Idle }
 
     /**
-     * 重組候選句被點選：index 0 = AI 第一候選（記選句成功率，且用 GPT-SoVITS 一次合成 3 個版本
-     * 供「換一個」），之後過風險閘門。
+     * 重組候選句被點選：index 0 = AI 第一候選（記選句成功率），之後過風險閘門。
      */
     fun chooseCandidate(index: Int, text: String) {
         viewModelScope.launch { settingsRepo.recordCandidateChoice(index == 0) }
@@ -975,10 +972,10 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
 
     /** 臨床高頻一鍵發聲：固定句、預先核可，不過 LLM 直接朗讀。 */
     /**
-     * 快速求救的三句話：**直接走系統 TTS，不經過 GPT-SoVITS**。
+     * 快速求救的三句話：**直接走系統 TTS，不經過雲端語音**。
      *
      * 這三顆鈕存在的理由就是「現在就要讓旁邊的人聽懂」。走一般發聲路徑的話，
-     * 開了專屬聲音的人要等電腦合成 10～30 秒，電腦沒開更是直接合不出來——
+     * 設了雲端語音的人要等網路來回，沒有網路更是直接合不出來——
      * 而需要按「我很痛」的那個當下，音色好聽完全不重要。
      * 也刻意不過風險閘門：這三句是寫死的，「我很痛」會被判成醫療類而跳確認卡，
      * 那等於在求救路上多擋一道。
@@ -1006,19 +1003,6 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
             if (s.currentLocationTag.isNotBlank()) {
                 _globalTagsVault.value = _globalTagsVault.value.copy(locationTag = s.currentLocationTag)
             }
-            ttsModule.configureGptSovit(
-                // 角色語音已搬出「開發者模式」變成一般設定，不再需要 developerMode 開關才能用。
-                // 聲紋需經同意：沒有知情同意（或已撤回）就不用自訂聲紋，即使開關殘留在 on——
-                // 同意對話框是後來才加的，舊版使用者可能「已啟用但從沒同意過」。
-                enabled = s.gptSovitEnabled && s.sovitsConsentAccepted,
-                mode = s.gptSovitVoiceMode,
-                chineseVoiceUri = s.gptSovitChineseVoiceUri,
-                englishVoiceUri = s.gptSovitEnglishVoiceUri,
-                modelDirUri = s.gptSovitModelDirUri,
-                chineseModelDirUri = s.gptSovitChineseModelDirUri,
-                englishModelDirUri = s.gptSovitEnglishModelDirUri,
-                apiBaseUrl = s.gptSovitApiBaseUrl
-            )
             // 雲端語音合成清單（多供應商，自動排序＋自動備援）
             ttsModule.configureCloudTts(
                 entries = com.speakmylife.app.data.TtsApiStore.decode(s.ttsApis),
@@ -1097,18 +1081,6 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
 
     private val _deviceMetrics = MutableStateFlow<List<DeviceMetricSample>>(emptyList())
     val deviceMetrics: StateFlow<List<DeviceMetricSample>> = _deviceMetrics.asStateFlow()
-
-    /** 「電腦接手計畫」：依實測連線速度算出語音/生圖/文字各由誰處理。UI 即時顯示、分派時參考。 */
-    private val _offloadPlan = MutableStateFlow(OffloadManager.OffloadPlan.OFFLINE)
-    val offloadPlan: StateFlow<OffloadManager.OffloadPlan> = _offloadPlan.asStateFlow()
-
-    /** 重新量測連線並更新接手計畫（設定頁開啟、手動重整、或連線設定變動時呼叫）。 */
-    fun refreshOffloadPlan() {
-        viewModelScope.launch {
-            val base = settings.value.gptSovitApiBaseUrl.ifBlank { LocalSovitsHelper.DEFAULT_LOCAL_URL }
-            _offloadPlan.value = OffloadManager.probeAndPlan(base)
-        }
-    }
 
     // ── 雲端同步（Firebase，與網頁版共用 users/{uid}）──────────────
     private val _cloudUser = MutableStateFlow(CloudSync.displayName)
@@ -1243,13 +1215,6 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
 
     init {
         detectHardwareAndInitialize()
-        // 背景定期量測「電腦接手計畫」：開機先測一次，之後每 25 秒輕量重測（socket+小封包，幾乎不耗電）。
-        viewModelScope.launch {
-            while (true) {
-                runCatching { refreshOffloadPlan() }
-                kotlinx.coroutines.delay(25_000)
-            }
-        }
         // 登入時自動把雲端的金鑰/供應商拉下來。
         // 用 auth 狀態監聽（而非當下檢查一次）：冷啟動時 Firebase auth 是非同步還原，
         // 直接 if(isSignedIn) 常因 auth 未就緒而略過，導致雲端金鑰永遠拉不下來。
@@ -1271,16 +1236,11 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
                 kotlinx.coroutines.delay(1500)
             }
         }
-        // 第一次啟動：設定 SoVITS 預設 API 位址 + 從 .env(BuildConfig) 種入 API 金鑰。
+        // 第一次啟動：從 .env(BuildConfig) 種入 API 金鑰。
         // 註：App 不內建任何語音/角色資產 — 聲音模型與參考音皆由使用者自行匯入（手機留檔）。
         viewModelScope.launch {
             runCatching {
                 val snapshot = settings.firstOrNull() ?: AppSettings()
-                // 預設 API URL 指向本機 127.0.0.1:9880 — 配合電腦端 api_v2.py。
-                // 沒在跑 → TtsModule 會 fallback 到系統 TTS，不會出錯。
-                if (snapshot.gptSovitApiBaseUrl.isBlank()) {
-                    settingsRepo.setGptSovitApiBaseUrl(LocalSovitsHelper.DEFAULT_LOCAL_URL)
-                }
                 // API 金鑰：首次啟動從 BuildConfig（gitignored .env）種入到裝置 DataStore，
                 // 之後使用者可在「API 金鑰管理」浮動視窗改。金鑰不會出現在版控原始碼。
                 fun seedKey(current: String, build: String?, set: suspend (String) -> Unit) {
@@ -1299,14 +1259,6 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
                     seedKey(snapshot.apiKeyTelegramBotToken, com.speakmylife.app.BuildConfig.TELEGRAM_BOT_TOKEN) { settingsRepo.setApiKeyTelegramBotToken(it) }
                 }
             }.onFailure { android.util.Log.w("SpeakMyLifeViewModel", "first-launch bootstrap failed: ${it.message}") }
-        }
-        // 啟動時偵測 server 目前載入的語音模型（detectedZhCharacter 是行程內狀態，
-        // App 重啟後會掉回預設值 — 偵測後 ref/prompt 才會對上使用者匯入的模型）。
-        viewModelScope.launch {
-            val s = settings.firstOrNull() ?: return@launch
-            if (s.gptSovitEnabled && s.sovitsConsentAccepted && s.gptSovitApiBaseUrl.isNotBlank()) {
-                runCatching { LocalSovitsHelper.pingServer(s.gptSovitApiBaseUrl) }
-            }
         }
         // 讓 API 金鑰覆蓋層跟著設定即時更新（consumer 同步讀取，免改 suspend）
         viewModelScope.launch {
@@ -1376,17 +1328,7 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
 
     private fun createConfiguredEngine(tier: DeviceTier): InferenceEngine {
         val local = InferenceEngineFactory.createEngine(tier, getApplication())
-        val engine = HybridInferenceEngine.wrapIfNeeded(getApplication(), settings.value.cloudProvider, local)
-        // 電腦端音訊理解(9883)跟語音合成(9880)在同一台機器，共用同一個位址設定
-        (engine as? HybridInferenceEngine)?.let { h ->
-            h.sovitsBaseUrl = settings.value.gptSovitApiBaseUrl.ifBlank { LocalSovitsHelper.DEFAULT_LOCAL_URL }
-            h.audioUnderstandingPreference = when (settings.value.audioUnderstandSource) {
-                com.speakmylife.app.data.AudioUnderstandSource.Auto -> AudioUnderstandPreference.Auto
-                com.speakmylife.app.data.AudioUnderstandSource.LocalOnly -> AudioUnderstandPreference.LocalOnly
-                com.speakmylife.app.data.AudioUnderstandSource.CloudOnly -> AudioUnderstandPreference.CloudOnly
-            }
-        }
-        return engine
+        return HybridInferenceEngine.wrapIfNeeded(getApplication(), settings.value.cloudProvider, local)
     }
 
     private fun InferenceEngine.localFallback(): InferenceEngine =
@@ -1769,9 +1711,8 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
         )
         // 先試預先合成好的音檔。
         //
-        // 句庫那 30 句是固定的，音檔已經用 GPT-SoVITS 產好放進 assets——
-        // 直接播是離線、零延遲、不吃 API 額度的，而現場合成要十幾秒
-        // 而且需要電腦端伺服器開著。自訂的句子沒有預合成檔，會落到下面的 TTS。
+        // 句庫那 30 句是固定的，音檔已經預先合成好放進 assets——
+        // 直接播是離線、零延遲、不吃 API 額度的。自訂的句子沒有預合成檔，會落到下面的 TTS。
         val phraseId = runCatching { aphasiaGraph.phraseIdFor(hit.template.keyword) }.getOrNull()
         if (aphasiaGraph.prebuiltAudio.play(phraseId)) {
             DiagnosticLog.i(DiagnosticLog.Cat.TTS, "播出預合成音檔", "id=$phraseId")
@@ -1791,13 +1732,6 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
 
     fun speak(text: String) = ttsModule.speak(text)
 
-    // ── 自動演示（做報告用）的兩個語音出口 ──
-    //
-    // 兩個地方不能用一般的 speak()：
-    // ① 它沒有「唸完了」的回呼，演示會在聲音還在播的時候就跳下一步。
-    // ② 它是靠文字自動判語言再挑模型。旁白是英文，自動判斷不一定挑得到使用者的
-    //    GPT-SoVITS 英文角色，掉回系統機器音——那就不是使用者要的聲音了。
-    //    所以這裡把模式寫死成 English，強制走 GPT-SoVITS 的英文角色。
     // ── 自動演示：直接把畫面做給人看 ──────────────────────────────────
     // 只切頁面、讓旁白在那邊講，錄出來就是「旁白說 AI 給了三個候選」但畫面
     // 從頭到尾沒動——觀眾看不到旁白在講的東西。這幾個出口把真正的畫面狀態
@@ -2041,7 +1975,6 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
         _speakGate.value = SpeakGate.Idle
         resetState()
         _aacState.value = _aacState.value.copy(sentence = emptyList(), selectedCategory = null)
-        _demoPanel.value = null
         // 視覺按壓要放開。演示在 press(tag) 和 press(null) 中間被中止（按停止、
         // 返回鍵、或某個 onStage 逾時被取消）的話，那顆按鈕會一直維持按下去的樣子，
         // 直到下一次演示才復原。
@@ -2051,35 +1984,18 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
         _rehabState.value = RehabUiState()
     }
 
-    // 演示要打開設定裡的子面板（例如「角色語音與雲端曲庫」）。
-    // 沒有這個的話，旁白講了四句聲音模型，畫面卻停在設定首頁——
-    // 觀眾看到的是一份設定清單，跟旁白講的東西完全對不起來。
-    private val _demoPanel = MutableStateFlow<String?>(null)
-    val demoPanel: StateFlow<String?> = _demoPanel.asStateFlow()
-    /** key: "voice"＝角色語音與雲端曲庫；null＝關掉。 */
-    fun demoOpenPanel(key: String?) { _demoPanel.value = key }
-
-    /** 預錄一句旁白成音檔（錄影前做）。合不出來回 null。 */
+    /** 預錄一句旁白成音檔（錄影前做，用雲端語音）。合不出來回 null。 */
     fun demoPrerecord(text: String, onDone: (java.io.File?) -> Unit) =
         ttsModule.prerecordDemoLine(text, onDone = onDone)
-    /** 「我的專屬聲音」那一段示範用的角色。刻意不是旁白那個（花火）——
-     *  那一段整段都在講「這是他自己的聲音」，用旁白的聲音等於自己打自己的臉。 */
-    private val DEMO_VOICE_SAMPLE_CHARACTER = "遐蝶"
-
-    /** 預錄「我的專屬聲音」那一段要唸的句子——用**不是旁白**的角色。 */
-    fun demoPrerecordVoiceSample(text: String, onDone: (java.io.File?) -> Unit) =
-        ttsModule.prerecordDemoLine(text, character = DEMO_VOICE_SAMPLE_CHARACTER, onDone = onDone)
-    /** 沒有預錄檔可用時的退路：照一般流程唸（會是系統語音）。 */
+    /** 沒有預錄檔可用時的退路：照一般流程唸。 */
     fun demoSpeak(text: String, onDone: () -> Unit) =
         ttsModule.speakDemo(text, onDone)
 
-    /** 這次旁白會用哪個角色。換角色時演示要把預錄快取整批作廢。 */
-    fun demoVoiceTag(): String =
-        (com.speakmylife.app.ai.LocalSovitsHelper.currentVoice()?.displayLabel ?: "") + "|" +
-            settings.value.gptSovitApiBaseUrl
+    /** 這次旁白用哪組雲端語音。換供應商時演示要把預錄快取整批作廢。 */
+    fun demoVoiceTag(): String = settings.value.ttsApis.hashCode().toString() + "|" + settings.value.ttsApiSelectedId
 
-    /** 電腦端 GPT-SoVITS 現在能不能用（旁白要靠它；不能用就該讓使用者先知道）。 */
-    fun demoVoiceReady(): Boolean = ttsModule.gptSovitReady()
+    /** 有沒有可用的雲端語音（旁白預錄要靠它；不能用就該讓使用者先知道）。 */
+    fun demoVoiceReady(): Boolean = ttsModule.cloudVoiceReady()
 
     /** 多語朗讀：把一句話用指定語言唸出（重組結果一鍵中/英/日/韓）。 */
     fun speakIn(text: String, lang: AppLanguage) {
@@ -2087,35 +2003,15 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
             AppLanguage.En -> java.util.Locale.ENGLISH
             AppLanguage.Ja -> java.util.Locale.JAPANESE
             AppLanguage.Ko -> java.util.Locale.KOREAN
+            AppLanguage.Ar -> java.util.Locale("ar")
             else -> java.util.Locale("zh", "TW")
         }
         ttsModule.speakInLocale(text, locale)
     }
     /** 即時轉發 TtsModule 的合成狀態（⏳/✅/❌ 人話訊息），給設定頁測試按鈕下方顯示。 */
-    val sovitsSynthesisStatus: StateFlow<String?> get() = ttsModule.synthesisStatus
-    /** 正在等電腦端合成——主畫面據此顯示進度條。 */
+    val ttsSynthesisStatus: StateFlow<String?> get() = ttsModule.synthesisStatus
+    /** 正在合成——主畫面據此顯示進度條。 */
     val isSynthesizing: StateFlow<Boolean> get() = ttsModule.isSynthesizing
-
-    // 語音情緒手動覆寫（""＝自動偵測）。UI 選情緒 → 之後合成都用該情緒的參考音。
-    private val _voiceEmotion = MutableStateFlow("")
-    val voiceEmotion: StateFlow<String> = _voiceEmotion.asStateFlow()
-    fun setVoiceEmotion(emotion: String) {
-        _voiceEmotion.value = emotion
-        ttsModule.manualEmotionOverride = emotion
-    }
-
-    /** 每種語言的測試句（句子帶該語言獨有字元 → TtsModule.detectLang 自動切對應模型）。 */
-    fun testSentenceFor(lang: LocalSovitsHelper.VoiceLang): String = when (lang) {
-        LocalSovitsHelper.VoiceLang.EN -> "Hello, this is a voice synthesis test. The weather is nice today."
-        LocalSovitsHelper.VoiceLang.JA -> "こんにちは、これは音声合成のテストです。今日はいい天気ですね。"
-        LocalSovitsHelper.VoiceLang.KO -> "안녕하세요, 이것은 음성 합성 테스트입니다. 오늘 날씨가 좋네요."
-        else -> "你好，這是語音合成測試，今天天氣很好。"
-    }
-
-    /** 指定語言的合成測試（中/英/日/韓各一顆按鈕用）。 */
-    fun testGptSovitLang(lang: LocalSovitsHelper.VoiceLang, onComplete: () -> Unit = {}) {
-        ttsModule.speakGptSovitTest(testSentenceFor(lang), GptSovitVoiceMode.Auto, onComplete)
-    }
 
     fun stopSpeaking() = ttsModule.stopSpeaking()
 
@@ -2221,6 +2117,7 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
         AppLanguage.En -> "en"
         AppLanguage.Ja -> "ja"
         AppLanguage.Ko -> "ko"
+        AppLanguage.Ar -> "ar"
         else -> "zh"
     }
 
@@ -2401,29 +2298,12 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
 
     // ─── 設定 ───────────────────────────────────────────────────────────────
 
-    fun setTheme(theme: AppTheme) = viewModelScope.launch { settingsRepo.setTheme(theme) }
+    fun setDarkMode(mode: com.speakmylife.app.data.DarkMode) = viewModelScope.launch { settingsRepo.setDarkMode(mode) }
+    fun setGlass(on: Boolean) = viewModelScope.launch { settingsRepo.setGlass(on) }
+    fun setBilingualEnabled(on: Boolean) = viewModelScope.launch { settingsRepo.setBilingualEnabled(on) }
+    fun setSecondaryLanguage(lang: AppLanguage) = viewModelScope.launch { settingsRepo.setSecondaryLanguage(lang) }
     fun setLanguage(lang: AppLanguage) = viewModelScope.launch {
         settingsRepo.setLanguage(lang)
-        val baseUrl = settings.value.gptSovitApiBaseUrl.ifBlank { return@launch }
-        runCatching {
-            withContext(Dispatchers.IO) {
-                val langUrl = baseUrl.let {
-                    val uri = android.net.Uri.parse(it)
-                    "${uri.scheme}://${uri.host}:9879/lang"
-                }
-                val body = """{"tag":"${lang.tag}","name":"${lang.displayName}"}"""
-                    .toByteArray()
-                val conn = java.net.URL(langUrl).openConnection() as java.net.HttpURLConnection
-                conn.requestMethod = "POST"
-                conn.setRequestProperty("Content-Type", "application/json")
-                conn.doOutput = true
-                conn.connectTimeout = 2000
-                conn.readTimeout = 2000
-                conn.outputStream.write(body)
-                conn.responseCode
-                conn.disconnect()
-            }
-        }
     }
     fun setPowerMode(mode: PowerMode) = viewModelScope.launch {
         settingsRepo.setPowerMode(mode)
@@ -2448,34 +2328,6 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
     fun setEyeControlMode(mode: EyeControlMode) = viewModelScope.launch { settingsRepo.setEyeControlMode(mode) }
     fun setEyeScanIntervalMs(ms: Float) = viewModelScope.launch { settingsRepo.setEyeScanIntervalMs(ms) }
     fun setCameraLens(lens: CameraLens) = viewModelScope.launch { settingsRepo.setCameraLens(lens) }
-    fun setGptSovitEnabled(on: Boolean) = viewModelScope.launch { settingsRepo.setGptSovitEnabled(on) }
-    fun setGptSovitVoiceMode(mode: GptSovitVoiceMode) = viewModelScope.launch { settingsRepo.setGptSovitVoiceMode(mode) }
-    fun setGptSovitChineseVoiceUri(uri: String) = viewModelScope.launch { settingsRepo.setGptSovitChineseVoiceUri(uri) }
-    fun setGptSovitEnglishVoiceUri(uri: String) = viewModelScope.launch { settingsRepo.setGptSovitEnglishVoiceUri(uri) }
-    fun setGptSovitModelDirUri(uri: String) = viewModelScope.launch { settingsRepo.setGptSovitModelDirUri(uri) }
-    fun setGptSovitChineseModelDirUri(uri: String) = viewModelScope.launch { settingsRepo.setGptSovitChineseModelDirUri(uri) }
-    fun setGptSovitEnglishModelDirUri(uri: String) = viewModelScope.launch { settingsRepo.setGptSovitEnglishModelDirUri(uri) }
-    fun setGptSovitAutoImportRootUri(uri: String) = viewModelScope.launch { settingsRepo.setGptSovitAutoImportRootUri(uri) }
-    fun setGptSovitApiBaseUrl(url: String) = viewModelScope.launch { settingsRepo.setGptSovitApiBaseUrl(url) }
-    fun setGptSovitServerList(list: String) = viewModelScope.launch { settingsRepo.setGptSovitServerList(list) }
-
-    /** 產生（若無）並回傳 ngrok 雲端配對碼——24 字不可猜，只產一次。 */
-    suspend fun ensureNgrokPairCode(): String {
-        val cur = settingsRepo.settings.firstOrNull()?.ngrokPairCode ?: ""
-        if (cur.isNotBlank()) return cur
-        val bytes = ByteArray(18).also { java.security.SecureRandom().nextBytes(it) }
-        val code = "sml" + bytes.joinToString("") { "%02x".format(it) }.take(21)   // 24 字；舊碼（vw 開頭）照常可用
-        settingsRepo.setNgrokPairCode(code)
-        return code
-    }
-
-    /** 存 ngrok 授權碼／固定網域到帳號，並鏡射到 cloudbridge/{配對碼}（Colab 用配對碼取用）。 */
-    fun saveNgrok(token: String, domain: String) = viewModelScope.launch {
-        settingsRepo.setNgrokToken(token)
-        settingsRepo.setNgrokDomain(domain)
-        val code = ensureNgrokPairCode()
-        CloudSync.pushNgrokBridge(token.trim(), domain.trim(), code)
-    }
     // ─── 自訂 API（懸浮視窗）─────────────────────────────────────────────────
     fun setCustomApiEnabled(on: Boolean) = viewModelScope.launch { settingsRepo.setCustomApiEnabled(on) }
     fun setCustomApiName(v: String) = viewModelScope.launch { settingsRepo.setCustomApiName(v) }
@@ -2523,12 +2375,6 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
         val s = settingsRepo.settings.first()
         val existing = ImageApiStore.decode(s.imageApis)
         if (existing.isNotEmpty()) {
-            // 升級：確保一定有一筆「本機電腦（Mac）」免金鑰選項
-            if (existing.none { it.provider == ImageProvider.LOCAL }) {
-                val withLocal = listOf(seedLocalEntry()) + existing
-                settingsRepo.setImageApis(ImageApiStore.encode(withLocal))
-                return withLocal
-            }
             return existing
         }
         val geminiKey = com.speakmylife.app.data.ApiKeyOverrides.resolve(
@@ -2536,7 +2382,6 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
             runCatching { com.speakmylife.app.BuildConfig.GEMINI_IMAGE_API_KEY }.getOrNull().orEmpty()
         )
         val seeded = listOf(
-            seedLocalEntry(),
             ImageApiEntry(
                 id = "seed-gemini",
                 provider = ImageProvider.GEMINI,
@@ -2552,22 +2397,7 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
             )
         )
         settingsRepo.setImageApis(ImageApiStore.encode(seeded))
-        // 預設用本機（免金鑰、不靠雲端 API）
-        if (s.imageApiSelectedId.isBlank()) settingsRepo.setImageApiSelectedId("seed-local")
         return seeded
-    }
-
-    private fun seedLocalEntry() = ImageApiEntry(id = "seed-local", provider = ImageProvider.LOCAL, name = "")
-
-    /** 本機生圖伺服器(9881)的位址：跟著 GPT-SoVITS 連線設定走（USB=127.0.0.1、Wi-Fi=Mac IP）。 */
-    private fun localImageUrl(gptSovitBase: String): String {
-        val b = gptSovitBase.trim()
-        if (b.isBlank()) return "http://127.0.0.1:9881/generate"
-        return runCatching {
-            val u = java.net.URI(if (b.contains("://")) b else "http://$b")
-            val host = u.host ?: return "http://127.0.0.1:9881/generate"
-            "http://$host:9881/generate"
-        }.getOrDefault("http://127.0.0.1:9881/generate")
     }
 
     /**
@@ -2588,7 +2418,7 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     /**
-     * 共用產圖：使用中那筆 → 同供應商其他金鑰（輪詢備援）→ 跨供應商 → 最後本機電腦。
+     * 共用產圖：使用中那筆 → 同供應商其他金鑰（輪詢備援）→ 跨供應商。
      * 回傳 (影像bytes, 錯誤訊息)；成功則 bytes 非空。
      */
     private suspend fun produceImageBytes(prompt: String): Pair<ByteArray?, String> {
@@ -2596,26 +2426,15 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
         if (all.isEmpty()) return null to "尚未設定任何生圖 API"
         val s = settingsRepo.settings.first()
         val selected = all.firstOrNull { it.id == s.imageApiSelectedId } ?: all.first()
-        val cloud = all.filter { it.provider != ImageProvider.LOCAL && (!it.provider.needsKey || it.key.isNotBlank()) }
-        val local = all.filter { it.provider == ImageProvider.LOCAL }
+        val cloud = all.filter { !it.provider.needsKey || it.key.isNotBlank() }
         val off = imageRotation.getAndIncrement()
         fun rot(l: List<ImageApiEntry>) = if (l.size <= 1) l else { val o = Math.floorMod(off, l.size); l.drop(o) + l.take(o) }
-        // 接手計畫＝電腦時，本機電腦生圖優先（連線夠快、免金鑰、隱私佳）；否則照使用者選的供應商。
-        val preferComputer = OffloadManager.shouldPreferComputerImage() && local.isNotEmpty()
-        val tryList = when {
-            preferComputer -> (local + rot(cloud)).distinctBy { it.id }
-            selected.provider == ImageProvider.LOCAL -> (local + rot(cloud)).distinctBy { it.id }
-            else -> {
-                val selGroup = cloud.filter { it.provider == selected.provider }
-                val otherGroup = cloud.filter { it.provider != selected.provider }
-                (rot(selGroup) + rot(otherGroup) + local).distinctBy { it.id }
-            }
-        }
+        val selGroup = cloud.filter { it.provider == selected.provider }
+        val otherGroup = cloud.filter { it.provider != selected.provider }
+        val tryList = (rot(selGroup) + rot(otherGroup)).distinctBy { it.id }
         var lastErr = "生圖失敗"
         for (entry in tryList) {
-            val resolved = if (entry.provider == ImageProvider.LOCAL && entry.endpoint.isBlank())
-                entry.copy(endpoint = localImageUrl(s.gptSovitApiBaseUrl)) else entry
-            val r = ImageGenClient.generate(resolved, prompt)
+            val r = ImageGenClient.generate(entry, prompt)
             val bytes = r.getOrNull()
             if (bytes != null) return bytes to ""
             lastErr = r.exceptionOrNull()?.message ?: "生圖失敗"
@@ -2823,7 +2642,7 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
             .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     /**
-     * 取得語音合成清單；為空就種入兩筆免金鑰的保底選項（手機內建 + 你電腦上的 GPT-SoVITS），
+     * 取得語音合成清單；為空就種入免金鑰的保底選項（手機內建），
      * 讓使用者一打開就看得懂「原來這裡可以加聲音」，而不是面對空白清單。
      */
     private suspend fun currentTtsApis(): List<com.speakmylife.app.data.TtsApiEntry> {
@@ -2833,9 +2652,6 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
         val seeded = listOf(
             com.speakmylife.app.data.TtsApiEntry(
                 id = "tts-seed-system", provider = com.speakmylife.app.data.TtsProvider.SYSTEM),
-            com.speakmylife.app.data.TtsApiEntry(
-                id = "tts-seed-sovits", provider = com.speakmylife.app.data.TtsProvider.GPT_SOVITS,
-                endpoint = s.gptSovitApiBaseUrl)
         )
         settingsRepo.setTtsApis(com.speakmylife.app.data.TtsApiStore.encode(seeded))
         return seeded
@@ -2873,9 +2689,6 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     fun resetImageGen() { _imageGenState.value = ImageGenState.Idle }
-    fun setSovitsConsentAccepted(on: Boolean) = viewModelScope.launch { settingsRepo.setSovitsConsentAccepted(on) }
-    /** 撤回聲紋同意：同時停用 GPT-SoVITS，改回一般語音。見 [SettingsRepository.revokeSovitsConsent]。 */
-    fun revokeSovitsConsent() = viewModelScope.launch { settingsRepo.revokeSovitsConsent() }
     fun setAacIntentConfirmEnabled(on: Boolean) = viewModelScope.launch { settingsRepo.setAacIntentConfirmEnabled(on) }
     fun setAacIntentImageEnabled(on: Boolean) = viewModelScope.launch { settingsRepo.setAacIntentImageEnabled(on) }
 
@@ -2910,13 +2723,6 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
     fun setCloudProvider(provider: CloudProvider) = viewModelScope.launch {
         settingsRepo.setCloudProvider(provider)
         activeEngine = createConfiguredEngine(_deviceTier.value)
-    }
-
-    /** 「AI 直接聽」要用電腦本機還是雲端。改完立刻重建引擎，不必重開 App。 */
-    fun setAudioUnderstandSource(source: com.speakmylife.app.data.AudioUnderstandSource) = viewModelScope.launch {
-        settingsRepo.setAudioUnderstandSource(source)
-        activeEngine = createConfiguredEngine(_deviceTier.value)
-        DiagnosticLog.i(DiagnosticLog.Cat.UI, "切換音訊理解來源", source.name)
     }
 
     private fun startTelemetry() {
@@ -3471,7 +3277,13 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
 
         override fun setTheme(name: String, highContrast: Boolean) {
             viewModelScope.launch {
-                runCatching { AppTheme.valueOf(name) }.getOrNull()?.let { settingsRepo.setTheme(it) }
+                // 1.7.0 起只有一種外觀：theme 參數改成深淺色（System/Light/Dark）或 glass/solid
+                when (name.lowercase()) {
+                    "glass" -> settingsRepo.setGlass(true)
+                    "solid" -> settingsRepo.setGlass(false)
+                    else -> runCatching { com.speakmylife.app.data.DarkMode.valueOf(name) }.getOrNull()
+                        ?.let { settingsRepo.setDarkMode(it) }
+                }
                 settingsRepo.setHighContrast(highContrast)
             }
         }
