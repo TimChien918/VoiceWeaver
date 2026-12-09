@@ -7,6 +7,8 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +33,7 @@ import com.speakmylife.app.data.AppLanguage
 import com.speakmylife.app.data.DefaultAacItems
 import com.speakmylife.app.ui.I18n
 import java.util.Locale
+import java.util.concurrent.Executors
 import androidx.compose.material3.Text as M3Text
 
 /**
@@ -71,10 +74,36 @@ object Bilingual {
         return sub.takeIf { it.isNotBlank() && it != text.trim() }
     }
 
-    private fun index(primary: AppLanguage, secondary: AppLanguage): Map<String, String> =
+    /** 建好時 +1，讓讀過 [secondaryFor] 的畫面重組一次、補上副語言。 */
+    private val builtVersion = mutableIntStateOf(0)
+    private val building = HashSet<Pair<AppLanguage, AppLanguage>>()
+    private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "bilingual-index").apply { isDaemon = true } }
+
+    /**
+     * 反查表要掃整張翻譯表＋反射所有 strings.xml，換一組語言就得重建。原本在主執行緒同步建，
+     * 模擬器上會超過 5 秒造成 ANR（QA 2026-12-09：韓文＋阿拉伯文切換後回設定頁卡死）。
+     * 改成背景建：還沒建好時先回空表（只顯示主語言），建好後通知畫面重組。
+     */
+    private fun index(primary: AppLanguage, secondary: AppLanguage): Map<String, String> {
+        builtVersion.intValue   // 讓呼叫端訂閱「建好了」這件事
+        val key = primary to secondary
         synchronized(cache) {
-            cache.getOrPut(primary to secondary) { build(primary, secondary) }
+            cache[key]?.let { return it }
+            if (building.add(key)) {
+                worker.execute {
+                    val m = runCatching { build(primary, secondary) }.getOrElse { emptyMap() }
+                    synchronized(cache) { cache[key] = m; building.remove(key) }
+                    Snapshot.withMutableSnapshot { builtVersion.intValue++ }
+                }
+            }
         }
+        return emptyMap()
+    }
+
+    /** 設定頁選好語言組合時可先呼叫，提早在背景建好。 */
+    fun prewarm(primary: AppLanguage, secondary: AppLanguage?) {
+        if (secondary != null && secondary != primary) index(primary, secondary)
+    }
 
     private fun build(primary: AppLanguage, secondary: AppLanguage): Map<String, String> {
         val m = HashMap<String, String>(4096)
@@ -122,14 +151,17 @@ private fun SecondaryLine(
 ) {
     val base = if (primarySize.isSpecified) primarySize
         else if (style.fontSize.isSpecified) style.fontSize else 14.sp
+    // 小按鈕（12sp）× 0.7 只剩 8sp，阿拉伯文字形又特別小，在深色按鈕上幾乎看不見（QA 2026-12-09）。
+    // 副語言至少 10sp、透明度提高一點。
+    val subSize = (base.value * 0.7f).coerceAtLeast(10f).sp
     M3Text(
         text = sub,
-        modifier = Modifier.alpha(0.72f),
+        modifier = Modifier.alpha(0.82f),
         color = color,
-        fontSize = base * 0.7f,
+        fontSize = subSize,
         fontFamily = fontFamily,
         textAlign = textAlign,
-        lineHeight = base * 0.9f,
+        lineHeight = (subSize.value * 1.3f).sp,
         overflow = TextOverflow.Ellipsis,
         maxLines = maxLines,
         // 副語言可能跟主語言方向不同（阿拉伯文介面下的中文），依內容決定方向，標點才不會跑到行首

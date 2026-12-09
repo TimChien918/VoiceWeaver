@@ -55,7 +55,8 @@ fun HistoryScreen(
                         text = stringResource(R.string.history_title),
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        // 淺色主題下白字壓在米色底上看不見（QA 2026-12-09），改用主題文字色
+                        color = textLight
                     )
                 },
                 navigationIcon = {
@@ -80,7 +81,7 @@ fun HistoryScreen(
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = darkBg,
-                    titleContentColor = Color.White
+                    titleContentColor = textLight
                 )
             )
         },
