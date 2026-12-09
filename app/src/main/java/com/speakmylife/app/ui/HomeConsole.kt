@@ -140,7 +140,8 @@ fun HomeHeroCard(
     LaunchedEffect(Unit) {
         if (thread.value < 1f) thread.animateTo(1f, tween(1200, delayMillis = 200, easing = Motion.Emphasized))
     }
-    val greeting = remember { greetingNow() }
+    // 以語言為 key，切換語言後問候語跟著換（QA 2026-12-09：韓文仍顯示 Good evening）
+    val greeting = remember(I18n.lang) { greetingNow() }
     Box(
         modifier = modifier
             .fillMaxWidth()
