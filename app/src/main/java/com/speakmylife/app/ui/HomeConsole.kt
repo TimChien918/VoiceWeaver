@@ -11,6 +11,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -282,7 +284,8 @@ fun HomeFeatureGrid(
     ) {
         Text(I18n.tr("功能"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = palette.textLight)
         specs.chunked(2).forEachIndexed { row, pair ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+            // 同一列兩張卡等高（QA 2026-12-09：說明行數不同時高低不齊）
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 pair.forEachIndexed { col, spec ->
                     FeatureTile(
                         spec = spec,
@@ -290,6 +293,7 @@ fun HomeFeatureGrid(
                         onClick = { onFeature(spec.feature) },
                         modifier = Modifier
                             .weight(1f)
+                            .fillMaxHeight()
                             .enterStaggered(index = row * 2 + col, key = Unit)
                     )
                 }
