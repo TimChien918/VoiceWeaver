@@ -1,10 +1,10 @@
 // 供應商目錄 + 呼叫器（同供應商可多把金鑰、可多選供應商，自動輪詢+備援）。
-import { state } from "./store.js?v=1.6.3";
-import { localHas, localText, localImage } from "./localtts.js?v=1.6.3";
-import { sharedEntries, countSharedUse } from "./shared.js?v=1.6.3";
-import { stripThinking } from "./textparse.js?v=1.6.3";
-import { webgpuUsable, webgpuGenerate } from "./webgpu.js?v=1.6.3";
-import { t } from "./i18n.js?v=1.6.3";
+import { state } from "./store.js?v=1.6.4";
+import { localHas, localText, localImage } from "./localtts.js?v=1.6.4";
+import { sharedEntries, countSharedUse } from "./shared.js?v=1.6.4";
+import { stripThinking } from "./textparse.js?v=1.6.4";
+import { webgpuUsable, webgpuGenerate } from "./webgpu.js?v=1.6.4";
+import { t } from "./i18n.js?v=1.6.4";
 
 // 文字 LLM 供應商（標 cors 者較可能可在瀏覽器直接呼叫）
 //

@@ -3,7 +3,7 @@
 // 用法：HTML 元素加 data-i18n="key"（譯 textContent）、data-i18n-ph="key"（譯 placeholder）、
 //       data-i18n-html="key"（譯 innerHTML，給含 <code> 的說明用）。
 
-import { AR } from "./i18n-ar.js?v=1.6.3";
+import { AR } from "./i18n-ar.js?v=1.6.4";
 
 export const STRINGS = {
   // 產品名「語織者 VoiceWeaver」（2026-11 曾更名為 Speak My Life，後改回）。
@@ -623,7 +623,8 @@ export function bi2Node(text, primary){
   const s = document.createElement("span");
   s.className = "bi2";
   s.setAttribute("lang", _secondary);
-  s.setAttribute("dir", isRtl(_secondary) ? "rtl" : "ltr");
+  // 不設 dir：對齊跟著主語言走（阿拉伯文介面下中文小字也靠右），
+  // 文字本身的方向交給 CSS 的 unicode-bidi:plaintext 依內容判斷。
   s.textContent = text;
   return s;
 }
