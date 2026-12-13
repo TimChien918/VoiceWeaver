@@ -1,7 +1,7 @@
 // 進階功能（全部純 API / 瀏覽器）：生圖、定位、相機雲端辨識、Telegram 通報。
-import { state } from "./store.js?v=1.6.2";
-import { runImage, geminiEntries, geminiCall } from "./providers.js?v=1.6.2";
-import { t } from "./i18n.js?v=1.6.2";
+import { state } from "./store.js?v=1.6.3";
+import { runImage, geminiEntries, geminiCall } from "./providers.js?v=1.6.3";
+import { t } from "./i18n.js?v=1.6.3";
 
 // ── AI 生圖：走多供應商輪詢（pollinations 免金鑰保底）──
 export async function generateImage(prompt){ return runImage(prompt); }
@@ -32,7 +32,8 @@ const VISION_PROMPT = {
   "zh-TW": "用繁體中文列出這張照片裡最主要的 3-5 個物品，只輸出名詞、用頓號分隔，不要解釋。",
   "en":    "List the 3-5 main objects in this photo in English. Output nouns only, separated by commas, no explanation.",
   "ja":    "この写真の主な物を3〜5個、日本語で挙げてください。名詞のみ、読点区切り、説明不要。",
-  "ko":    "이 사진의 주요 물건 3~5개를 한국어로 나열하세요. 명사만, 쉼표로 구분, 설명 없이."
+  "ko":    "이 사진의 주요 물건 3~5개를 한국어로 나열하세요. 명사만, 쉼표로 구분, 설명 없이.",
+  "ar":    "اذكر باللغة العربية 3 إلى 5 من أهم الأشياء في هذه الصورة. أسماء فقط، مفصولة بفواصل، دون شرح."
 };
 function visionPrompt(){
   const L = document.documentElement.getAttribute("data-lang") || "zh-TW";

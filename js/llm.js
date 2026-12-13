@@ -1,10 +1,10 @@
 // 重組 / 組句：走多供應商輪詢（providers.js）。
-import { runLlm, hasLlm, usingSharedKey } from "./providers.js?v=1.6.2";
+import { runLlm, hasLlm, usingSharedKey } from "./providers.js?v=1.6.3";
 // 從模型回應撈句子的那幾支：獨立模組、不依賴任何東西，所以測得到。
-import { stripThinking, extractJson, looksLikeSentence } from "./textparse.js?v=1.6.2";
-import { t as tr } from "./i18n.js?v=1.6.2";   // 別名：下方備援區塊有局部變數 t，避免遮蔽
-import { DEFENSIVE_SYSTEM_PROMPT } from "./safety.js?v=1.6.2";
-import { toTraditionalSync } from "./zhconv.js?v=1.6.2";
+import { stripThinking, extractJson, looksLikeSentence } from "./textparse.js?v=1.6.3";
+import { t as tr } from "./i18n.js?v=1.6.3";   // 別名：下方備援區塊有局部變數 t，避免遮蔽
+import { DEFENSIVE_SYSTEM_PROMPT } from "./safety.js?v=1.6.3";
+import { toTraditionalSync } from "./zhconv.js?v=1.6.3";
 
 // 第一層防禦：黏在所有 system prompt 最前面，先要求模型別生成自傷／絕望字眼。
 // 這只是「請求」不是保證——真正擋住的是 app.js 的分級閘門與 speech.js 的輸出消毒。
@@ -150,10 +150,12 @@ function scriptMatches(text, lang){
   const kana   = /[\u3040-\u309f\u30a0-\u30ff]/.test(t);
   const hangul = /[\uac00-\ud7af\u1100-\u11ff]/.test(t);
   const han    = /[\u4e00-\u9fff]/.test(t);
+  const arabic = /[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]/.test(t);
   switch(lang){
     case "en": return !kana && !hangul && !han;      // 英文句子不該出現任何漢字假名諺文
     case "ja": return kana || (han && !hangul);      // 日文一定有假名；純漢字也接受
     case "ko": return hangul;                        // 韓文一定有諺文
+    case "ar": return arabic && !kana && !hangul && !han;  // 阿拉伯文一定有阿拉伯字母（同 App）
     default:   return han && !kana && !hangul;       // 中文要有漢字，且不能混假名諺文
   }
 }
@@ -229,8 +231,8 @@ export function composeAac(items, context){
  * 提示詞維持中文（模型對中文指令的遵從度實測比較穩），只把「要用哪種語言回覆」
  * 抽出來——英文介面的使用者練英文句子，評語不該跳出中文。
  */
-const LANG_NAME = { "zh-TW":"繁體中文", "en":"英文", "ja":"日文", "ko":"韓文" };
-/** 目前介面語言的短碼（zh / en / ja / ko）。 */
+const LANG_NAME = { "zh-TW":"繁體中文", "en":"英文", "ja":"日文", "ko":"韓文", "ar":"阿拉伯文" };
+/** 目前介面語言的短碼（zh / en / ja / ko / ar）。 */
 function curLang(){
   return (document.documentElement.getAttribute("data-lang") || "zh-TW").split("-")[0];
 }
@@ -251,6 +253,7 @@ export function outputLanguageDirective(field){
     case "en": return `IMPORTANT: the "${field}" value MUST be written in English.`;
     case "ja": return `重要：「${field}」の値は必ず日本語で書いてください。`;
     case "ko": return `중요: "${field}" 값은 반드시 한국어로 작성하세요.`;
+    case "ar": return `مهم: يجب أن تكون قيمة "${field}" مكتوبة باللغة العربية.`;
     default:   return `重要：「${field}」的內容必須用繁體中文書寫。`;
   }
 }
@@ -343,6 +346,7 @@ export async function suggestRehab(){
   return ({
     en: ["Please pour me a glass of water","I would like to go to the toilet","Thank you for your help","Could you open the window"],
     ja: ["水を一杯ください","トイレに行きたいです","手伝ってくれてありがとう","窓を開けてもらえますか"],
+    ar: ["أعطني كوب ماء من فضلك","أريد الذهاب إلى دورة المياه","شكرًا على مساعدتك","هل يمكنك فتح النافذة؟"],
     ko: ["물 한 잔 주세요","화장실에 가고 싶어요","도와줘서 고마워요","창문을 열어 주시겠어요"],
   })[L] || ["幫我倒一杯水","我想要去廁所","謝謝你的幫忙","可以開窗嗎"];
 }

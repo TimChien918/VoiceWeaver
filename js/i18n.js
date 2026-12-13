@@ -1,6 +1,9 @@
-// 網頁介面多語系（繁中／英／日／韓）。介面語言＝朗讀語言，由設定頁的「語言」一鍵切換。
+// 網頁介面多語系（繁中／英／日／韓／阿拉伯文）。介面語言＝朗讀語言，由設定頁的「語言」一鍵切換。
+// 阿拉伯文譯文另放在 i18n-ar.js（鍵同這裡），查無時退回英文；阿拉伯文介面整頁改成右到左（dir="rtl"）。
 // 用法：HTML 元素加 data-i18n="key"（譯 textContent）、data-i18n-ph="key"（譯 placeholder）、
 //       data-i18n-html="key"（譯 innerHTML，給含 <code> 的說明用）。
+
+import { AR } from "./i18n-ar.js?v=1.6.3";
 
 export const STRINGS = {
   // 產品名「語織者 VoiceWeaver」（2026-11 曾更名為 Speak My Life，後改回）。
@@ -574,10 +577,18 @@ export const STRINGS = {
   "footer": { "zh-TW":"語織者 VoiceWeaver 網頁輕量版 · 純 API/瀏覽器、無本地運算", "en":"VoiceWeaver web lite · API/browser only, no on-device compute", "ja":"VoiceWeaver（語織者）ウェブ軽量版 · API/ブラウザのみ、端末計算なし", "ko":"VoiceWeaver（語織者）웹 라이트 · API/브라우저 전용, 기기 연산 없음" },
 };
 
-function pick(entry, lang){
+const RTL_LANGS = new Set(["ar"]);
+const baseOf = (lang) => String(lang || "").split("-")[0];
+
+/** 這個語言是不是右到左書寫（目前只有阿拉伯文）。 */
+export function isRtl(lang){ return RTL_LANGS.has(baseOf(lang)); }
+
+function pick(entry, lang, key){
   if(!entry) return null;
   if(entry[lang]) return entry[lang];
-  const base = (lang||"").split("-")[0];
+  const base = baseOf(lang);
+  // 阿拉伯文：先查 i18n-ar.js，查無退回英文（和 App 的 I18n.trIn 一樣先退英文、再退中文）。
+  if(base === "ar") return (key && AR[key]) || entry.ar || entry.en || entry["zh-TW"];
   const hit = Object.keys(entry).find(k => k.split("-")[0] === base);
   return hit ? entry[hit] : entry["zh-TW"];
 }
@@ -586,27 +597,69 @@ function pick(entry, lang){
 export function t(key, lang){
   // 認不出語言時退回英文（和 App 的 AppLanguage.En 預設一致）。
   const L = lang || (document.documentElement.getAttribute("data-lang")) || "en";
-  return pick(STRINGS[key], L) || key;
+  return pick(STRINGS[key], L, key) || key;
 }
 
-// 套用到整個 DOM
-export function applyI18n(lang){
+// ── 雙語同步顯示（與 App 1.6.3 的「雙語同步顯示」同一個設計）────────────
+// 主語言照原本大小，副語言用小字顯示在下方。只作用在畫面上的介面文字
+// （data-i18n 元素與 AAC 圖卡）；t() 的回傳值不變，所以朗讀、Telegram、
+// 給 LLM 的提示詞都不受影響。使用者輸入、LLM 產生的句子沒有對照，只顯示一行。
+let _secondary = null;
+
+/** 目前的副語言；雙語顯示關閉、或副語言和主語言相同時回 null。 */
+export function secondaryLang(){ return _secondary; }
+
+/** 元素的主語言文字（扣掉雙語顯示加上去的副語言小字）。 */
+export function primaryText(el){
+  if(!el) return "";
+  const c = el.cloneNode(true);
+  c.querySelectorAll(".bi2").forEach(n => n.remove());
+  return c.textContent;
+}
+
+/** 做一個副語言小字節點（給動態產生的畫面用）；不需要時回 null。 */
+export function bi2Node(text, primary){
+  if(!_secondary || !text || text === primary) return null;
+  const s = document.createElement("span");
+  s.className = "bi2";
+  s.setAttribute("lang", _secondary);
+  s.setAttribute("dir", isRtl(_secondary) ? "rtl" : "ltr");
+  s.textContent = text;
+  return s;
+}
+
+// 不能塞子元素、或塞了會壞版面的地方：只顯示主語言。
+const NO_BI2 = new Set(["OPTION", "TITLE", "TEXTAREA", "INPUT", "SELECT"]);
+
+// 套用到整個 DOM。secondary：雙語顯示的副語言（關閉時傳 null）。
+export function applyI18n(lang, secondary = null){
   const L = lang || "en";
+  _secondary = secondary && baseOf(secondary) !== baseOf(L) ? secondary : null;
   document.documentElement.setAttribute("data-lang", L);
   document.documentElement.setAttribute("lang", L);
+  document.documentElement.setAttribute("dir", isRtl(L) ? "rtl" : "ltr");
+  document.documentElement.classList.toggle("bilingual", !!_secondary);
   // 分頁標題也跟著語言走：<title> 不是一般元素，data-i18n 掃不到它。
-  const docTitle = pick(STRINGS["app.docTitle"], L);
+  const docTitle = pick(STRINGS["app.docTitle"], L, "app.docTitle");
   if(docTitle) document.title = docTitle;
   document.querySelectorAll("[data-i18n]").forEach(el=>{
-    const v = pick(STRINGS[el.getAttribute("data-i18n")], L);
-    if(v != null) el.textContent = v;
+    const key = el.getAttribute("data-i18n");
+    const v = pick(STRINGS[key], L, key);
+    if(v == null) return;
+    el.textContent = v;
+    if(_secondary && !NO_BI2.has(el.tagName) && !el.closest("select")){
+      const n = bi2Node(pick(STRINGS[key], _secondary, key), v);
+      if(n) el.appendChild(n);
+    }
   });
   document.querySelectorAll("[data-i18n-ph]").forEach(el=>{
-    const v = pick(STRINGS[el.getAttribute("data-i18n-ph")], L);
+    const key = el.getAttribute("data-i18n-ph");
+    const v = pick(STRINGS[key], L, key);
     if(v != null) el.setAttribute("placeholder", v);
   });
   document.querySelectorAll("[data-i18n-html]").forEach(el=>{
-    const v = pick(STRINGS[el.getAttribute("data-i18n-html")], L);
+    const key = el.getAttribute("data-i18n-html");
+    const v = pick(STRINGS[key], L, key);
     if(v != null) el.innerHTML = v;
   });
 }

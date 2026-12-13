@@ -12,7 +12,7 @@
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-FFCA28?logo=firebase&logoColor=black)
 ![Drive](https://img.shields.io/badge/曲庫-Google%20Drive-4285F4?logo=googledrive&logoColor=white)
 ![No backend](https://img.shields.io/badge/後端-無（純%20API）-lightgrey)
-![i18n](https://img.shields.io/badge/介面-中%20%7C%20EN%20%7C%20日%20%7C%20한-6f42c1)
+![i18n](https://img.shields.io/badge/介面-中%20%7C%20EN%20%7C%20日%20%7C%20한%20%7C%20ع-6f42c1)
 
 [🌐 Live Demo](https://timchien918.github.io/VoiceWeaver-Web/) ·
 [Android App 原始碼](https://github.com/TimChien918/VoiceWeaver)
@@ -206,7 +206,7 @@ flowchart LR
 | 分類 | 重點功能 |
 | --- | --- |
 | **語句重組** | 碎詞 → 自然句，**免金鑰保底供應商（Pollinations）讓它打開就能用**，多供應商自動輪詢備援（Gemini / Groq / OpenRouter / DeepSeek / Mistral / Together / Cohere / OpenAI）、自我一致性排序（同一句話取樣多次，選共識最高的重組結果）、語音輸入（辨識語言跟著介面語言走）、地點／相機情境、直接把錄音餵給支援原生音訊的模型（跳過語音轉文字，避免辨識先出錯） |
-| **結果操作** | TTS 朗讀、多語朗讀（🇹🇼中 / 🇺🇸EN / 🇯🇵日 / 🇰🇷한）、一鍵複製、原生分享、加入最愛 |
+| **結果操作** | TTS 朗讀、多語朗讀（🇹🇼中 / 🇺🇸EN / 🇯🇵日 / 🇰🇷한 / ع）、一鍵複製、原生分享、加入最愛 |
 | **我的最愛** | 常用句快捷卡，點一下即朗讀 |
 | **AAC 圖卡** | 216 張卡、12 類別（商品／飲食／金額／動作／需求／人物／地點／醫療／時間／問句／情緒／緊急）、費茲傑羅詞性色碼（黃名詞／綠動詞／藍形容詞）、依使用頻率／時段／地點與詞語共現自動排序（「常用」快捷列＋類別內重排，類別順序本身固定不動）、整句緩衝（點卡進句、按朗讀一次連貫唸）、字級 A~A＋＋＋（特大 2 欄／巨大 1 欄自動降級）、📷 相機拍照自訂圖卡、自訂金額（NTD/USD/JPY/KRW/CNY/EUR） |
 | **三段防呆介面** | 輕度（鍵盤打字為主）／中度（超大圖卡預設展開）／重度（去科技化全螢幕逐張掃描大圖卡、照護者 PIN＋**可見按鈕**退出），詳見下方章節 |
@@ -493,7 +493,8 @@ config.example.js    →  另存 config.js 填入 Firebase 設定
 s2t_map.txt / s2t_phrases.txt   簡轉繁字元／詞組對照表（zhconv.js 用）
 js/
 ├── app.js              主邏輯（分頁、重組、AAC、最愛、多語朗讀、雲端曲庫清單渲染、防呆模式切換）
-├── i18n.js             四語介面字串（繁中／英／日／韓）與產品名
+├── i18n.js             介面字串（繁中／英／日／韓）、產品名、阿拉伯文 RTL 與雙語同步顯示
+├── i18n-ar.js          阿拉伯文介面字串（跟 App 1.6.3 同步；控制中心維持英文）
 ├── migrate.js          更名搬遷：舊 localStorage 鍵（voiceweaver_web、vw_*）→ sml_*，最早執行
 ├── store.js            Firebase 登入 + Firestore 同步（無 Firebase 退 localStorage）
 ├── admin.js            開發者控制中心（限時活動／單獨發放／帳號名冊；只有開發者帳號看得到）
