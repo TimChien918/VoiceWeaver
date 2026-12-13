@@ -45,7 +45,7 @@
 
 | 項目 | 舊 | 新 |
 | --- | --- | --- |
-| 網頁版網址 | `https://timchien918.github.io/Speak-My-Life-Web/` | **[https://timchien918.github.io/VoiceWeaver_Web]** |
+| 網頁版網址 | `https://timchien918.github.io/Speak-My-Life-Web/` | **https://timchien918.github.io/VoiceWeaver-Web** |
 | GitHub repo | `TimChien918/VoiceWeaver-Web`、`TimChien918/VoiceWeaver` | `TimChien918/Speak-My-Life-Web`、`TimChien918/Speak-My-Life` |
 | Google Drive 曲庫根資料夾 | `VoiceWeaver/` | `Speak-My-Life/` |
 | 瀏覽器儲存鍵 | `voiceweaver_web*`、`vw_*` | `sml_web*`、`sml_*` |
