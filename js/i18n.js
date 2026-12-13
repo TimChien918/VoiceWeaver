@@ -3,7 +3,7 @@
 // 用法：HTML 元素加 data-i18n="key"（譯 textContent）、data-i18n-ph="key"（譯 placeholder）、
 //       data-i18n-html="key"（譯 innerHTML，給含 <code> 的說明用）。
 
-import { AR } from "./i18n-ar.js?v=1.6.4";
+import { AR } from "./i18n-ar.js?v=1.6.5";
 
 export const STRINGS = {
   // 產品名「語織者 VoiceWeaver」（2026-11 曾更名為 Speak My Life，後改回）。
