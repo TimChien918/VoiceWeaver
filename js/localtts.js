@@ -4,9 +4,9 @@
 //   ① http://localhost / 127.0.0.1（瀏覽器例外，限「開網頁的電腦＝語音中心電腦」）
 //   ② https://<主機>.<tailnet>.ts.net（Tailscale serve 的真憑證網址，任何地方可連）
 // 連不上時上層會自動退回瀏覽器原生語音。
-import { state } from "./store.js?v=1.6.2";
-import { t } from "./i18n.js?v=1.6.2";
-import { hasVoiceConsent } from "./consent.js?v=1.6.2";
+import { state } from "./store.js?v=1.6.3";
+import { t } from "./i18n.js?v=1.6.3";
+import { hasVoiceConsent } from "./consent.js?v=1.6.3";
 
 let _base = null;   // 已確認可用的橋接 base URL
 
@@ -131,6 +131,7 @@ export function detectTextLang(text) {
   const s = String(text || "");
   if (/[\u3040-\u309f\u30a0-\u30ff]/.test(s)) return "JA";
   if (/[\uac00-\ud7af\u1100-\u11ff]/.test(s)) return "KO";
+  if (/[\u0600-\u06ff]/.test(s)) return "AR";
   if (/[\u4e00-\u9fff]/.test(s)) return "ZH";
   if (/[A-Za-z]/.test(s)) return "EN";
   return "";

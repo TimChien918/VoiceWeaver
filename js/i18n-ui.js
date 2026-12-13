@@ -3,7 +3,7 @@
 // 跟 i18n-sml.js / i18n-admin.js 同一個做法：另開一支、直接把鍵併進同一個 STRINGS 物件，
 // t()、data-i18n、applyI18n 全部照舊運作。i18n.js 很大、也有其他工作同時在改，
 // 分開放可以避免互相覆蓋。app.js 在第一次 applyI18n 之前匯入這支。
-import { STRINGS } from "./i18n.js?v=1.6.2";
+import { STRINGS } from "./i18n.js?v=1.6.3";
 
 Object.assign(STRINGS, {
   "nav.home": { "zh-TW":"首頁", "en":"Home", "ja":"ホーム", "ko":"홈" },
@@ -81,4 +81,11 @@ Object.assign(STRINGS, {
                 "ja":"本人が確認してから話す", "ko":"본인이 확인해야 말해요" },
   "login.p3": { "zh-TW":"圖卡、語音復健與危機守護", "en":"Symbol cards, speech rehab and a crisis safety net",
                 "ja":"シンボルカード・発話リハビリ・危機時の見守り", "ko":"기호 카드, 발화 재활, 위기 안전망" },
+  // ── 雙語同步顯示（與 App 1.6.3 同一套字）──
+  "set.bilingual": { "zh-TW":"雙語同步顯示", "en":"Bilingual display", "ja":"2言語同時表示", "ko":"이중 언어 동시 표시" },
+  "set.bilingualDesc": { "zh-TW":"主語言（大字）用上面的介面語言；副語言（小字）顯示在下方。",
+                "en":"The main language (large) is the interface language above; the second language (small) is shown underneath.",
+                "ja":"メイン言語（大きい文字）は上で選んだ表示言語、サブ言語（小さい文字）はその下に表示します。",
+                "ko":"주 언어(큰 글씨)는 위에서 고른 인터페이스 언어이고, 보조 언어(작은 글씨)는 그 아래에 표시됩니다." },
+  "set.lang2": { "zh-TW":"副語言（小字）", "en":"Second language (small)", "ja":"サブ言語（小さい文字）", "ko":"보조 언어 (작은 글씨)" },
 });

@@ -1,38 +1,38 @@
-import "./migrate.js?v=1.6.2";   // 必須第一個：舊鍵 voiceweaver_web*／vw_* → sml_* 的本機資料搬遷，要在任何模組讀 localStorage 之前跑
-import { state, newId, initAuth, loginGoogle, loginAnon, logout, save, addHistory, listHistory, toggleFavorite, ensurePairCode, pushNgrokBridge, listVoices, reauthorizeDrive, needsDriveReauth, isBenignAuthError, accountEmail, switchAccount, needsScopeUpgrade } from "./store.js?v=1.6.2";
-import { LLM_PROVIDERS, IMAGE_PROVIDERS, TTS_PROVIDERS, TTS_VOICES, testEntry, hasCloudTts } from "./providers.js?v=1.6.2";
-import { initShared, sharedAvailable, sharedUsage, campaignActive, campaignStart, campaignEnd, campaignPersonal, campaignBoth } from "./shared.js?v=1.6.2";
+import "./migrate.js?v=1.6.3";   // 必須第一個：舊鍵 voiceweaver_web*／vw_* → sml_* 的本機資料搬遷，要在任何模組讀 localStorage 之前跑
+import { state, newId, initAuth, loginGoogle, loginAnon, logout, save, addHistory, listHistory, toggleFavorite, ensurePairCode, pushNgrokBridge, listVoices, reauthorizeDrive, needsDriveReauth, isBenignAuthError, accountEmail, switchAccount, needsScopeUpgrade } from "./store.js?v=1.6.3";
+import { LLM_PROVIDERS, IMAGE_PROVIDERS, TTS_PROVIDERS, TTS_VOICES, testEntry, hasCloudTts } from "./providers.js?v=1.6.3";
+import { initShared, sharedAvailable, sharedUsage, campaignActive, campaignStart, campaignEnd, campaignPersonal, campaignBoth } from "./shared.js?v=1.6.3";
 import { WEBGPU_MODELS, webgpuSupported, probeWebgpu, webgpuEnabled, setWebgpuEnabled, webgpuModel,
-         setWebgpuModel, webgpuReady, webgpuLoading, loadWebgpu, onWebgpuProgress } from "./webgpu.js?v=1.6.2";
-import { reconstruct, composeAac, hasAnyLlmKey, classifyCrisisIntent } from "./llm.js?v=1.6.2";
-import { speak, speakNow, speakIn, listen, sttSupported, setSpeechToast } from "./speech.js?v=1.6.2";
-import { AAC_CATS, CAT_EMOJI, cardsOfCat, allCards, searchCards, CURRENCIES } from "./aac.js?v=1.6.2";
-import { feed as rankFeed, rankWithin, recordUse, activeItemCount } from "./aacrank.js?v=1.6.2";
-import { setupKiosk, enterKiosk } from "./kiosk.js?v=1.6.2";
-import { bindTap } from "./interaction.js?v=1.6.2";
-import { orderCards } from "./predict.js?v=1.6.2";
-import { bankFor } from "./clinical.js?v=1.6.2";
-import { markFirstSpeak, recordCandidateChoice, recordUndo, recordInputSource } from "./behavior.js?v=1.6.2";
-import { openCrisis, setupCrisis } from "./crisis.js?v=1.6.2";
-import { classifyRisk, containsCrisisSignal } from "./safety.js?v=1.6.2";
-import { preloadZhConv, toTraditionalSync } from "./zhconv.js?v=1.6.2";
-import { setupStory, renderStory, setStoryToast } from "./story.js?v=1.6.2";
-import { setupHeadControl } from "./headcontrol.js?v=1.6.2";
-import { startAudioCapture, stopAndInterpret, cancelAudioCapture, isRecording, hasNativeAudio } from "./audiodirect.js?v=1.6.2";
-import { generateImage, intentPrompt, detectLocation, recognizePhoto, telegramNotify } from "./extras.js?v=1.6.2";
-import { setupRehab, renderRehabLogs, setRehabToast } from "./rehab.js?v=1.6.2";
-import { setupReport, loadReport, setReportToast } from "./report.js?v=1.6.2";
-import { detectLocalTts, localVoices, localSwitch, localCatalog, localPrepare, localComputeEnabled, localHas } from "./localtts.js?v=1.6.2";
-import "./i18n-sml.js?v=1.6.2";
-import "./i18n-admin.js?v=1.6.2";
-import "./i18n-ui.js?v=1.6.2";
+         setWebgpuModel, webgpuReady, webgpuLoading, loadWebgpu, onWebgpuProgress } from "./webgpu.js?v=1.6.3";
+import { reconstruct, composeAac, hasAnyLlmKey, classifyCrisisIntent } from "./llm.js?v=1.6.3";
+import { speak, speakNow, speakIn, listen, sttSupported, setSpeechToast } from "./speech.js?v=1.6.3";
+import { AAC_CATS, CAT_EMOJI, cardsOfCat, allCards, searchCards, CURRENCIES } from "./aac.js?v=1.6.3";
+import { feed as rankFeed, rankWithin, recordUse, activeItemCount } from "./aacrank.js?v=1.6.3";
+import { setupKiosk, enterKiosk } from "./kiosk.js?v=1.6.3";
+import { bindTap } from "./interaction.js?v=1.6.3";
+import { orderCards } from "./predict.js?v=1.6.3";
+import { bankFor } from "./clinical.js?v=1.6.3";
+import { markFirstSpeak, recordCandidateChoice, recordUndo, recordInputSource } from "./behavior.js?v=1.6.3";
+import { openCrisis, setupCrisis } from "./crisis.js?v=1.6.3";
+import { classifyRisk, containsCrisisSignal } from "./safety.js?v=1.6.3";
+import { preloadZhConv, toTraditionalSync } from "./zhconv.js?v=1.6.3";
+import { setupStory, renderStory, setStoryToast } from "./story.js?v=1.6.3";
+import { setupHeadControl } from "./headcontrol.js?v=1.6.3";
+import { startAudioCapture, stopAndInterpret, cancelAudioCapture, isRecording, hasNativeAudio } from "./audiodirect.js?v=1.6.3";
+import { generateImage, intentPrompt, detectLocation, recognizePhoto, telegramNotify } from "./extras.js?v=1.6.3";
+import { setupRehab, renderRehabLogs, setRehabToast } from "./rehab.js?v=1.6.3";
+import { setupReport, loadReport, setReportToast } from "./report.js?v=1.6.3";
+import { detectLocalTts, localVoices, localSwitch, localCatalog, localPrepare, localComputeEnabled, localHas } from "./localtts.js?v=1.6.3";
+import "./i18n-sml.js?v=1.6.3";
+import "./i18n-admin.js?v=1.6.3";
+import "./i18n-ui.js?v=1.6.3";
 // 版面互動與動畫（首頁、導覽指示器、載入動畫…）。只讀 DOM、不碰狀態，拿掉也不影響功能。
-import "./ui.js?v=1.6.2";
-import { applyI18n, t } from "./i18n.js?v=1.6.2";
-import { mountAdminCenter, renderAdminCenter, refreshAdmin, touchDirectory } from "./admin.js?v=1.6.2";
-import { setupVoiceConsent, renderVoiceConsent, requestVoiceConsent, hasVoiceConsent, onVoiceConsentChange } from "./consent.js?v=1.6.2";
-import { setupA11yScan, renderA11yScan } from "./a11yscan.js?v=1.6.2";
-import { setupDemo } from "./demo.js?v=1.6.2";
+import "./ui.js?v=1.6.3";
+import { applyI18n, t, primaryText } from "./i18n.js?v=1.6.3";
+import { mountAdminCenter, renderAdminCenter, refreshAdmin, touchDirectory } from "./admin.js?v=1.6.3";
+import { setupVoiceConsent, renderVoiceConsent, requestVoiceConsent, hasVoiceConsent, onVoiceConsentChange } from "./consent.js?v=1.6.3";
+import { setupA11yScan, renderA11yScan } from "./a11yscan.js?v=1.6.3";
+import { setupDemo } from "./demo.js?v=1.6.3";
 
 const $ = (s)=>document.querySelector(s);
 const $$ = (s)=>document.querySelectorAll(s);
@@ -126,6 +126,9 @@ function fillSettings(){
   $("#k_tgchat").value = state.apiKeys.tgchat;
   $("#s_theme").value = state.settings.theme;
   $("#s_lang").value = state.settings.lang;
+  if($("#s_bilingual")) $("#s_bilingual").checked = !!state.settings.bilingual;
+  if($("#s_lang2")) $("#s_lang2").value = state.settings.lang2 || "zh-TW";
+  renderBilingualRow();
   $("#s_rate").value = state.settings.rate; $("#rateVal").textContent = state.settings.rate+"x";
   $("#s_font").value = state.settings.font; $("#fontVal").textContent = state.settings.font+"x";
   if($("#s_confirmCard")) $("#s_confirmCard").checked = state.settings.confirmCard !== false;
@@ -176,10 +179,10 @@ function renderTgPrivacy(){
   el.style.color = ready ? "var(--ok, #188038)" : "var(--danger)";
 }
 
-// 介面語言（zh-TW/en-US/ja-JP/ko-KR）→ 語音標籤（ZH/EN/JA/KO）
+// 介面語言（zh-TW/en-US/ja-JP/ko-KR/ar-SA）→ 語音標籤（ZH/EN/JA/KO/AR）
 function appLangToVoiceTag(l){
   const b = (l||"").toLowerCase().split("-")[0];
-  return { zh:"ZH", en:"EN", ja:"JA", ko:"KO" }[b] || "ZH";
+  return { zh:"ZH", en:"EN", ja:"JA", ko:"KO", ar:"AR" }[b] || "ZH";
 }
 
 let _cachedVoices = null;   // 上次偵測到的完整語音清單（切語言時免重連即可重篩）
@@ -347,12 +350,10 @@ function renderLibraryRows(box, chars){
   }
 }
 
-function bindSettings(){
-  $("#k_tgtoken").addEventListener("input", e=>{ state.apiKeys.tgtoken=e.target.value.trim(); save(); renderTgPrivacy(); });
-  $("#k_tgchat").addEventListener("input", e=>{ state.apiKeys.tgchat=e.target.value.trim(); save(); renderTgPrivacy(); });
-  $("#s_theme").addEventListener("change", e=>{ state.settings.theme=e.target.value; applyTheme(); save(); });
-  $("#s_lang").addEventListener("change", e=>{ state.settings.lang=e.target.value;
-    applyI18n(state.settings.lang);          // 先翻譯整個介面（含儲存狀態用的語言）
+// 換語言（或雙語顯示的開關／副語言）之後要重畫的所有東西。
+function relocalize(){
+    applyI18n(state.settings.lang, secondaryOf());   // 先翻譯整個介面（含儲存狀態用的語言）
+
     populateVoiceDropdown();                  // 角色語音清單即時用快取重新篩選
     renderCombo();                            // AAC 組合區空狀態文字跟著新語言重繪
     renderSevModes();                         // 使用模式三段（名稱與說明都是動態產生）
@@ -379,7 +380,25 @@ function bindSettings(){
     // 成績單內容是「載入當下」畫出來的（含圖表裡的「尚無資料」與空狀態），
     // 正在看報表時要重跑一次，否則畫面會留著舊語言的字。
     if($('.tab[data-tab="report"]')?.classList.contains("active")) loadReport();
-    save(); });
+    save(); }
+
+/** 雙語同步顯示的副語言（關閉時 null）。預設副語言是繁中，和 App 一樣。 */
+function secondaryOf(){
+  return state.settings.bilingual ? (state.settings.lang2 || "zh-TW") : null;
+}
+function renderBilingualRow(){
+  $("#s_lang2Row")?.classList.toggle("hidden", !state.settings.bilingual);
+}
+
+function bindSettings(){
+  $("#k_tgtoken").addEventListener("input", e=>{ state.apiKeys.tgtoken=e.target.value.trim(); save(); renderTgPrivacy(); });
+  $("#k_tgchat").addEventListener("input", e=>{ state.apiKeys.tgchat=e.target.value.trim(); save(); renderTgPrivacy(); });
+  $("#s_theme").addEventListener("change", e=>{ state.settings.theme=e.target.value; applyTheme(); save(); });
+  $("#s_lang").addEventListener("change", e=>{ state.settings.lang=e.target.value; relocalize(); });
+  // 雙語同步顯示：開關＋副語言。切換時整個介面重翻一次（和切主語言同一條路）。
+  $("#s_bilingual")?.addEventListener("change", e=>{ state.settings.bilingual = e.target.checked; renderBilingualRow(); relocalize(); });
+  $("#s_lang2")?.addEventListener("change", e=>{ state.settings.lang2 = e.target.value; relocalize(); });
+
   $("#s_rate").addEventListener("input", e=>{ state.settings.rate=+e.target.value; $("#rateVal").textContent=e.target.value+"x"; save(); });
   $("#s_font").addEventListener("input", e=>{ state.settings.font=+e.target.value; $("#fontVal").textContent=e.target.value+"x"; applyTheme(); save(); });
   $("#s_confirmCard")?.addEventListener("change", e=>{ state.settings.confirmCard = e.target.checked; save(); });
@@ -725,7 +744,7 @@ function buildSettingsIndex(){
   const idx = $("#settingsIndex");
   if(!idx) return;
   idx.innerHTML = settingsCards().map((c, i) => {
-    const raw = (c.querySelector("h3")?.textContent || "").trim();
+    const raw = primaryText(c.querySelector("h3")).trim();   // 扣掉雙語顯示的副語言小字
     const m = raw.match(ICON_RE);
     const icon = m ? m[1] : "⚙️";
     const label = (m ? raw.slice(m[0].length) : raw) || t("set.prefs");
@@ -760,7 +779,7 @@ function openSettingsCard(i){
   cards.forEach((c, n) => c.classList.toggle("hidden", n !== i));
   $("#settingsIndex")?.classList.add("hidden");
   const back = $("#btnSettingsBack");
-  const raw = (card.querySelector("h3")?.textContent || "").trim();
+  const raw = primaryText(card.querySelector("h3")).trim();
   const m = raw.match(ICON_RE);
   $("#settingsBackLabel").textContent = m ? raw.slice(m[0].length) : raw;
   back?.classList.remove("hidden");
@@ -1007,7 +1026,9 @@ function cardHtml(c){
   return `<div class="acard${c.pos?` pos-${c.pos}`:""}" data-w="${escapeHtml(c.word)}" data-pos="${c.pos||""}" data-id="${escapeHtml(c.id||"")}">${
     c.img ? `<img class="aphoto" src="${c.img}" alt="" draggable="false" />`
           : `<span class="emoji">${c.emoji}</span>`
-  }${escapeHtml(c.word)}</div>`;
+  }${escapeHtml(c.word)}${
+    c.word2 && c.word2 !== c.word ? `<span class="bi2">${escapeHtml(c.word2)}</span>` : ""
+  }</div>`;
 }
 // 點一張卡：進整句緩衝、記使用統計（含與句中其他卡的共現關聯，供推薦排序學習）
 function bindCards(sel){
@@ -1452,7 +1473,7 @@ function renderWho(){
 function showApp(user){
   $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
   _user = user; renderWho();
-  applyTheme(); applyI18n(state.settings.lang);
+  applyTheme(); applyI18n(state.settings.lang, secondaryOf());
   // 設定索引的每一列是從卡片的 h3 抄過來的，**applyI18n 掃不到它**（它是動態產生的）。
   // 雲端設定把語言換掉時不重建，索引就會卡在登入前那個語言——整頁都翻好了，
   // 只有設定的目錄還是英文。
@@ -1506,7 +1527,7 @@ function renderFavorites(){
 }
 
 function main(){
-  applyI18n(state.settings.lang);   // 登入畫面也先翻譯
+  applyI18n(state.settings.lang, secondaryOf());   // 登入畫面也先翻譯
   setupTabs(); setupActions(); setupAac(); setupCamera(); setupAudioDirect(); bindSettings();
   setupDemo();                      // 自動演示面板（要在 setupSettingsSubpages 之前：索引是從既有卡片掃出來的）
   setupSettingsSubpages();          // 設定索引（要在 applyI18n 之後：每一列都取自 h3 的譯文）
@@ -1674,7 +1695,7 @@ async function renderVoices(){
           >${escapeHtml(t("set.voicesReauth"))}</button></p>`);
     }
     try{
-      const drive = await import("./drive.js?v=1.6.2");
+      const drive = await import("./drive.js?v=1.6.3");
       const d = await drive.diagnoseVoiceModels();
       // 同名根要先講。有兩個 Speak-My-Life 時，底下那些「沒有 Models」之類的
       // 描述全部都是在講錯的那一個資料夾，先看到它才不會被帶去修錯的地方。
