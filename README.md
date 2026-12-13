@@ -1,9 +1,9 @@
 <div align="center">
 
-# 🗣️ 拾語者 Speak My Life（網頁版）
+# 🗣️ 語織者 VoiceWeaver（網頁版）
 
 **中風失語者的 AI 溝通與居家復健系統**
-*Speak My Life — AI communication & home rehabilitation for stroke survivors with aphasia*
+*VoiceWeaver — AI communication & home rehabilitation for stroke survivors with aphasia*
 
 把散落的碎詞拾起，結合環境感知與大型語言模型，重塑成自然、有溫度的語句——
 讓「想說卻說不出」的人，即使無法說話，也能被世界聽見。
@@ -14,70 +14,58 @@
 ![No backend](https://img.shields.io/badge/後端-無（純%20API）-lightgrey)
 ![i18n](https://img.shields.io/badge/介面-中%20%7C%20EN%20%7C%20日%20%7C%20한-6f42c1)
 
-[🌐 Live Demo](https://timchien918.github.io/Speak-My-Life-Web/) ·
-[Android App 原始碼](https://github.com/TimChien918/Speak-My-Life)
+[🌐 Live Demo](https://timchien918.github.io/VoiceWeaver-Web/) ·
+[Android App 原始碼](https://github.com/TimChien918/VoiceWeaver)
 
 </div>
 
-> **關於名稱**：本專案原名 **VoiceWeaver**，現更名為「**拾語者 Speak My Life**」，
-> 網址、repo、Google Drive 曲庫資料夾與瀏覽器儲存鍵名都已改成新名，舊資料會自動搬過來——
-> 見下方〈[從 VoiceWeaver 更名](#從-voiceweaver-更名)〉。介面上看得到的名字依語言顯示：
-> 繁中「拾語者」、英文「Speak My Life」、日韓「Speak My Life（拾語者）」。
+> **關於名稱**：本專案名稱為「**語織者 VoiceWeaver**」。2026-11 曾一度更名為「拾語者 Speak My Life」，現已改回原名，
+> 網址與 repo 也回到 `VoiceWeaver-Web`／`VoiceWeaver`。介面上看得到的名字依語言顯示：
+> 繁中「語織者」、英文「VoiceWeaver」、日韓「VoiceWeaver（語織者）」。
+> 改名期間換掉的**內部識別名**（Drive 曲庫資料夾 `Speak-My-Life/`、瀏覽器儲存鍵 `sml_*`）刻意沿用，見〈[名稱與識別名](#名稱與識別名)〉。
 
 ---
 
 ## 一句話定位
 
-**拾語者是一套「語意重建引擎」**：患者只要給出幾個零碎的詞（打字、說話或點 AAC 圖卡），
+**語織者是一套「語意重建引擎」**：患者只要給出幾個零碎的詞（打字、說話或點 AAC 圖卡），
 系統結合地點與相機情境，讓大型語言模型產生 3 個候選句，**由患者本人確認後**才朗讀出來；
 同時提供分級無障礙介面、AI 語音復健與復健軌跡追蹤，以及主動式危機介入。
 
-拾語者有兩個版本，用同一個 Google 帳號登入即可雙向同步 API 金鑰、設定與復健紀錄：
+語織者有兩個版本，用同一個 Google 帳號登入即可雙向同步 API 金鑰、設定與復健紀錄：
 
 | 版本 | 說明 | 連結 |
 | --- | --- | --- |
-| **網頁輕量版**（本專案） | 純瀏覽器／API，免安裝，手機、平板、電腦打開就能用 | [Live Demo](https://timchien918.github.io/Speak-My-Life-Web/) |
-| **Android App** | 完整功能：離線推理、相機、定位、鼻控、GPT-SoVITS | [原始碼](https://github.com/TimChien918/Speak-My-Life) |
+| **網頁輕量版**（本專案） | 純瀏覽器／API，免安裝，手機、平板、電腦打開就能用 | [Live Demo](https://timchien918.github.io/VoiceWeaver-Web/) |
+| **Android App** | 完整功能：離線推理、相機、定位、鼻控、GPT-SoVITS | [原始碼](https://github.com/TimChien918/VoiceWeaver) |
 
-## 從 VoiceWeaver 更名
+## 名稱與識別名
 
-本專案原名 **VoiceWeaver**。改名不只是換招牌，識別名也一起換了：
+產品名稱是「語織者 VoiceWeaver」。2026-11 曾更名為「拾語者 Speak My Life」並把識別名一起換掉，之後名稱改回 VoiceWeaver。
+**使用者看得到的名字與網址已全部改回**；已經搬過資料的識別名則沿用改名時的新名，避免使用者的設定與曲庫再搬一次。
 
-| 項目 | 舊 | 新 |
+| 項目 | 現在 | 備註 |
 | --- | --- | --- |
-| 網頁版網址 | `https://timchien918.github.io/Speak-My-Life-Web/` | **https://timchien918.github.io/VoiceWeaver-Web** |
-| GitHub repo | `TimChien918/VoiceWeaver-Web`、`TimChien918/VoiceWeaver` | `TimChien918/Speak-My-Life-Web`、`TimChien918/Speak-My-Life` |
-| Google Drive 曲庫根資料夾 | `VoiceWeaver/` | `Speak-My-Life/` |
-| 瀏覽器儲存鍵 | `voiceweaver_web*`、`vw_*` | `sml_web*`、`sml_*` |
-| Firebase 專案 ID | `voiceweaver-af4da` | **不變**（見下） |
+| 網頁版網址 | **https://timchien918.github.io/VoiceWeaver-Web/** | 改名期間的 `Speak-My-Life-Web` 網址已失效，請更新書籤 |
+| GitHub repo | `TimChien918/VoiceWeaver-Web`、`TimChien918/VoiceWeaver` | |
+| Google Drive 曲庫根資料夾 | `Speak-My-Life/`（沒有就用更早的 `VoiceWeaver/`） | 刻意沿用，見下 |
+| 瀏覽器儲存鍵 | `sml_web*`、`sml_*`（更早的 `voiceweaver_web*`、`vw_*` 會自動搬過來） | 刻意沿用 |
+| Firebase 專案 ID | `voiceweaver-af4da` | 一直沒變 |
 
 **自動搬遷（不用動手）**
 
-- **瀏覽器裡的設定與紀錄**：新版第一次開啟時（`js/migrate.js`，比任何讀取都早執行）把舊鍵搬到新鍵——
+- **瀏覽器裡的設定與紀錄**：第一次開啟時（`js/migrate.js`，比任何讀取都早執行）把更早的 `voiceweaver_web*`／`vw_*` 鍵搬到 `sml_*`——
   語言、金鑰、自訂圖卡、本機歷史與復健紀錄、上次停留的分頁、AAC 排序學習都會沿用；新鍵已有值時以新的為準，
-  只做一次（記 `sml_migrated`）。
-- **Google Drive 曲庫**：找根資料夾時先找 `Speak-My-Life/`；沒有、但有舊的 `VoiceWeaver/` 時，
-  **把舊資料夾改名成 `Speak-My-Life/`**（內容、`catalog.json` 格式都不變）；兩個都有就用新的、不動舊的；
-  改名失敗（例如那個資料夾不是本 App 建立的，drive.file 權限改不了）就**直接沿用舊資料夾**——曲庫不會消失。
-  手機 App 與電腦端也照同一條規則。
+  只做一次（記 `sml_migrated`）。瀏覽器儲存依「網域」（`timchien918.github.io`）分開、不依路徑，所以換網址不影響本機資料。
+- **Google Drive 曲庫**：找根資料夾時先找 `Speak-My-Life/`；沒有、但有更早的 `VoiceWeaver/` 時，網頁版**只沿用、不改名**
+  （改名交給電腦端語音中心或 App，規則三端一致）。
 - **雲端同步的資料**（Firestore 裡的設定、歷史、復健紀錄）本來就跟著 Google 帳號走，用同一個帳號登入就全部回來。
 
-**Firebase 專案 ID 為什麼沒改**：Firebase 專案 ID 建立後**永遠不能改名**，所以 `config.js` 的
-`authDomain`／`projectId`／`storageBucket` 仍是 `voiceweaver-af4da`。這只是內部識別字，使用者看不到；
-Console 上的「顯示名稱」可以自己改成 Speak My Life。
+**為什麼識別名不跟著改回去**：`Speak-My-Life/` 與 `sml_*` 是資料的位置，不是招牌。已經更新過的裝置都已經把資料搬到新名，
+再改回去就得再寫一次反向搬遷，四端（網頁、App、電腦端、Colab）只要有一端沒跟上，曲庫就會裂成兩份。使用者平常看不到這些名字。
 
-**使用者要做的事**
-
-1. **改用新網址** https://timchien918.github.io/Speak-My-Life-Web/ 並更新書籤／主畫面捷徑。
-   GitHub repo 改名後，Pages 的舊網址**不會**自動轉址。
-2. **本機設定會跟著過來**。瀏覽器儲存是依「網域」（`timchien918.github.io`）分開的，不是依路徑，
-   所以舊網址存在這台裝置上的設定、歷史與排序，在新網址一樣讀得到，第一次開啟時會自動把舊鍵搬成新鍵。
-   用 Google 登入的話，雲端同步的資料本來就跟著帳號走。
-3. Drive 曲庫資料夾：網頁版**只沿用、不改名**——有 `Speak-My-Life/` 就用它，沒有就繼續用舊的 `VoiceWeaver/`。
-   真正的改名由**更新後的電腦端語音中心或 App** 來做（網頁先改名的話，還沒更新的舊版裝置會找不到曲庫）。
-   所以：先把電腦端與手機 App 都更新到新版，其中任何一台第一次連上 Drive 時就會完成改名，網頁會自動跟上。
-4. Colab 的 Secret 名稱改為 `SML_PAIR_CODE`（配對碼本身不變）。
-5. 開發者：GitHub 上把兩個 repo 改名，Firebase → Authentication → Authorized domains 確認 `timchien918.github.io` 仍在清單內。
+**使用者要做的事**：改用網址 https://timchien918.github.io/VoiceWeaver-Web/ 並更新書籤／主畫面捷徑（GitHub Pages 的舊網址不會自動轉址）。
+開發者：Firebase → Authentication → Authorized domains 確認 `timchien918.github.io` 仍在清單內。
 
 ## 設計動機
 
@@ -90,11 +78,11 @@ Console 上的「顯示名稱」可以自己改成 Speak My Life。
 
 失語者的困境常常不是「沒有想法」，而是「想法到語言的那條路斷了」。
 市面上的 AAC 多半停在「點一張圖卡唸一個詞」，復健 App 多半停在「跟讀一句、給個分數」——
-中間那段「把碎詞變成完整、合乎情境的句子」，以及「出事時有人接得住」，正是拾語者要補上的。
+中間那段「把碎詞變成完整、合乎情境的句子」，以及「出事時有人接得住」，正是語織者要補上的。
 
 ## 三種症狀，三種需求
 
-| 症狀 | 表現 | 拾語者怎麼幫 |
+| 症狀 | 表現 | 語織者怎麼幫 |
 | --- | --- | --- |
 | **失語症（Aphasia）** | **表達性**：聽得懂卻說不出來，語句斷斷續續或只剩單字；**接受性**：聽覺理解受損，說出的內容混亂；**綜合性**：聽說讀寫皆受影響 | 碎詞 → 完整句的語意重組、候選句確認、AAC 圖卡與情境補位 |
 | **言語失用症（Apraxia of Speech）** | 大腦無法正確將發音肌肉的動作排序，發音錯誤或講不出來 | 不必開口也能表達（打字／圖卡／鼻控）；跟讀練習逐字標示錯誤 |
@@ -202,7 +190,7 @@ flowchart LR
 
 ## 功能比較
 
-| 功能項目 | Lingraphica | TD Snap | Constant Therapy | **拾語者** |
+| 功能項目 | Lingraphica | TD Snap | Constant Therapy | **語織者** |
 | --- | :---: | :---: | :---: | :---: |
 | AI 碎詞語意重組 | △ | △ | ✕ | ✓ |
 | GPS／影像情境補位 | ✕ | ✕ | ✕ | ✓ |
@@ -309,8 +297,8 @@ service cloud.firestore {
 ### 2. 部署到 GitHub Pages
 
 ```bash
-git clone https://github.com/TimChien918/Speak-My-Life-Web.git
-cd Speak-My-Life-Web
+git clone https://github.com/TimChien918/VoiceWeaver-Web.git
+cd VoiceWeaver-Web
 # 填好 config.js 後：
 git add config.js && git commit -m "add firebase config"
 git push
@@ -318,7 +306,7 @@ git push
 
 GitHub repo → **Settings → Pages → Source: main / (root) → Save**。
 
-等約 1 分鐘，網址會是 `https://<你的帳號>.github.io/Speak-My-Life-Web/`。
+等約 1 分鐘，網址會是 `https://<你的帳號>.github.io/VoiceWeaver-Web/`。
 
 > **Google 登入授權網域**：回 Firebase → Authentication → Settings → Authorized domains，加入 `你的帳號.github.io`。
 
@@ -554,5 +542,5 @@ js/
 ---
 
 <div align="center">
-<sub>拾語者 Speak My Life · 2027 TEYI 世界青少年發明展參展作品（TWJT26002）· 原專案名 VoiceWeaver</sub>
+<sub>語織者 VoiceWeaver · 2027 TEYI 世界青少年發明展參展作品（TWJT26002）· 原專案名 VoiceWeaver</sub>
 </div>

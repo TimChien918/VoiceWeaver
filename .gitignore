@@ -11,6 +11,6 @@ tools/publish-shared-keys.mjs
 *serviceaccount*.json
 *firebase-adminsdk*.json
 .speakmylife_admin.json
-# 更名（VoiceWeaver → Speak-My-Life）前的舊檔名：開發者電腦上可能還留著，照樣不能進版控。
+# 識別名改成 sml_／speakmylife 之前的舊檔名：開發者電腦上可能還留著，照樣不能進版控。
 tools/vw_admin.py
 .voiceweaver_admin.json

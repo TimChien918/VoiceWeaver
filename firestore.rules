@@ -1,4 +1,4 @@
-// 拾語者 Speak My Life 網頁版的 Firestore 安全規則（完整版）。
+// 語織者 VoiceWeaver 網頁版的 Firestore 安全規則（完整版）。
 //
 // **這份要整份貼到 Firebase Console → Firestore Database → 規則 → 發布**
 // （或在有 firebase.json 的資料夾執行 `firebase deploy --only firestore:rules`）。

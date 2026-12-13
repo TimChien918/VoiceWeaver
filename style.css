@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   拾語者 Speak My Life — 設計系統
+   語織者 VoiceWeaver — 設計系統
    品牌意象：把散落的碎詞「拾起」、用一條暖黃的絲線「織」成句子。
    主色＝logo 的深綠（沉穩、安心，給中高齡與照護者），輔色＝絲線的暖黃（溫度、被聽見）。
 
@@ -101,7 +101,7 @@ html[data-theme="dark"]{ color-scheme: dark;
 html[data-theme="light"]{ --hero-a:#2f6f5e; --hero-b:#163a30; }
 
 /* ── 視覺風格（與 App 的 AppPalette 同色值）──
-   預設＝「拾語者」品牌風，深淺交給上面的 prefers-color-scheme 與 data-theme 決定
+   預設＝「語織者」品牌風，深淺交給上面的 prefers-color-scheme 與 data-theme 決定
    （app.js 在預設風格時不設 data-style）。若在預設這裡把 --bg 寫死，「跟隨系統」
    和「淺色」就會全部失效（曾經如此）。
    另外三種本身綁定深淺（可愛與簡約是淺色、動漫是深色），所以 bg/card/fg 一起定死；
@@ -180,7 +180,7 @@ code{ font-size:.88em; padding:1px 6px; border-radius:6px; background:var(--surf
 
 /* ═══════════════ 登入＝品牌開場 ═══════════════
    深綠底上漂著幾個「碎詞」，一條暖黃絲線穿過畫面；中間一張暖白卡片放入口。
-   不管淺色深色都用品牌深綠：這是產品的「封面」，第一眼就要認得出是拾語者。 */
+   不管淺色深色都用品牌深綠：這是產品的「封面」，第一眼就要認得出是語織者。 */
 .login{ position:relative; min-height:100dvh; display:flex; align-items:center; justify-content:center;
   padding:28px 18px; overflow:hidden; color:#fff;
   background:

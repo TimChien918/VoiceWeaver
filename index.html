@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-<title>拾語者 Speak My Life｜網頁版</title>
-<meta name="description" content="拾語者 Speak My Life：中風失語者的 AI 溝通與居家復健系統。把散落的碎詞拾起，重組成自然的句子，由患者本人確認後說出口；並提供 AAC 圖卡、語音復健、復健軌跡與危機介入。" />
+<title>語織者 VoiceWeaver｜網頁版</title>
+<meta name="description" content="語織者 VoiceWeaver：中風失語者的 AI 溝通與居家復健系統。把散落的碎詞拾起，重組成自然的句子，由患者本人確認後說出口；並提供 AAC 圖卡、語音復健、復健軌跡與危機介入。" />
 <!-- 圖示：雙手（下方的弧）捧起一個對話框＝「把散落的話語拾起來」。inline SVG 免多一個檔案、也免多一次請求。 -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6f5e'/%3E%3Cpath d='M16 9h32a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H34l-7 6v-6H16a6 6 0 0 1-6-6V15a6 6 0 0 1 6-6z' fill='%23fff'/%3E%3Ccircle cx='22' cy='21' r='3' fill='%232f6f5e'/%3E%3Ccircle cx='32' cy='21' r='3' fill='%232f6f5e'/%3E%3Ccircle cx='42' cy='21' r='3' fill='%232f6f5e'/%3E%3Cpath d='M9 43c5 14 41 14 46 0' fill='none' stroke='%23ffd27a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
 <!-- 這一版是哪一版。由 tools/stamp-version.py 跟著 ?v= 一起更新。
      沒有這個東西的話，「網頁到底有沒有更新」誰都答不出來——只能猜快取、猜部署，
      而每猜一次就是使用者再白試一次。畫面右下角會顯示它，錯誤訊息也會帶著它。 -->
-<meta name="app-version" content="1.6.1" />
+<meta name="app-version" content="1.6.2" />
 <!-- 品牌字體 Noto Sans TC（依字元切片下載，只抓畫面用到的字）。連不到時 style.css 的字體堆疊
      會退回各平台系統中文字，日文、韓文介面另有各自的後備。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&amp;display=swap" />
-<link rel="stylesheet" href="style.css?v=1.6.1" />
+<link rel="stylesheet" href="style.css?v=1.6.2" />
 </head>
 <body>
   <!-- 登入閘＝品牌開場。深綠底上漂著幾個「碎詞」，一條暖黃絲線穿過畫面：
@@ -33,7 +33,7 @@
     </div>
     <div class="login-wrap">
       <div class="login-hero">
-        <p class="login-eyebrow">Speak My Life</p>
+        <p class="login-eyebrow">VoiceWeaver</p>
         <h2 class="login-motto" data-i18n="login.motto">讓說不出口的話，被世界聽見。</h2>
         <ul class="login-points">
           <li><span class="lp-ico" aria-hidden="true">🧩</span><span data-i18n="login.p1">把碎詞拾起，AI 織成三個候選句</span></li>
@@ -45,7 +45,7 @@
         <!-- 與分頁圖示同一個圖：對話框＋三個碎詞＋暖黃絲線。inline SVG 才能讓三個點依序浮現、絲線織進來。
              aria-hidden：旁邊的 h1 已經念出產品名，讀屏不必念兩次。 -->
         <div class="logo"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f6f5e"/><path d="M16 9h32a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H34l-7 6v-6H16a6 6 0 0 1-6-6V15a6 6 0 0 1 6-6z" fill="#fff"/><circle class="lm-dot" cx="22" cy="21" r="3" fill="#2f6f5e"/><circle class="lm-dot" cx="32" cy="21" r="3" fill="#2f6f5e"/><circle class="lm-dot" cx="42" cy="21" r="3" fill="#2f6f5e"/><path class="lm-thread" d="M9 43c5 14 41 14 46 0" pathLength="1" fill="none" stroke="#ffd27a" stroke-width="5" stroke-linecap="round"/></svg></div>
-      <h1 data-i18n="app.name">拾語者 Speak My Life</h1>
+      <h1 data-i18n="app.name">語織者 VoiceWeaver</h1>
       <p class="muted" data-i18n="login.tagline">中風失語者的 AI 溝通與居家復健系統</p>
       <!-- 最簡入口：一顆大按鈕直接開始（免帳號）；Google 登入給照護者做跨裝置同步 -->
       <button id="btnAnon" class="btn primary big" data-i18n="login.anon">▶ 直接開始</button>
@@ -60,7 +60,7 @@
   <div id="app" class="app hidden">
     <header class="topbar">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span class="title" data-i18n="app.short">拾語者</span>
+      <span class="title" data-i18n="app.short">語織者</span>
       <span class="spacer"></span>
       <!-- 活動進行中的標記。**每個帳號都看得到**（含已經有自己金鑰的人）：
            設定頁那一則只寫給正在借金鑰的人，有自己金鑰的人完全不知道有這回事。
@@ -611,7 +611,7 @@
           <label class="lbl" data-i18n="ng.token">ngrok authtoken</label>
           <input id="ng_token" type="password" data-i18n-ph="ph.ngToken" placeholder="從 dashboard.ngrok.com 複製" autocomplete="off" />
           <label class="lbl" data-i18n="ng.domain">固定網域（選填，建議）</label>
-          <input id="ng_domain" type="text" data-i18n-ph="ph.ngDomain" placeholder="例 speakmylife.ngrok-free.app（填了網址就永遠不變）" autocomplete="off" />
+          <input id="ng_domain" type="text" data-i18n-ph="ph.ngDomain" placeholder="例 voiceweaver.ngrok-free.app（填了網址就永遠不變）" autocomplete="off" />
           <button id="ng_use" class="btn ghost" style="margin-top:6px" data-i18n="ng.useUrl">☁️ 用此 Colab 網址連線</button>
           <label class="lbl" data-i18n="ng.pair">Colab 配對碼（貼到 Colab 的 SML_PAIR_CODE）</label>
           <div class="row" style="gap:6px">
@@ -644,7 +644,7 @@
         </div>
         </div><!-- /settingsCards -->
         <p id="saveState" class="tiny muted center">—</p>
-        <p class="tiny muted center" data-i18n="footer">拾語者 Speak My Life 網頁輕量版 · 純 API/瀏覽器、無本地運算</p>
+        <p class="tiny muted center" data-i18n="footer">語織者 VoiceWeaver 網頁輕量版 · 純 API/瀏覽器、無本地運算</p>
       </section>
     </main>
     <!-- 重症／高齡防呆模式：去科技化全螢幕圖卡（像一張實體墊板；唯一出口＝右上角連點5下+PIN） -->
@@ -730,7 +730,7 @@
 
   <!-- 你的 Firebase 設定（複製 config.example.js 為 config.js 並填入）。沒有 config.js 時為純本機模式。 -->
   <script>window.__FIREBASE_CONFIG__ = null;</script>
-  <script src="config.js?v=1.6.1" onerror="console.warn('沒有 config.js → 純本機模式（不雲端同步）')"></script>
-  <script type="module" src="js/app.js?v=1.6.1"></script>
+  <script src="config.js?v=1.6.2" onerror="console.warn('沒有 config.js → 純本機模式（不雲端同步）')"></script>
+  <script type="module" src="js/app.js?v=1.6.2"></script>
 </body>
 </html>

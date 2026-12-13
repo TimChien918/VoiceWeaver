@@ -1,4 +1,4 @@
-// 從 VoiceWeaver 更名為「拾語者 Speak My Life」後的本機資料搬遷。
+// 本機儲存鍵搬遷：voiceweaver_web*／vw_* → sml_*（2026-11 更名期間改的鍵名；名稱改回 VoiceWeaver 後鍵名沿用 sml_*）。
 //
 // 舊版把設定、歷史、分頁記憶等存在 voiceweaver_web*／vw_* 這些鍵；新版改用 sml_*。
 // 不搬的話，舊使用者一打開新版就像第一次用：語言、金鑰、歷史全部「不見」。

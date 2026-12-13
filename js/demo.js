@@ -1,7 +1,7 @@
 // 一鍵自動演示 ＋ 螢幕錄影（評審現場播放／錄影參賽用）。
 //
 // 敘事順序照設計書（2027 TEYI 世界青少年發明展作品摘要）：
-//   開場（拾語者是什麼、為誰）→ ① 語意織句引擎與情境感知補位 → ② 多模態無障礙介面
+//   開場（語織者是什麼、為誰）→ ① 語意織句引擎與情境感知補位 → ② 多模態無障礙介面
 //   → ③ AI 語音復健與復健軌跡 → ④ 語意防護與主動式危機介入 → ⑤ 擬真聲紋與情感語音 → 收尾。
 // 評審是照著設計書在看的，畫面順序跟書面一致，他們才對得上「這一頁在證明哪一項」。
 //
@@ -17,13 +17,13 @@
 // ③ **字幕與旁白跟著介面語言（中／英／日／韓）。** 評審可能是任何一國人，按下去之前
 //    先把介面切成他的語言即可。旁白走電腦端 GPT-SoVITS 該語言的角色；連不上才退回
 //    瀏覽器語音——寧可音色差一點，也不能錄到一半沒有聲音。
-import { state } from "./store.js?v=1.6.1";
-import { t } from "./i18n.js?v=1.6.1";
-import { localSynth, localVoices, detectLocalTts } from "./localtts.js?v=1.6.1";
-import { startScan, stopScan } from "./a11yscan.js?v=1.6.1";
-import { bankFor } from "./clinical.js?v=1.6.1";
-import { hotlinesFor } from "./hotlines.js?v=1.6.1";
-import { drawTrajectory, loadReport } from "./report.js?v=1.6.1";
+import { state } from "./store.js?v=1.6.2";
+import { t } from "./i18n.js?v=1.6.2";
+import { localSynth, localVoices, detectLocalTts } from "./localtts.js?v=1.6.2";
+import { startScan, stopScan } from "./a11yscan.js?v=1.6.2";
+import { bankFor } from "./clinical.js?v=1.6.2";
+import { hotlinesFor } from "./hotlines.js?v=1.6.2";
+import { drawTrajectory, loadReport } from "./report.js?v=1.6.2";
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -131,9 +131,9 @@ function sample(L) {
   }[L];
 }
 
-// 品牌字一律「拾語者 Speak My Life」（標題卡）；旁白裡英文只唸 Speak My Life，
+// 品牌字一律「語織者 VoiceWeaver」（標題卡）；旁白裡英文只唸 VoiceWeaver，
 // 因為英文語音引擎碰到漢字會整段跳過或唸成亂碼。
-const BRAND = "拾語者 Speak My Life";
+const BRAND = "語織者 VoiceWeaver";
 
 // ── 演示單元 ────────────────────────────────────────────────────────────
 // 每個單元是獨立的一段，使用者自己勾。step.cap＝字幕/旁白，step.act＝畫面動作，
@@ -143,7 +143,7 @@ function UNITS(L = demoLang()) {
   const S = sample(L);
   return [
     {
-      id: "intro", icon: "🎬", title: c("開場：拾語者是什麼", "Opening: what Speak My Life is", "オープニング：拾語者とは", "오프닝: Speak My Life란"),
+      id: "intro", icon: "🎬", title: c("開場：語織者是什麼", "Opening: what VoiceWeaver is", "オープニング：語織者とは", "오프닝: VoiceWeaver란"),
       steps: [
         { act: () => titleCard(BRAND, t("login.tagline")),
           cap: c("全球每年約有一千兩百萬人新發生中風，其中約三成在急性期伴隨失語症。",
@@ -156,10 +156,10 @@ function UNITS(L = demoLang()) {
                  "失語症、発語失行、構音障害。言いたいことははっきりしているのに、言葉にできないのです。",
                  "실어증, 말실행증, 마비말장애. 하고 싶은 말은 분명한데 입 밖으로 나오지 않습니다.") },
         { act: () => titleSub(t("login.tagline")),
-          cap: c("拾語者 Speak My Life，是為中風失語者打造的 AI 溝通與居家復健系統。",
-                 "Speak My Life is an AI communication and home-rehabilitation system for stroke survivors with aphasia.",
-                 "拾語者 Speak My Life は、脳卒中後の失語症の方のための AI コミュニケーション・在宅リハビリシステムです。",
-                 "Speak My Life(拾語者)는 뇌졸중 실어증 환자를 위한 AI 의사소통·재택 재활 시스템입니다.") },
+          cap: c("語織者 VoiceWeaver，是為中風失語者打造的 AI 溝通與居家復健系統。",
+                 "VoiceWeaver is an AI communication and home-rehabilitation system for stroke survivors with aphasia.",
+                 "語織者 VoiceWeaver は、脳卒中後の失語症の方のための AI コミュニケーション・在宅リハビリシステムです。",
+                 "VoiceWeaver(語織者)는 뇌졸중 실어증 환자를 위한 AI 의사소통·재택 재활 시스템입니다.") },
         { cap: c("它把散落的碎詞拾起，重新組成自然、有溫度的句子，再由患者本人確認後說出口。",
                  "It picks up scattered words and weaves them into natural, warm sentences — spoken only after the patient confirms them.",
                  "ばらばらの言葉を拾い上げ、自然で温かい文に組み直し、ご本人が確認してから声にします。",
@@ -333,8 +333,8 @@ function UNITS(L = demoLang()) {
                  "モジュール5、本人そっくりの声。言葉を失うと、自分の声も失ってしまうことが多いのです。",
                  "모듈 5, 실제 같은 목소리. 말을 잃으면 자기 목소리도 함께 잃는 경우가 많습니다.") },
         { focus: "#voiceList",
-          cap: c("拾語者用 GPT-SoVITS，從病發前的錄音或家人的聲音，複製出專屬聲音模型，存在使用者自己的 Google Drive。",
-                 "Speak My Life uses GPT-SoVITS to clone a personal voice from recordings made before the stroke, or from a family member, and keeps it in the user's own Google Drive.",
+          cap: c("語織者用 GPT-SoVITS，從病發前的錄音或家人的聲音，複製出專屬聲音模型，存在使用者自己的 Google Drive。",
+                 "VoiceWeaver uses GPT-SoVITS to clone a personal voice from recordings made before the stroke, or from a family member, and keeps it in the user's own Google Drive.",
                  "GPT-SoVITSで、発症前の録音や家族の声から専用の音声モデルを作り、ご本人のGoogleドライブに保存します。",
                  "GPT-SoVITS로 발병 전 녹음이나 가족의 목소리에서 전용 음성 모델을 만들어 사용자 본인의 Google 드라이브에 저장합니다.") },
         { act: consentMock, focus: () => row("#vcAgreeChk"), hold: 800,
@@ -356,8 +356,8 @@ function UNITS(L = demoLang()) {
                                           "Beyond pronunciation, to meaning · AI assists, the patient decides · Adapts to each ability",
                                           "発声から意味の再構築へ · AIが手助けし、本人が決める · 能力に合わせて変わる画面",
                                           "발성을 넘어 의미로 · AI는 돕고 결정은 환자가 · 능력에 맞춰 바뀌는 화면")),
-          cap: c("拾語者：從發聲走向語意重建；AI 協助，但由患者決定；介面隨能力調整；",
-                 "Speak My Life goes beyond pronunciation to rebuilding meaning. AI assists, but the patient decides. The interface adapts to each ability.",
+          cap: c("語織者：從發聲走向語意重建；AI 協助，但由患者決定；介面隨能力調整；",
+                 "VoiceWeaver goes beyond pronunciation to rebuilding meaning. AI assists, but the patient decides. The interface adapts to each ability.",
                  "発声練習から意味の再構築へ。AIは手助けし、決めるのはご本人。画面は能力に合わせて変わります。",
                  "발성을 넘어 의미를 다시 세우고, AI는 돕되 결정은 환자가 하며, 화면은 능력에 맞춰 바뀝니다.") },
         { act: () => titleSub(c("跨裝置持續復健 · 復健歷程可追蹤 · 兼顧安全與隱私",
@@ -373,10 +373,10 @@ function UNITS(L = demoLang()) {
                                 "話せなくても、世界に声が届くように",
                                 "말할 수 없어도 세상에 들리도록")),
           hold: 1200,
-          cap: c("讓失語症患者即使無法說話，也能被世界聽見。拾語者 Speak My Life。",
-                 "So that people with aphasia, even when they cannot speak, can still be heard by the world. Speak My Life.",
-                 "失語症の方が、たとえ話せなくても、世界に声を届けられるように。拾語者 Speak My Life。",
-                 "실어증 환자가 말할 수 없어도 세상에 들릴 수 있도록. Speak My Life.") },
+          cap: c("讓失語症患者即使無法說話，也能被世界聽見。語織者 VoiceWeaver。",
+                 "So that people with aphasia, even when they cannot speak, can still be heard by the world. VoiceWeaver.",
+                 "失語症の方が、たとえ話せなくても、世界に声を届けられるように。語織者 VoiceWeaver。",
+                 "실어증 환자가 말할 수 없어도 세상에 들릴 수 있도록. VoiceWeaver.") },
         { act: hideTitle, cap: "" },
       ],
     },
@@ -1373,7 +1373,7 @@ function download(blob, suffix = "") {
   if (!blob) return;
   const d = new Date();
   const p = (n) => String(n).padStart(2, "0");
-  const name = `SpeakMyLife-Demo-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}${suffix}.webm`;
+  const name = `VoiceWeaver-Demo-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}${suffix}.webm`;
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = name;
