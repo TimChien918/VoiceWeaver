@@ -152,7 +152,7 @@
     <string name="main_btn_reset">Reset</string>
     <string name="main_btn_reconstruct">✨ Complete my sentence</string>
     <string name="main_sec_output">▌ Your sentence</string>
-    <string name="main_output_idle">Waiting for input · Tap Reconstruct to begin...</string>
+    <string name="main_output_idle">Type a few words, then tap “✨ Complete my sentence”</string>
     <string name="main_output_loading">Edge inference core is reconstructing...</string>
     <string name="main_output_running">Running %1$s...</string>
     <string name="main_engine_gemini">Local Gemini</string>

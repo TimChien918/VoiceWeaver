@@ -480,8 +480,13 @@ fun LiquidGlassNavBar(
                     val n = items.size.coerceAtLeast(1)
                     val slot = size.width / n
                     val inset = 4.dp.toPx()
-                    val l = left.value * slot + inset
-                    val r = right.value * slot - inset
+                    // drawBehind 的座標不會跟著 RTL 鏡像，但 Row 裡的分頁會；
+                    // 阿拉伯文時要自己把指示器翻到右邊算起，否則會亮在對稱位置的分頁上（QA 2026-12-09）。
+                    val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+                    val rawL = if (rtl) size.width - right.value * slot else left.value * slot
+                    val rawR = if (rtl) size.width - left.value * slot else right.value * slot
+                    val l = rawL + inset
+                    val r = rawR - inset
                     val w = r - l
                     if (w <= 0f || indicatorAlpha <= 0f) return@drawBehind
                     // 被拉長多少（1 = 靜止），拉長時上下變薄一點，像液體被拉開

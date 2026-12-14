@@ -152,7 +152,7 @@
     <string name="main_btn_reset">إعادة تعيين</string>
     <string name="main_btn_reconstruct">✨ أكمل جملتي</string>
     <string name="main_sec_output">▌ جملتك</string>
-    <string name="main_output_idle">بانتظار الإدخال · اضغط إعادة البناء للبدء...</string>
+    <string name="main_output_idle">اكتب بضع كلمات ثم اضغط «✨ أكمل جملتي»</string>
     <string name="main_output_loading">نواة الاستدلال على الجهاز تعيد بناء الجملة...</string>
     <string name="main_output_running">جارٍ تشغيل %1$s...</string>
     <string name="main_engine_gemini">Gemini المحلي</string>

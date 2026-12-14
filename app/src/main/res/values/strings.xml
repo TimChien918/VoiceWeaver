@@ -82,9 +82,9 @@
     <string name="other_autosave_sub">跟讀完自動把分數寫入歷史</string>
 
     <!-- 歷史紀錄 -->
-    <string name="history_title">▌ 重構歷史紀錄</string>
-    <string name="history_empty_title">尚無重構紀錄</string>
-    <string name="history_empty_sub">完成一次情境重構後將自動儲存</string>
+    <string name="history_title">▌ 重組歷史紀錄</string>
+    <string name="history_empty_title">尚無重組紀錄</string>
+    <string name="history_empty_sub">完成一次重組後將自動儲存</string>
     <string name="history_count">共 %1$d 筆紀錄</string>
     <string name="history_fragment_prefix">碎詞：%1$s</string>
 

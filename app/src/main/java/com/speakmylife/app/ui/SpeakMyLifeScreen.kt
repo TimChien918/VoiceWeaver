@@ -975,11 +975,12 @@ fun SpeakMyLifeScreen(
                                 },
                                 shape = RoundedCornerShape(10.dp),
                                 border = BorderStroke(1.dp, neonCyan.copy(alpha = 0.5f)),
-                                modifier = Modifier.fillMaxWidth().height(48.dp)
+                                // 固定 48dp 高會把兩行字的第二行切掉（QA 2026-12-09），改成最少 48dp、可長高
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) {
                                 Icon(Icons.Default.Lock, null, tint = neonCyan, modifier = Modifier.size(14.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text(stringResource(R.string.main_perm_microphone), fontSize = 12.sp, color = neonCyan)
+                                Text(stringResource(R.string.main_perm_microphone), fontSize = 12.sp, lineHeight = 16.sp, color = neonCyan)
                             }
                             if (showMicPermAlert) {
                                 AlertDialog(
@@ -1010,11 +1011,13 @@ fun SpeakMyLifeScreen(
                                 onClick = { viewModel.resetState() },
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = textMuted),
                                 border = BorderStroke(1.dp, textMuted.copy(alpha = 0.45f)),
+                                // 預設左右 24dp 內距太寬，日文「リセット」會被擠成兩行（QA 2026-12-09）
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Icon(Icons.Default.Refresh, "reset")
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text(stringResource(R.string.main_btn_reset), fontSize = 13.sp)
+                                Text(stringResource(R.string.main_btn_reset), fontSize = 13.sp, maxLines = 1, softWrap = false)
                             }
 
                             val reconstructEnabled = vault.rawText.isNotBlank()
@@ -1079,8 +1082,10 @@ fun SpeakMyLifeScreen(
                             quickPhrases.forEach { phrase ->
                                 AssistChip(
                                     onClick = {
+                                        // 插入畫面上看到的那個語言，不要插中文原字（QA 2026-12-09：英文介面點了卻跑出「不舒服」）
+                                        val shown = I18n.tr(phrase)
                                         val current = vault.rawText
-                                        viewModel.onRawTextChanged(if (current.isEmpty()) phrase else "$current $phrase")
+                                        viewModel.onRawTextChanged(if (current.isEmpty()) shown else "$current $shown")
                                     },
                                     label = { Text(text = I18n.tr(phrase), fontSize = 11.sp) },
                                     colors = AssistChipDefaults.assistChipColors(

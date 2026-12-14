@@ -54,6 +54,9 @@ class ArabicBilingualTest {
     @Test
     fun `雙語反查：主語言字串對回副語言`() {
         Bilingual.init(ApplicationProvider.getApplicationContext())
+        // 正式畫面的反查表在背景建，測試先同步建好，免得第一次查到空表
+        Bilingual.buildNow(AppLanguage.Ar, AppLanguage.ZhTW)
+        Bilingual.buildNow(AppLanguage.ZhTW, AppLanguage.En)
         val cfg = BilingualConfig(AppLanguage.Ar, AppLanguage.ZhTW)
         assertEquals("完成", Bilingual.secondaryFor(I18n.trIn("完成", AppLanguage.Ar), cfg))
         val en = BilingualConfig(AppLanguage.ZhTW, AppLanguage.En)
@@ -68,6 +71,7 @@ class ArabicBilingualTest {
     @Test
     fun `首頁_阿拉伯文主語言_中文副語言_截圖`() {
         Bilingual.init(ApplicationProvider.getApplicationContext())
+        Bilingual.buildNow(AppLanguage.Ar, AppLanguage.ZhTW)
         compose.setContent {
             MyApplicationTheme {
                 LocaleProvider(language = AppLanguage.Ar) {
