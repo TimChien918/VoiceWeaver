@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.InlineTextContent
+import androidx.annotation.VisibleForTesting
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -98,6 +99,16 @@ object Bilingual {
             }
         }
         return emptyMap()
+    }
+
+    /**
+     * 在呼叫端執行緒同步建好並放進快取。只給單元測試用：正式畫面一律走背景建，避免 ANR。
+     * 背景建表改成非同步後，測試第一次查表會拿到空表，所以測試要先呼叫這個。
+     */
+    @VisibleForTesting
+    internal fun buildNow(primary: AppLanguage, secondary: AppLanguage) {
+        val m = build(primary, secondary)
+        synchronized(cache) { cache[primary to secondary] = m }
     }
 
     /** 設定頁選好語言組合時可先呼叫，提早在背景建好。 */
