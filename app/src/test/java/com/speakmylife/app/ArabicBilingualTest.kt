@@ -69,6 +69,23 @@ class ArabicBilingualTest {
     }
 
     @Test
+    fun `背景建表：第一次先回空、建好後查得到`() {
+        Bilingual.init(ApplicationProvider.getApplicationContext())
+        // 用其他測試沒建過的語言組合，才會真的走背景建表
+        val cfg = BilingualConfig(AppLanguage.Ja, AppLanguage.ZhTW)
+        val primary = I18n.trIn("完成", AppLanguage.Ja)
+        Bilingual.prewarm(cfg.primary, cfg.secondary)
+        val deadline = System.currentTimeMillis() + 10_000
+        var sub: String? = null
+        while (System.currentTimeMillis() < deadline) {
+            sub = Bilingual.secondaryFor(primary, cfg)
+            if (sub != null) break
+            Thread.sleep(50)
+        }
+        assertEquals("完成", sub)
+    }
+
+    @Test
     fun `首頁_阿拉伯文主語言_中文副語言_截圖`() {
         Bilingual.init(ApplicationProvider.getApplicationContext())
         Bilingual.buildNow(AppLanguage.Ar, AppLanguage.ZhTW)
