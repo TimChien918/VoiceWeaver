@@ -2,6 +2,7 @@ package com.speakmylife.app.ui.bilingual
 
 import android.content.Context
 import android.content.res.Configuration
+import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.annotation.VisibleForTesting
@@ -78,6 +79,9 @@ object Bilingual {
     /** 建好時 +1，讓讀過 [secondaryFor] 的畫面重組一次、補上副語言。 */
     private val builtVersion = mutableIntStateOf(0)
     private val building = HashSet<Pair<AppLanguage, AppLanguage>>()
+    private val failures = HashMap<Pair<AppLanguage, AppLanguage>, Int>()
+    private const val TAG = "Bilingual"
+    private const val MAX_BUILD_FAILURES = 3
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "bilingual-index").apply { isDaemon = true } }
 
     /**
@@ -92,9 +96,22 @@ object Bilingual {
             cache[key]?.let { return it }
             if (building.add(key)) {
                 worker.execute {
-                    val m = runCatching { build(primary, secondary) }.getOrElse { emptyMap() }
-                    synchronized(cache) { cache[key] = m; building.remove(key) }
-                    Snapshot.withMutableSnapshot { builtVersion.intValue++ }
+                    // 建表失敗時不要把空表存進快取，不然副語言會一直消失到重開 App 為止。
+                    // 記下錯誤，下次查表再重建；同一組語言最多重試 MAX_BUILD_FAILURES 次。
+                    val m = runCatching { build(primary, secondary) }
+                        .onFailure { Log.w(TAG, "雙語反查表建置失敗：$primary → $secondary", it) }
+                        .getOrNull()
+                    synchronized(cache) {
+                        building.remove(key)
+                        if (m != null) {
+                            cache[key] = m
+                        } else {
+                            val n = (failures[key] ?: 0) + 1
+                            failures[key] = n
+                            if (n >= MAX_BUILD_FAILURES) cache[key] = emptyMap()   // 放棄，只顯示主語言
+                        }
+                    }
+                    if (m != null) Snapshot.withMutableSnapshot { builtVersion.intValue++ }
                 }
             }
         }
