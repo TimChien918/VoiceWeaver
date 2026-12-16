@@ -11,7 +11,6 @@
 //   shared/apiKeys        全站活動的共用金鑰
 //   grants/{uid}          單獨發給某個人的活動
 //   directory/{uid}       帳號名冊（開發者控制中心的「帳號管理」用）
-//   cloudbridge/{配對碼}   ngrok 授權碼，給 Colab 用配對碼取用
 //
 // 活動相關的寫入只開給開發者帳號（isAdmin），由網頁版的「開發者控制中心」寫。
 // 以前是用本機的管理腳本（舊名 vw_admin.py）＋服務帳戶私鑰寫（繞過所有規則）；那把私鑰等於
@@ -125,22 +124,6 @@ service cloud.firestore {
                             && (!('photo' in request.resource.data) || request.resource.data.photo is string)
                             && request.resource.data.lastSeen is timestamp;
       allow get, list, delete: if isAdmin();
-    }
-
-    // ── ngrok 配對（讓 Colab 用配對碼取用授權碼）────────
-    // 文件 id 就是配對碼，18 bytes 的亂數（見 store.js 的 ensurePairCode）。
-    // Colab 那端沒有登入，所以 get 必須開放——保護來自「猜不到的 id」。
-    //
-    // list 一定要關掉：開著的話，任何人都能列出整個 collection 把所有人的
-    // 授權碼撈走，那時配對碼再長也沒有意義。
-    //
-    // 寫入只要求已登入。文件 id 是配對碼而不是 uid，規則無從驗證擁有者，
-    // 所以知道別人配對碼的人可以覆蓋掉那一份（只能覆蓋，讀不到更多東西）。
-    // 這是這個設計的已知取捨；配對碼本來就該當成密碼看待。
-    match /cloudbridge/{pairCode} {
-      allow get: if true;
-      allow list: if false;
-      allow write: if request.auth != null;
     }
   }
 }

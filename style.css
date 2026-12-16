@@ -101,31 +101,12 @@ html[data-theme="dark"]{ color-scheme: dark;
   --shadow-rgb: 0 0 0; --shadow-k: 2.6; --hero-a:#24604f; --hero-b:#0f2a22; }
 html[data-theme="light"]{ --hero-a:#2f6f5e; --hero-b:#163a30; }
 
-/* ── 視覺風格（與 App 的 AppPalette 同色值）──
+/* ── 視覺（與 App 的 AppPalette 同色值）──
    預設＝「語織者」品牌風，深淺交給上面的 prefers-color-scheme 與 data-theme 決定
    （app.js 在預設風格時不設 data-style）。若在預設這裡把 --bg 寫死，「跟隨系統」
    和「淺色」就會全部失效（曾經如此）。
    另外三種本身綁定深淺（可愛與簡約是淺色、動漫是深色），所以 bg/card/fg 一起定死；
    深色模式另外設的變數（陰影、文字主色…）也要在這裡蓋回去，否則會漏進淺色風格。 */
-html[data-style="cute"]{    /* 可愛風（兒童）：奶油粉底 + 玫瑰粉 */
-  color-scheme: light;
-  --bg:#fff5f7; --card:#fff; --fg:#4a2e3a; --muted:#8f6b7b; --line:#f2dfe5;
-  --accent:#ff5c8a; --accent-ink:#c7335f; --on-accent:#fff; --accent2:#2fb57d; --danger:#e5383b;
-  --gold:#ffc46b; --pick-bg:#ffd1de; --pick-fg:#5a1f33; --ring:#c7335f;
-  --shadow-rgb: 140 40 80; --shadow-k: .9; --hero-a:#ff7aa0; --hero-b:#d63f6e; }
-html[data-style="anime"]{   /* 動漫風（青少年）：深紫黑 + 櫻粉 */
-  color-scheme: dark;
-  --bg:#0d0b1a; --card:#1c1830; --fg:#f6f2ff; --muted:#b6a6d6; --line:#2b2445;
-  --accent:#ff6fb5; --accent-ink:#ff8cc4; --on-accent:#2a0b1c; --accent2:#3de0a0; --danger:#ff453a;
-  --gold:#ffd27a; --pick-bg:#3de0a0; --pick-fg:#062a1c; --ring:#ff8cc4;
-  --shadow-rgb: 0 0 0; --shadow-k: 2.6; --hero-a:#4a2f7a; --hero-b:#1a1233; }
-html[data-style="minimal"]{ /* 簡約風：iOS 淺色系統色，高對比低干擾 */
-  color-scheme: light;
-  --bg:#f2f2f7; --card:#fff; --fg:#1c1c1e; --muted:#6c6c70; --line:#e2e2e7;
-  --accent:#007aff; --accent-ink:#0062cc; --on-accent:#fff; --accent2:#34c759; --danger:#ff3b30;
-  --gold:#ffcc00; --pick-bg:#34c759; --pick-fg:#fff; --ring:#0062cc;
-  --shadow-rgb: 0 0 0; --shadow-k: .7; --hero-a:#1c84ff; --hero-b:#0050b8; }
-
 /* 高對比（無障礙）：純黑底＋最高彩度文字，給視力弱、低視能使用者。
    放在最後並用 !important——它必須壓過任何風格，這是無障礙保底。 */
 html[data-contrast="high"]{
@@ -900,64 +881,6 @@ html[data-contrast="high"] .setrow-ico{ background:#000; border:2px solid #fff; 
 .setback:active{ transform:scale(.97); }
 .setback-chev{ font-size:26px; line-height:1; margin-top:-3px; }
 
-/* ── 自動演示 ─────────────────────────────────────────────────────────
-   覆蓋層本身要 pointer-events:none：演示是自己跑的，滑鼠不該被它擋住，
-   只有 Stop 那顆按鈕例外。 */
-.demo-overlay{ position:fixed; inset:0; z-index:9000; pointer-events:none; }
-.demo-hud{ position:absolute; top:calc(env(safe-area-inset-top) + 10px); right:12px;
-  display:flex; align-items:center; gap:8px; pointer-events:auto; }
-/* 重度模式的「✕ 關閉」也在右上角，兩個疊在一起錄起來很難看。板子出現時 HUD 讓位到左下。 */
-body.kiosk-on .demo-hud{ top:auto; right:auto;
-  bottom:calc(env(safe-area-inset-bottom) + 12px); left:12px; }
-.demo-progress{ background:rgba(0,0,0,.72); color:#fff; font-size:.78rem; font-weight:600;
-  padding:6px 10px; border-radius:999px; white-space:nowrap; max-width:60vw;
-  overflow:hidden; text-overflow:ellipsis; }
-.demo-stop{ background:var(--danger); color:#fff; border:0; border-radius:999px;
-  font:inherit; font-size:.78rem; font-weight:700; padding:6px 12px; cursor:pointer; }
-/* 字幕：影片壓縮後小字會糊掉，所以刻意大、粗、高對比，並留兩行的高度。 */
-.demo-caption{ position:absolute; left:50%; transform:translateX(-50%);
-  bottom:calc(env(safe-area-inset-bottom) + 24px);
-  width:min(92%, 900px); box-sizing:border-box;
-  background:rgba(0,0,0,.82); color:#fff; border-radius:12px;
-  padding:14px 20px; font-size:clamp(1rem, 2.4vw, 1.35rem); font-weight:600;
-  line-height:1.45; text-align:center; text-wrap:balance; }
-/* 片頭／片尾卡：蓋掉整個畫面，讓影片有明確的開始與結束。用品牌深綠＋一抹暖黃。 */
-.demo-titlecard{ position:absolute; inset:0; display:flex; flex-direction:column;
-  align-items:center; justify-content:center; gap:14px; text-align:center;
-  background:radial-gradient(700px 500px at 85% 110%, rgb(242 184 75 / .35), transparent 60%),
-             linear-gradient(160deg, var(--brand-600), var(--brand-900)); color:#fff; padding:24px; }
-#demoTitleMain{ font-size:clamp(2rem, 8vw, 4rem); font-weight:800; letter-spacing:-.01em; }
-#demoTitleSub{ font-size:clamp(.95rem, 3vw, 1.4rem); opacity:.9; max-width:22em; }
-/* 聚光燈：只加外框與光暈，不動版面——改 padding/transform 會讓周圍元件跳動，
-   錄影時看起來像畫面在抖。 */
-.demo-spot{ outline:3px solid var(--accent) !important; outline-offset:3px;
-  border-radius:10px; box-shadow:0 0 0 9999px rgba(0,0,0,.28); position:relative; z-index:8500;
-  transition:outline-color .2s ease; }
-.demo-press{ filter:brightness(.86); transform:scale(.97); transition:transform .12s ease; }
-/* 設定頁的勾選清單 */
-.demo-units{ display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr));
-  gap:8px; margin:0 0 12px; }
-.demo-unit{ display:flex; align-items:center; gap:8px; padding:10px 12px;
-  border:1.5px solid var(--line); border-radius:12px; cursor:pointer; }
-.demo-unit input{ flex:none; }
-.demo-unit-ico{ font-size:1.1rem; flex:none; }
-.demo-unit-txt{ display:flex; flex-direction:column; min-width:0; }
-.demo-unit-title{ font-size:.9rem; font-weight:600; }
-.demo-unit-note{ font-size:.72rem; color:var(--muted); }
-/* 旁白預先合成的進度（在開始錄影之前，所以不會被錄進去） */
-.demo-prep{ position:absolute; inset:0; display:flex; flex-direction:column;
-  align-items:center; justify-content:center; gap:14px;
-  background:rgba(0,0,0,.86); color:#fff; padding:24px; pointer-events:auto; }
-.demo-prep-title{ font-size:1.25rem; font-weight:700; }
-.demo-prep-bar{ width:min(80%, 460px); height:8px; border-radius:99px;
-  background:rgba(255,255,255,.22); overflow:hidden; }
-.demo-prep-bar > i{ display:block; width:0; height:100%; background:var(--gold);
-  transition:width .3s ease; }
-.demo-prep-note{ font-size:.85rem; opacity:.8; }
-/* 演示錄影時把游標藏起來。分享畫面時游標一定會入鏡，停在某顆按鈕上
-   整支影片都跟著那顆按鈕發亮，非常干擾。 */
-body.demo-nocursor, body.demo-nocursor * { cursor: none !important; }
-
 /* 意圖確認卡（內嵌版）。以前是 .modal 彈窗，會把候選句整個蓋掉——
    而使用者要確認的正是「我選的是不是這一句」，蓋住它等於把判斷依據拿走。
    改成長在結果卡裡，與 App 的 AacPendingConfirmCard 一致。
@@ -1005,10 +928,6 @@ body.kiosk-on .scan-bar{ z-index:45; }
 .subscore b{ text-align:right; font-variant-numeric:tabular-nums; }
 
 /* ── 聲紋同意 ── */
-.vc-box{ margin-top:12px; padding:12px; border-radius:var(--r-md); border:1.5px dashed var(--line); }
-.vc-box .vc-status{ margin:0 0 6px; color:var(--danger); }
-.vc-box .vc-status.vc-on{ color:var(--accent2); }
-.vc-card p{ line-height:1.6; }
 
 /* ═══════════════════════════════════════════════════════════════
    響應式：小手機 / 橫向 / 平板 / 桌機
@@ -1115,7 +1034,7 @@ body.kiosk-on .scan-bar{ z-index:45; }
   .sos-card #quickSos{ flex-direction:column; }
   .sos-card .sos-btn{ flex:0 0 auto; width:100%; }
   /* 報表：趨勢圖兩張並排 */
-  .panel.dash:not(.hidden){ display:grid; grid-template-columns:1fr 1fr; align-items:start; }
+  .panel.dash:not(.hidden){ display:grid; grid-template-columns:1fr 1fr; align-items:stretch; }
   .panel.dash > .page-head, .panel.dash > .dash-toolbar, .panel.dash > .dash-kpi, .panel.dash > .dash-wide{ grid-column:1 / -1; }
   /* 復健：說故事與最近練習並排 */
   .aac-combo{ top:calc(var(--topbar-h) + 12px); }
@@ -1198,7 +1117,6 @@ body.kiosk-on .scan-bar{ z-index:45; }
   /* 呼吸圓不縮放，改用亮暗表示吸／吐（crisis.js 會在圓上標 data-phase） */
   .crisis-orb{ transform:none !important; transition:opacity 4s var(--ease-breath); }
   .crisis-orb[data-phase="out"]{ opacity:.5; }
-  .demo-press{ transform:none; }
 }
 
 /* ═══════════════ 雙語同步顯示（與 App 的 bilingualEnabled 對應） ═══════════════

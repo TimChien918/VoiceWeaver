@@ -1,10 +1,9 @@
 // TTS / STT：預設用瀏覽器原生 Web Speech API（免金鑰）；
-// 若開啟「本地語音引擎」且連得上語音中心，則改用 GPT-SoVITS 角色語音。
-import { state } from "./store.js?v=1.6.6";
-import { localTtsEnabled, localSpeak, stopLocalSpeak } from "./localtts.js?v=1.6.6";
-import { runTts, stopCloudTts, hasCloudTts } from "./providers.js?v=1.6.6";
-import { t } from "./i18n.js?v=1.6.6";
-import { sanitizeForSpeech } from "./safety.js?v=1.6.6";
+// 瀏覽器語音與雲端 TTS 的朗讀層。
+import { state } from "./store.js?v=1.7.1";
+import { runTts, stopCloudTts, hasCloudTts } from "./providers.js?v=1.7.1";
+import { t } from "./i18n.js?v=1.7.1";
+import { sanitizeForSpeech } from "./safety.js?v=1.7.1";
 
 // 讓上層（app.js）注入 toast，好把「本地語音失敗、已退回瀏覽器語音」的原因顯示出來，
 // 不再靜默吞錯——否則使用者只覺得「連上了卻無法合成」，看不到真正原因。
@@ -53,15 +52,6 @@ export function speak(text, { safetyChecked = false } = {}){
   // **每一個對外發聲的函式都要自己做這一步**（speak / speakUpbeat / speakIn）——
   // 曾經只有這裡做，另外兩條就這樣成了繞過整層防護的後門。
   if(!safetyChecked) text = sanitizeForSpeech(text);
-  // 本地 GPT-SoVITS 角色語音優先；失敗則自動退回（雲端 TTS →）瀏覽器原生語音。
-  if(localTtsEnabled()){
-    localSpeak(text).catch(e=>{
-      console.warn("本地語音失敗，改用雲端／瀏覽器語音", e);
-      _onErr?.(t("err.localSpeakFell").replace("{err}", (e && e.message) || e));
-      _cloudOrWebSpeak(text);
-    });
-    return;
-  }
   _cloudOrWebSpeak(text);
 }
 
@@ -87,7 +77,7 @@ function _cloudOrWebSpeak(text){
 }
 
 /**
- * **直接用瀏覽器內建語音，不走電腦端 GPT-SoVITS。**
+ * **直接用瀏覽器內建語音。**
  *
  * 給「快速求救」那三顆用（我痛／喝水／廁所）。那三顆存在的理由就是
  * 「現在就要讓旁邊的人聽懂」——走一般發聲路徑的話，開了專屬聲音的人
@@ -102,25 +92,18 @@ export function speakNow(text){
 }
 
 /** 重症／高齡防呆模式專用：語調輕快化（消除機械沉悶感、建立正向反饋）。
- *  GPT-SoVITS 路徑＝改用「开心」情緒參考音（合成 wav 無法調 pitch，用情緒達成等價效果）；
  *  瀏覽器 TTS 路徑＝pitch 1.2 / rate 1.08。 */
 export function speakUpbeat(text){
   if(!text) return;
   // 第三層防禦也要走。speak() 的註解說「所有發聲路徑都經過這裡，繞不過去」，
   // 但這條路徑根本沒經過——而它服務的正是重度模式的使用者。
   text = sanitizeForSpeech(text);
-  if(localTtsEnabled()){
-    localSpeak(text, { emotion:"开心" })
-      .catch(e=>{ console.warn("本地語音失敗，改用瀏覽器語音", e); _webSpeak(text, { pitch:1.2, rate:1.08 }); });
-    return;
-  }
   _webSpeak(text, { pitch:1.2, rate:1.08 });
 }
 
 function _webSpeak(text, opts = {}){
   if(!text) return;
   if(!("speechSynthesis" in window)) return;   // 老瀏覽器沒有 Web Speech → 靜默略過而非 ReferenceError
-  stopLocalSpeak();                            // 停掉可能還在播的本地 GPT-SoVITS 音檔，避免疊音
   stopCloudTts();                              // 雲端 TTS 的音檔同理（例如上一句還在唸就又按了朗讀）
   const doSpeak = () => {
     try{
@@ -152,7 +135,6 @@ export function speakIn(text, lang){
   // 多語朗讀刻意留在瀏覽器語音：這四顆鈕要的是「換一個語言的嗓音」，
   // 而雲端 TTS 沒有「指定語言」這個參數，它是照著文字本身的語言唸的——
   // 拿它來服務這四顆鈕，等於按了 🇯🇵 卻還是聽到原本那個語言。
-  stopLocalSpeak();                            // 先停本地音避免疊音
   stopCloudTts();
   try{
     speechSynthesis.cancel();

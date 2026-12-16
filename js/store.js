@@ -1,5 +1,5 @@
 // 狀態保存：Firebase（登入 + Firestore 自動同步）；沒設定 Firebase 時退回 localStorage。
-import "./migrate.js?v=1.6.6";   // 舊鍵（voiceweaver_web、vw_*）→ sml_*，必須在讀 localStorage 之前
+import "./migrate.js?v=1.7.1";   // 舊鍵（voiceweaver_web、vw_*）→ sml_*，必須在讀 localStorage 之前
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut, onAuthStateChanged
@@ -7,7 +7,7 @@ import {
 import {
   getFirestore, doc, getDoc, setDoc, collection, addDoc, getDocs, query, orderBy, limit, where
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { t } from "./i18n.js?v=1.6.6";
+import { t } from "./i18n.js?v=1.7.1";
 
 const DEFAULTS = {
   settings: { theme: "auto", lang: "en", rate: 0.95, font: 1.0,
@@ -22,7 +22,13 @@ const DEFAULTS = {
               // 預設開——對不識字的使用者，這是發聲前唯一能攔下錯誤的一關。
               confirmCard: true,
               currency: "NTD",        // 自訂金額的預設幣別
-              style: "tech",          // 視覺風格：tech／cute／anime／minimal（同 App）
+              // 外觀只有兩組選擇（js/appearance.js）：theme light／dark（auto＝還沒選，跟系統）、
+              // material liquid（毛玻璃）／flat（不用毛玻璃）；毛玻璃時另有透明度、模糊度滑桿 0–100。
+              material: "liquid", glassTransp: 45, glassBlur: 60,
+              // 視覺輔助：standard 一般長輩／colorblind 色盲友善／lowvision 瞎子（極度低視力）
+              vision: "standard",
+              // 觸感回饋（js/feedback.js）：400–2000Hz 中頻提示音、震動；低視力模式會自動打開
+              tapSound: false, haptics: true,
               highContrast: false,    // 高對比（無障礙）：純黑底＋高彩文字
               currentLocationTag: "", // 最近一次定位的地點標籤（圖卡推薦排序的情境加成用）
               // 網頁端聲波比對。**預設關閉。**
@@ -31,11 +37,10 @@ const DEFAULTS = {
               // 門檻是從登錄錄音的變異算出來的，換一支麥克風就不一定還對得上。
               // 所以要不要開由使用者決定，而且開了之後建議在網頁上重新登錄一組。
               acousticMatch: false,
-              // 本地 GPT-SoVITS 語音引擎（透過語音中心橋接）
-              localTtsEnabled: false, localTtsUrl: "", localComputeServers: [], localVoiceName: "", localVoiceLang: "", voiceEmotion: "",
+             
               ttsVoice: "" },      // 雲端 TTS 嗓音（空＝用 TTS_VOICES 第一個）
   // 單一欄位的金鑰（通報用）
-  apiKeys:  { tgtoken: "", tgchat: "", ngrokToken: "", ngrokDomain: "", ngrokPairCode: "" },
+  apiKeys:  { tgtoken: "", tgchat: "" },
   // 多供應商、多金鑰清單（每筆 {id, provider, key, model}）→ 重組/生圖自動輪詢
   llmApis:  [],
   imageApis:[],
@@ -44,21 +49,6 @@ const DEFAULTS = {
 
 let _idc = 0;
 export function newId(){ return "k" + Date.now().toString(36) + (_idc++).toString(36); }
-
-// 產生一組不可猜的配對碼（24 字），只產一次並存進帳號設定。
-export function ensurePairCode(){
-  if(!state.apiKeys.ngrokPairCode){
-    // 這串等於 ngrok token 的密碼（誰拿到就讀得到 cloudbridge 那份文件），
-    // 所以亂數缺席時**不能靜靜地產生一串 0**——那是一組人人都猜得到的碼。
-    const a = new Uint8Array(18);
-    if(globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(a);
-    else for(let i=0;i<a.length;i++) a[i] = Math.floor(Math.random()*256);
-    // 前綴只是辨識用（舊版是 "vw"，已產生的碼照用、不重產）；總長維持 24 字。
-    state.apiKeys.ngrokPairCode = "sml" + Array.from(a, b=>b.toString(36).padStart(2,"0")).join("").slice(0,21);
-    save();   // 沒存檔的話下次載入又產一組新的，Colab 那端就再也對不上
-  }
-  return state.apiKeys.ngrokPairCode;
-}
 
 // ── 活動期間的共用金鑰（讀取端）────────────────────────
 //
@@ -127,20 +117,6 @@ export async function readSharedUsage(day){
   }catch{ return 0; }
 }
 
-// 把 ngrok 授權碼／固定網域鏡射到 cloudbridge/{配對碼}，讓 Colab 用配對碼從雲端取用。
-// token 本身不外流：只有拿到「不可猜的配對碼」才讀得到這份文件。
-export async function pushNgrokBridge(){
-  if(!_db || !state.uid || state.uid==="local") return false;   // 需登入 Firebase
-  const code = ensurePairCode();
-  try{
-    await setDoc(doc(_db,"cloudbridge",code), {
-      ngrokToken: state.apiKeys.ngrokToken || "",
-      ngrokDomain: state.apiKeys.ngrokDomain || "",
-      updatedAt: Date.now(),
-    });
-    return true;
-  }catch(e){ console.warn("pushNgrokBridge failed", e); return false; }
-}
 
 export const state = {
   uid: null, online: false,
@@ -189,6 +165,13 @@ function migrate(d){
 }
 function applyLoaded(d){
   state.settings = { ...DEFAULTS.settings, ...(d.settings||{}) };
+  // 1.7.0：不再分視覺風格（科技／可愛／動漫／簡約都移除），只剩深淺色＋毛玻璃開關。
+  // 舊資料的 style 一律清掉；舊的「霧面玻璃」併進「毛玻璃」。
+  delete state.settings.style; delete state.settings.glassIntro;
+  if(state.settings.material === "frost") state.settings.material = "liquid";
+  if(state.settings.material !== "flat") state.settings.material = "liquid";
+  // 舊的「高對比模式」勾選＝新的「低視力」
+  if(state.settings.highContrast && state.settings.vision === "standard") state.settings.vision = "lowvision";
   state.apiKeys  = { ...DEFAULTS.apiKeys,  ...(d.apiKeys||{}) };
   state.llmApis  = Array.isArray(d.llmApis) ? d.llmApis : [];
   state.imageApis= Array.isArray(d.imageApis) ? d.imageApis : [];
@@ -196,11 +179,6 @@ function applyLoaded(d){
   state.favorites= Array.isArray(d.favorites) ? d.favorites : [];
   state.customCards = Array.isArray(d.customCards) ? d.customCards : [];
   state.behavior = (d.behavior && typeof d.behavior === "object") ? d.behavior : {};
-  // 相容：舊版只有單一 localTtsUrl → 遷移成清單第一筆（只做一次）
-  if(!Array.isArray(state.settings.localComputeServers)) state.settings.localComputeServers = [];
-  if(!state.settings.localComputeServers.length && (state.settings.localTtsUrl||"").trim()){
-    state.settings.localComputeServers = [{ name:t("lt.cloudN").replace("{n}","1"), url:state.settings.localTtsUrl.trim() }];
-  }
 }
 
 let _app=null, _auth=null, _db=null, _saveTimer=null, _onSaved=()=>{};
@@ -235,29 +213,12 @@ export function initAuth({ onUser, onSaved }){
   });
 }
 
-// 登入合一：同一次 Google 登入既是 Firebase 身分，也拿到 Drive 權限（drive.file）。
+// Google 登入：只作為 Firebase 身分，不再要求 Drive 權限。
 export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 
-/**
- * 只讀「檔案清單」的權限。**列出專屬聲音一定要有這個。**
- *
- * drive.file 是逐檔授權：只看得到「本 App 自己建立的檔案」。專屬發音是網頁
- * 自己寫上去的，所以讀得回來；但語音模型是別的途徑進 Drive 的——Colab 掛載
- * Drive 寫的、或使用者自己在 Drive 網頁上拖進去的——對 drive.file 而言，
- * 那些檔案等同不存在。同一個帳號、同一個資料夾，差別只在「誰建立的」。
- * 這正是「專屬發音收得到、專屬聲音收不到」的原因，怎麼改資料夾邏輯都沒用。
- *
- * 為什麼是 metadata.readonly 而不是 drive.readonly：這個畫面要回答的問題
- * 只是「我有哪些聲音、哪些能用」——角色名、語言、情緒（從參考音檔名讀）、
- * 大小，全部都是 metadata。合成本來就在電腦或 Colab 上跑，網頁不需要、
- * 也不該有能力讀出使用者 Drive 裡任何一個檔案的**內容**。
- */
+// （已不再要求 Drive 權限；保留常數只為相容舊的登入狀態判斷）
 export const DRIVE_METADATA_SCOPE = "https://www.googleapis.com/auth/drive.metadata.readonly";
 
-// 授權範圍改過之後，**舊的權杖不會自動變新的**——授權是登入當下決定的。
-// 這種人打開專屬聲音會看到空清單，而曲庫好端端在 Drive 上，畫面卻說「還沒有」。
-// 拿到權杖時蓋一個世代章，看得出這個權杖是不是在新範圍之後拿的。
-// 以後再加範圍就把 SCOPE_GEN 往上加一號。
 const DRIVE_SCOPE_MARK = "sml_drive_scope_gen";
 const SCOPE_GEN = "2";
 
@@ -308,8 +269,6 @@ export async function loginGoogle(opts = {}){
   if(_popupPending) return _popupPending;   // 第二次點就直接沿用第一次，不要再開一個彈窗
   _popupPending = (async () => {
     const provider = new GoogleAuthProvider();
-    provider.addScope(DRIVE_SCOPE);                       // 同一個同意畫面順便要 Drive 權限
-    provider.addScope(DRIVE_METADATA_SCOPE);              // 看得到別的程式建立的語音模型
     // 呼叫端還可以再加（目前沒有人用，留著給日後的功能）
     for(const s of (opts.extraScopes || [])) provider.addScope(s);
     // 換帳號時一定要強迫出現選擇畫面：Google 預設會直接用上次那個帳號登回去，
@@ -481,20 +440,3 @@ function pushLocalRehab(rec){
 }
 function getLocalRehab(){ try{ return JSON.parse(localStorage.getItem(LS+"_rehab")||"[]"); }catch{ return []; } }
 
-// Drive 用動態 import：drive.js 反過來要 store.js 的 driveToken，
-// 靜態互相 import 會踩到模組初始化順序。順便也讓沒用到 Drive 的人不必載這段。
-async function _drive(){ return import("./drive.js?v=1.6.6"); }
-
-/**
- * 專屬聲音（語音模型）清單，直接從 Drive 讀。
- *
- * **錯誤刻意往上丟**，不吞成空陣列：「沒授權」「授權過期」「真的一個都沒有」
- * 三種情況要給使用者的話完全不同，全部畫成「還沒有語音模型」的話，
- * 一個明明錄好了聲音的人會以為自己的東西不見了。
- * 丟出的 message 是代碼（noDrive／driveExpired），由呼叫端翻譯。
- */
-export async function listVoices(){
-  const d = await _drive();
-  if(!d.driveReady()) throw new Error("noDrive");
-  return await d.listVoiceModels();
-}

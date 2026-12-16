@@ -1,10 +1,9 @@
 // 供應商目錄 + 呼叫器（同供應商可多把金鑰、可多選供應商，自動輪詢+備援）。
-import { state } from "./store.js?v=1.6.6";
-import { localHas, localText, localImage } from "./localtts.js?v=1.6.6";
-import { sharedEntries, countSharedUse } from "./shared.js?v=1.6.6";
-import { stripThinking } from "./textparse.js?v=1.6.6";
-import { webgpuUsable, webgpuGenerate } from "./webgpu.js?v=1.6.6";
-import { t } from "./i18n.js?v=1.6.6";
+import { state } from "./store.js?v=1.7.1";
+import { sharedEntries, countSharedUse } from "./shared.js?v=1.7.1";
+import { stripThinking } from "./textparse.js?v=1.7.1";
+import { webgpuUsable, webgpuGenerate } from "./webgpu.js?v=1.7.1";
+import { t } from "./i18n.js?v=1.7.1";
 
 // 文字 LLM 供應商（標 cors 者較可能可在瀏覽器直接呼叫）
 //
@@ -15,7 +14,7 @@ import { t } from "./i18n.js?v=1.6.6";
 export const LLM_PROVIDERS = {
   pollinations:{ label:"Pollinations", labelKey:"prov.pollinationsFree", needsKey:false, model:"openai" },
   gemini:     { label:"Google Gemini", labelKey:"prov.geminiKey", needsKey:true, model:"gemini-3.5-flash" },
-  groq:       { label:"Groq",           needsKey:true,  model:"qwen/qwen3.6-27b" },
+  groq:       { label:"Groq",           needsKey:true,  model:"openai/gpt-oss-120b" },
   openrouter: { label:"OpenRouter",     needsKey:true,  model:"qwen/qwen3-14b" },
   deepseek:   { label:"DeepSeek",       needsKey:true,  model:"deepseek-chat" },
   mistral:    { label:"Mistral",        needsKey:true,  model:"mistral-small-latest" },
@@ -43,11 +42,7 @@ export const IMAGE_PROVIDERS = {
 
 // 語音合成供應商（雲端 TTS）。
 //
-// 這一層擺在「專屬聲音（GPT-SoVITS）」與「瀏覽器內建語音」之間：
-//   專屬聲音   —— 是使用者本人／家人的音色，有的話永遠優先，那是整個功能的意義所在，
-//                 但要電腦或 Colab 開著。
-//   雲端 TTS   —— 這一層。電腦沒開時的「好聽的聲音」。
-//   瀏覽器語音 —— 永遠的保底，免金鑰、零延遲，出得了聲最重要。
+// 雲端 TTS 擺在瀏覽器內建語音之前；瀏覽器語音是永遠的保底，免金鑰、零延遲，出得了聲最重要。
 //
 // 沒有 pollinations 那種免金鑰保底項：瀏覽器內建語音本來就是保底，不必在清單裡再放一個。
 export const TTS_PROVIDERS = {
@@ -253,7 +248,7 @@ export function usingSharedKey(){
 }
 
 // 有金鑰，或「電腦幫跑文字」可用 → 都算有文字能力
-export function hasLlm(){ return llmEntries().length>0 || localHas("text") || webgpuUsable(); }
+export function hasLlm(){ return llmEntries().length>0 || webgpuUsable(); }
 // opts.temperature：取樣溫度（評分類任務用低溫求穩定）；
 // opts.stable：true＝不做負載輪替、永遠依固定順序嘗試 —— 復健評分必用，
 //   否則連續兩次跟讀會輪到「不同模型」評分（各家標準不同），分數看起來像被上一次帶著跑。
@@ -319,12 +314,7 @@ export async function runLlm(sys, user, opts={}){
     try{ const out = await webgpuGenerate(sys, user, temp); if(out) return out.replace(/^[「"']|[」"']$/g,"").trim(); }
     catch(x){ err=x; console.warn("webgpu", x); }
   }
-  // ③ 電腦幫忙跑：沒網路、沒金鑰、或雲端全掛時的退路（慢，但至少能用）
-  if(localHas("text")){
-    try{ const out = await localText(sys, user, temp); if(out) return out.replace(/^[「"']|[」"']$/g,"").trim(); }
-    catch(x){ err=x; console.warn("local text", x); }
-  }
-  if(!list.length && !localHas("text") && !webgpuUsable()) throw new Error(t("err.noProviders"));
+  if(!list.length && !webgpuUsable()) throw new Error(t("err.noProviders"));
   // 每一家都倒了，而且至少有一家是被思考吃光的 → 呼叫端要換一句話講。
   if(thinkingOnly){
     const e = new Error(t("toast.reasoningOnly"));
@@ -383,11 +373,6 @@ function imageEntries(){
   return list;
 }
 export async function runImage(prompt){
-  // ① 電腦幫忙跑（SD-Turbo, 9881）優先
-  if(localHas("image")){
-    try{ return await localImage(prompt); }
-    catch(x){ console.warn("local image", x); }
-  }
   for(const e of rotate(imageEntries())){
     try{
       const url = await imageOnce(e, prompt);
