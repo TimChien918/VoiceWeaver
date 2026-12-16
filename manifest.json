@@ -1,0 +1,16 @@
+{
+  "name": "VoiceWeaver 語織者",
+  "short_name": "VoiceWeaver",
+  "description": "中風失語者的 AI 溝通與居家復健系統",
+  "lang": "zh-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#2a7672",
+  "icons": [
+    { "src": "assets/brand/app-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/brand/app-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/brand/app-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

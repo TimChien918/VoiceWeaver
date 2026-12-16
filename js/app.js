@@ -1,38 +1,37 @@
-import "./migrate.js?v=1.6.6";   // 必須第一個：舊鍵 voiceweaver_web*／vw_* → sml_* 的本機資料搬遷，要在任何模組讀 localStorage 之前跑
-import { state, newId, initAuth, loginGoogle, loginAnon, logout, save, addHistory, listHistory, toggleFavorite, ensurePairCode, pushNgrokBridge, listVoices, reauthorizeDrive, needsDriveReauth, isBenignAuthError, accountEmail, switchAccount, needsScopeUpgrade } from "./store.js?v=1.6.6";
-import { LLM_PROVIDERS, IMAGE_PROVIDERS, TTS_PROVIDERS, TTS_VOICES, testEntry, hasCloudTts } from "./providers.js?v=1.6.6";
-import { initShared, sharedAvailable, sharedUsage, campaignActive, campaignStart, campaignEnd, campaignPersonal, campaignBoth } from "./shared.js?v=1.6.6";
+import "./migrate.js?v=1.7.2";   // 必須第一個：舊鍵 voiceweaver_web*／vw_* → sml_* 的本機資料搬遷，要在任何模組讀 localStorage 之前跑
+import { state, newId, initAuth, loginGoogle, loginAnon, logout, save, addHistory, listHistory, toggleFavorite, isBenignAuthError } from "./store.js?v=1.7.2";
+import { LLM_PROVIDERS, IMAGE_PROVIDERS, TTS_PROVIDERS, TTS_VOICES, testEntry, hasCloudTts } from "./providers.js?v=1.7.2";
+import { initShared, sharedAvailable, sharedUsage, campaignActive, campaignStart, campaignEnd, campaignPersonal, campaignBoth } from "./shared.js?v=1.7.2";
 import { WEBGPU_MODELS, webgpuSupported, probeWebgpu, webgpuEnabled, setWebgpuEnabled, webgpuModel,
-         setWebgpuModel, webgpuReady, webgpuLoading, loadWebgpu, onWebgpuProgress } from "./webgpu.js?v=1.6.6";
-import { reconstruct, composeAac, hasAnyLlmKey, classifyCrisisIntent } from "./llm.js?v=1.6.6";
-import { speak, speakNow, speakIn, listen, sttSupported, setSpeechToast } from "./speech.js?v=1.6.6";
-import { AAC_CATS, CAT_EMOJI, cardsOfCat, allCards, searchCards, CURRENCIES } from "./aac.js?v=1.6.6";
-import { feed as rankFeed, rankWithin, recordUse, activeItemCount } from "./aacrank.js?v=1.6.6";
-import { setupKiosk, enterKiosk } from "./kiosk.js?v=1.6.6";
-import { bindTap } from "./interaction.js?v=1.6.6";
-import { orderCards } from "./predict.js?v=1.6.6";
-import { bankFor } from "./clinical.js?v=1.6.6";
-import { markFirstSpeak, recordCandidateChoice, recordUndo, recordInputSource } from "./behavior.js?v=1.6.6";
-import { openCrisis, setupCrisis } from "./crisis.js?v=1.6.6";
-import { classifyRisk, containsCrisisSignal } from "./safety.js?v=1.6.6";
-import { preloadZhConv, toTraditionalSync } from "./zhconv.js?v=1.6.6";
-import { setupStory, renderStory, setStoryToast } from "./story.js?v=1.6.6";
-import { setupHeadControl } from "./headcontrol.js?v=1.6.6";
-import { startAudioCapture, stopAndInterpret, cancelAudioCapture, isRecording, hasNativeAudio } from "./audiodirect.js?v=1.6.6";
-import { generateImage, intentPrompt, detectLocation, recognizePhoto, telegramNotify } from "./extras.js?v=1.6.6";
-import { setupRehab, renderRehabLogs, setRehabToast } from "./rehab.js?v=1.6.6";
-import { setupReport, loadReport, setReportToast } from "./report.js?v=1.6.6";
-import { detectLocalTts, localVoices, localSwitch, localCatalog, localPrepare, localComputeEnabled, localHas } from "./localtts.js?v=1.6.6";
-import "./i18n-sml.js?v=1.6.6";
-import "./i18n-admin.js?v=1.6.6";
-import "./i18n-ui.js?v=1.6.6";
+         setWebgpuModel, webgpuReady, webgpuLoading, loadWebgpu, onWebgpuProgress } from "./webgpu.js?v=1.7.2";
+import { reconstruct, composeAac, hasAnyLlmKey, classifyCrisisIntent } from "./llm.js?v=1.7.2";
+import { speak, speakNow, speakIn, listen, sttSupported, setSpeechToast } from "./speech.js?v=1.7.2";
+import { AAC_CATS, CAT_EMOJI, cardsOfCat, allCards, searchCards, CURRENCIES } from "./aac.js?v=1.7.2";
+import { feed as rankFeed, rankWithin, recordUse, activeItemCount } from "./aacrank.js?v=1.7.2";
+import { setupKiosk, enterKiosk } from "./kiosk.js?v=1.7.2";
+import { bindTap } from "./interaction.js?v=1.7.2";
+import { orderCards } from "./predict.js?v=1.7.2";
+import { bankFor, practiceItem, CLINICAL_BANK } from "./clinical.js?v=1.7.2";
+import { markFirstSpeak, recordCandidateChoice, recordUndo, recordInputSource } from "./behavior.js?v=1.7.2";
+import { openCrisis, setupCrisis } from "./crisis.js?v=1.7.2";
+import { classifyRisk, containsCrisisSignal } from "./safety.js?v=1.7.2";
+import { preloadZhConv } from "./zhconv.js?v=1.7.2";
+import { setupStory, renderStory, setStoryToast } from "./story.js?v=1.7.2";
+import { setupHeadControl } from "./headcontrol.js?v=1.7.2";
+import { startAudioCapture, stopAndInterpret, cancelAudioCapture, isRecording, hasNativeAudio } from "./audiodirect.js?v=1.7.2";
+import { generateImage, intentPrompt, detectLocation, recognizePhoto, telegramNotify } from "./extras.js?v=1.7.2";
+import { setupRehab, renderRehabLogs, setRehabToast } from "./rehab.js?v=1.7.2";
+import { setupReport, loadReport, setReportToast } from "./report.js?v=1.7.2";
+import "./i18n-sml.js?v=1.7.2";
+import "./i18n-admin.js?v=1.7.2";
+import "./i18n-ui.js?v=1.7.2";
 // 版面互動與動畫（首頁、導覽指示器、載入動畫…）。只讀 DOM、不碰狀態，拿掉也不影響功能。
-import "./ui.js?v=1.6.6";
-import { applyI18n, t, primaryText } from "./i18n.js?v=1.6.6";
-import { mountAdminCenter, renderAdminCenter, refreshAdmin, touchDirectory } from "./admin.js?v=1.6.6";
-import { setupVoiceConsent, renderVoiceConsent, requestVoiceConsent, hasVoiceConsent, onVoiceConsentChange } from "./consent.js?v=1.6.6";
-import { setupA11yScan, renderA11yScan } from "./a11yscan.js?v=1.6.6";
-import { setupDemo } from "./demo.js?v=1.6.6";
+import "./ui.js?v=1.7.2";
+import { applyAppearance, setupAppearance } from "./appearance.js?v=1.7.2";
+import { setupFeedback } from "./feedback.js?v=1.7.2";
+import { applyI18n, t, primaryText, bi2Node, secondaryLang } from "./i18n.js?v=1.7.2";
+import { mountAdminCenter, renderAdminCenter, refreshAdmin, touchDirectory } from "./admin.js?v=1.7.2";
+import { setupA11yScan, renderA11yScan } from "./a11yscan.js?v=1.7.2";
 
 const $ = (s)=>document.querySelector(s);
 const $$ = (s)=>document.querySelectorAll(s);
@@ -70,26 +69,14 @@ function applyTheme(){
   const t = state.settings.theme;
   if(t==="auto") el.removeAttribute("data-theme");
   else el.setAttribute("data-theme", t);
-  // 視覺風格（科技／可愛／動漫／簡約，同 App）。
-  // 科技風＝不覆寫顏色，深淺完全由上面的 theme 決定（跟隨系統／淺色／深色都有效）。
-  // 其餘三種本身就綁定了深淺（可愛與簡約是淺色、動漫是深色），套用時才移除
-  // data-theme，避免深淺設定跟風格互相打架。
-  const style = state.settings.style || "tech";
-  if(style === "tech"){
-    el.removeAttribute("data-style");
-  }else{
-    el.setAttribute("data-style", style);
-    el.removeAttribute("data-theme");
-  }
+  // 只有一種外觀（晶透）：深淺色＋毛玻璃開關。舊版的科技／可愛／動漫／簡約風格已移除。
+  el.setAttribute("data-style", "glass");
   // 高對比是無障礙保底，壓過任何風格
   if(state.settings.highContrast) el.setAttribute("data-contrast","high");
   else el.removeAttribute("data-contrast");
   el.style.setProperty("--font", (state.settings.font||1)+"rem");
-  const blurb = $("#styleBlurb");
-  if(blurb) blurb.textContent = t2("blurb."+style);
+  applyAppearance(state);   // 材質＋透明度／模糊度，並通知演示系統（vw:appearance）
 }
-// applyTheme 在 t() 之前就會被呼叫（初始化順序），包一層避免未定義時炸掉
-function t2(k){ try{ return t(k); }catch{ return ""; } }
 
 // 使用模式（依嚴重程度，對齊 App 三段）
 const SEV_MODES = [
@@ -132,8 +119,6 @@ function fillSettings(){
   $("#s_rate").value = state.settings.rate; $("#rateVal").textContent = state.settings.rate+"x";
   $("#s_font").value = state.settings.font; $("#fontVal").textContent = state.settings.font+"x";
   if($("#s_confirmCard")) $("#s_confirmCard").checked = state.settings.confirmCard !== false;
-  if($("#s_style")) $("#s_style").value = state.settings.style || "tech";
-  if($("#s_contrast")) $("#s_contrast").checked = !!state.settings.highContrast;
   if($("#k_familyPhone")) $("#k_familyPhone").value = state.settings.familyPhone || "";
   // 使用模式（依嚴重程度）三段選單 + 重度退出 PIN
   renderSevModes();
@@ -145,21 +130,6 @@ function fillSettings(){
   renderSharedNote();
   renderWebgpu();
   renderTtsVoices();
-  // 本地語音引擎
-  $("#lt_enabled").checked = !!state.settings.localTtsEnabled;
-
-  renderCloudList();
-  // ngrok 雲端通道
-  if($("#ng_token")){
-    $("#ng_token").value = state.apiKeys.ngrokToken || "";
-    $("#ng_domain").value = state.apiKeys.ngrokDomain || "";
-    $("#ng_pair").value = ensurePairCode();
-  }
-  if(state.settings.localVoiceName){
-    $("#lt_voice").innerHTML = `<option value="${escapeHtml(state.settings.localVoiceName+"|"+state.settings.localVoiceLang)}">${escapeHtml(state.settings.localVoiceName)}（${escapeHtml(state.settings.localVoiceLang||"?")}）</option>`;
-  }
-  if($("#lt_emotion")) $("#lt_emotion").value = state.settings.voiceEmotion || "";
-  renderVoiceConsent();
   renderTgPrivacy();
 }
 
@@ -179,182 +149,9 @@ function renderTgPrivacy(){
   el.style.color = ready ? "var(--ok, #188038)" : "var(--danger)";
 }
 
-// 介面語言（zh-TW/en-US/ja-JP/ko-KR/ar-SA）→ 語音標籤（ZH/EN/JA/KO/AR）
-function appLangToVoiceTag(l){
-  const b = (l||"").toLowerCase().split("-")[0];
-  return { zh:"ZH", en:"EN", ja:"JA", ko:"KO", ar:"AR" }[b] || "ZH";
-}
-
-let _cachedVoices = null;   // 上次偵測到的完整語音清單（切語言時免重連即可重篩）
-
-// 依目前介面語言，把快取裡符合的角色語音填進下拉（純前端、不連網）
-function populateVoiceDropdown(){
-  const sel = $("#lt_voice");
-  if(!sel) return;
-  if(!_cachedVoices){ return; }   // 尚未偵測過 → 不動
-  const want = appLangToVoiceTag(state.settings.lang);
-  const voices = _cachedVoices.filter(v => (v.lang||"").toUpperCase() === want);
-  if(!voices.length){
-    sel.innerHTML = `<option value="">${t("lt.noVoiceForLang").replace("{lang}",want)}</option>`;
-    state.settings.localVoiceName = ""; state.settings.localVoiceLang = ""; save();
-    return;
-  }
-  // 目前選的若不在此語言清單 → 改選第一個
-  let cur = `${state.settings.localVoiceName}|${state.settings.localVoiceLang}`;
-  if(!voices.some(v => `${v.name}|${v.lang}` === cur)){
-    state.settings.localVoiceName = voices[0].name;
-    state.settings.localVoiceLang = voices[0].lang;
-    save();
-    cur = `${voices[0].name}|${voices[0].lang}`;
-  }
-  // 雲端曲庫：標示哪些已下載到運算端（未下載的選了會先自動下載，需要等）
-  sel.innerHTML = voices.map(v=>{
-    const val = `${v.name}|${v.lang}`;
-    const mark = v.downloaded === false ? "☁️ " : (v.downloaded ? "✅ " : "");
-    return `<option value="${escapeHtml(val)}" ${val===cur?"selected":""}>${mark}${escapeHtml(v.name)}（${escapeHtml(v.lang||"?")}）</option>`;
-  }).join("");
-}
-
-// 雲端／電腦清單：可自由新增多個端點（Colab、Tailscale、自家電腦…），偵測時逐一嘗試自動接手。
-function renderCloudList(){
-  const box = $("#lt_list");
-  if(!box) return;
-  const list = state.settings.localComputeServers || [];
-  if(!list.length){
-    box.innerHTML = `<p class="tiny muted">${t("lt.noClouds")}</p>`;
-    return;
-  }
-  box.innerHTML = list.map((srv,i)=>{
-    const shown = escapeHtml((srv.url||"").replace(/^https?:\/\//,""));
-    const nm = escapeHtml(srv.name || `#${i+1}`);
-    return `<div class="row" style="gap:8px;align-items:center">
-      <span class="chip" style="flex:1;text-align:left;cursor:default">🖥 ${nm}<span class="tiny muted"> · ${shown}</span></span>
-      <button class="btn ghost tiny" data-rm="${i}" title="${escapeHtml(t("lt.removeCloud"))}">✕</button>
-    </div>`;
-  }).join("");
-  box.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click", ()=>{
-    const i = +b.getAttribute("data-rm");
-    state.settings.localComputeServers.splice(i,1); save(); renderCloudList();
-  }));
-}
-
-// 把一個網址加進「雲端／電腦清單」並立刻偵測連線。回 true=已加入。
-function addCloudUrl(raw){
-  let url = (raw||"").trim().replace(/\/+$/,"");
-  if(!url){ toast(t("lt.enterUrl")); return false; }
-  if(!/^https?:\/\//i.test(url)) url = "https://" + url;   // 沒打協定自動補
-  if(!Array.isArray(state.settings.localComputeServers)) state.settings.localComputeServers = [];
-  if(state.settings.localComputeServers.some(s=>s.url===url)){ toast(t("lt.dupCloud")); return false; }
-  const n = state.settings.localComputeServers.length + 1;
-  state.settings.localComputeServers.push({ name: t("lt.cloudN").replace("{n}", n), url });
-  save(); renderCloudList();
-  toast(t("lt.cloudAdded"));
-  refreshLocalVoices().catch(()=>{});
-  return true;
-}
-function addCloudServer(){
-  const inp = $("#lt_url");
-  if(addCloudUrl(inp.value)) inp.value = "";
-}
-
-// 偵測語音中心、回報三項運算可用性、把「符合目前介面語言」的角色語音填進下拉
-async function refreshLocalVoices(){
-  const status = $("#lt_status"), sel = $("#lt_voice");
-  status.textContent = t("lt.detecting");
-  const d = await detectLocalTts();
-  if(!d){ status.textContent = t("lt.cantConnect"); return; }
-  const h = d.health || {};
-  const caps = [t("cap.voice")+(h.voice?"✓":"✗"), t("cap.image")+(h.image?"✓":"✗"), t("cap.text")+(h.text?"✓":"✗")].join(" · ");
-  const host = d.base.replace(/^https?:\/\//,"");
-  if(h.voice){
-    _cachedVoices = await localVoices();
-    populateVoiceDropdown();
-    renderCloudLibrary().catch(()=>{});
-    status.textContent = t("lt.connected").replace("{host}",host).replace("{caps}",caps).replace("{lang}",appLangToVoiceTag(state.settings.lang));
-  } else {
-    _cachedVoices = null;
-    sel.innerHTML = `<option value="">${t("lt.voiceSvcDown")}</option>`;
-    const lib = $("#lib_list"); if(lib) lib.innerHTML = "";
-    status.textContent = t("lt.connectedNoVoice").replace("{host}",host).replace("{caps}",caps);
-  }
-}
-
-// 雲端曲庫（Apple Music 式）：列出整個 Drive 曲庫，每個角色可「預備」下載到運算端
-function _sizeLabel(bytes){
-  if(bytes >= 1048576) return Math.round(bytes/1048576)+" MB";
-  if(bytes > 0) return Math.round(bytes/1024)+" KB";
-  return "—";
-}
-const LANG_SECTIONS = [["ZH","🇹🇼 中文"],["EN","🇺🇸 English"],["JA","🇯🇵 日本語"],["KO","🇰🇷 한국어"]];
-async function renderCloudLibrary(){
-  const box = $("#lib_list"); if(!box) return;
-  box.innerHTML = `<span class="tiny muted">${t("lib.loading")}</span>`;
-  const all = await localCatalog();
-  if(!all.length){ box.innerHTML = `<span class="tiny muted">${t("lib.empty")}</span>`; return; }
-  box.innerHTML = "";
-  // 語言分區（ZH/EN/JA/KO），區內「已下載在最上面」再按名稱排
-  const known = new Set(LANG_SECTIONS.map(([k])=>k));
-  const sections = [...LANG_SECTIONS, ["", t("lib.langOther")]];
-  for(const [langKey, label] of sections){
-    const chars = all
-      .filter(c=>{ const L=(c.lang||"").toUpperCase(); return langKey ? L===langKey : !known.has(L); })
-      .sort((a,b)=> (!!b.downloaded - !!a.downloaded) || String(a.character||a.name).localeCompare(String(b.character||b.name), "zh-Hant"));
-    if(!chars.length) continue;
-    const head = document.createElement("div");
-    head.className = "tiny muted";
-    head.style.cssText = "margin:8px 0 2px;font-weight:700";
-    head.textContent = `${label}（${chars.filter(c=>c.downloaded).length}/${chars.length} ${t("lib.dlDone")}）`;
-    box.appendChild(head);
-    renderLibraryRows(box, chars);
-  }
-}
-function renderLibraryRows(box, chars){
-  for(const c of chars){
-    const tag = c.lang ? c.lang.toUpperCase() : "";
-    const emos = (c.emotions && c.emotions.length) ? c.emotions.join("／") : t("lib.noEmo");
-    const dl = !!c.downloaded;                       // 雲端＝曲庫，本機只是快取
-    const row = document.createElement("div");
-    row.className = "row"; row.style.cssText = "gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:rgba(127,127,127,.08)";
-    row.innerHTML =
-      `<span style="width:8px;height:8px;border-radius:4px;flex:0 0 auto;background:${dl?'#3ddc84':'#8a8f98'}"></span>`+
-      `<div style="flex:1;min-width:0">`+
-        `<div style="font-weight:600">${escapeHtml(c.character||c.name)}${tag?`<span class="tiny muted"> ${escapeHtml(tag)}</span>`:""}</div>`+
-        `<div class="tiny muted">${dl?t("lib.dlDone"):t("lib.dlNone")} · ${_sizeLabel(c.bytes)} · ${escapeHtml(emos)}</div>`+
-      `</div>`+
-      `<button class="btn ghost tiny lib_prep"${dl?" disabled":""}>${dl?t("lib.dlDone"):t("lib.prepare")}</button>`;
-    const btn = row.querySelector(".lib_prep");
-    if(dl) btn.style.opacity = ".55";
-    btn.addEventListener("click", async ()=>{
-      // 「預備」會把聲紋模型下載到運算端——那已經是在使用聲紋了，要先同意
-      if(!await requestVoiceConsent()){ toast(t("vc.needed")); return; }
-      btn.disabled = true; const old = btn.textContent; btn.textContent = t("lib.preparing");
-      try{
-        const r = await localPrepare(c.character||c.name, c.lang||"");
-        if(r && r.ok){
-          if(r.downloaded === undefined){
-            // 舊版伺服器不回 downloaded → 下載了也不會亮綠燈，直接講明白免得使用者一直重按
-            toast(t("lib.oldServer"));
-          } else {
-            const mb = Math.round((r.bytes||0)/1048576);
-            toast(`✅ ${c.character||c.name}${tag?(" "+tag):""}：`+t("lib.ready").replace("{mb}",mb).replace("{n}",r.files||0));
-          }
-          renderCloudLibrary().catch(()=>{});   // 重繪，讓狀態變「已下載」
-          refreshLocalVoices().catch(()=>{});   // 角色下拉的 ✅/☁️ 也跟著更新
-        } else {
-          toast("⚠️ "+((r&&r.error)||t("lib.prepFail")));
-        }
-      }catch(x){ toast("⚠️ "+(x.message||x)); }
-      finally{ btn.disabled = false; btn.textContent = old; }
-    });
-    box.appendChild(row);
-  }
-}
-
 // 換語言（或雙語顯示的開關／副語言）之後要重畫的所有東西。
 function relocalize(){
     applyI18n(state.settings.lang, secondaryOf());   // 先翻譯整個介面（含儲存狀態用的語言）
-
-    populateVoiceDropdown();                  // 角色語音清單即時用快取重新篩選
     renderCombo();                            // AAC 組合區空狀態文字跟著新語言重繪
     renderSevModes();                         // 使用模式三段（名稱與說明都是動態產生）
     renderWho();                              // 頂端使用者名（匿名／本機）也要跟著新語言
@@ -370,9 +167,6 @@ function relocalize(){
     renderClinicalBank(s=>{ const inp=$("#rehabTarget"); if(inp){ inp.value=s; $('.tab[data-tab="rehab"]')?.click(); } });
     renderAac();                              // AAC 分類 chip（「我的」分類名要跟著翻）
 
-    renderCloudList();                        // 雲端／電腦清單的空狀態（實機掃到它留在舊語言）
-    renderVoices();                           // 專屬聲音的空狀態與「缺權重」提示
-    renderVoiceConsent();                     // 聲紋同意狀態列（含日期，是動態文字）
     renderA11yScan();                         // 無障礙掃描的浮動列與速度標籤
     renderTgPrivacy();                        // 危機訊息只送指定家人的狀態列
     renderAdminCenter();                      // 開發者控制中心（只有管理員有這張卡；內容是動態產生）
@@ -402,8 +196,12 @@ function bindSettings(){
   $("#s_rate").addEventListener("input", e=>{ state.settings.rate=+e.target.value; $("#rateVal").textContent=e.target.value+"x"; save(); });
   $("#s_font").addEventListener("input", e=>{ state.settings.font=+e.target.value; $("#fontVal").textContent=e.target.value+"x"; applyTheme(); save(); });
   $("#s_confirmCard")?.addEventListener("change", e=>{ state.settings.confirmCard = e.target.checked; save(); });
-  $("#s_style")?.addEventListener("change", e=>{ state.settings.style = e.target.value; applyTheme(); save(); });
-  $("#s_contrast")?.addEventListener("change", e=>{ state.settings.highContrast = e.target.checked; applyTheme(); save(); });
+  setupAppearance({ state, save, applyTheme });
+  setupFeedback({ state });
+  // 觸感回饋兩個開關
+  const fb = (id, key) => { const el = $(id); if(!el) return; el.checked = !!state.settings[key];
+    el.addEventListener("change", e=>{ state.settings[key] = e.target.checked; save(); }); };
+  fb("#s_tapSound", "tapSound"); fb("#s_haptics", "haptics");
   $("#k_familyPhone")?.addEventListener("input", e=>{ state.settings.familyPhone = e.target.value.trim(); save(); });
   // 使用模式（三段選單在 renderSevModes 內綁 tap）＋重度退出 PIN
   if($("#care_pin")){
@@ -415,68 +213,12 @@ function bindSettings(){
     });
   }
   setupWebgpu();
-  setupVoices();
   // 新增一筆預設是「要貼金鑰」的那種。免金鑰的帳號額度有自己那張卡（要授權、
   // 要選專案），從這顆按鈕生出來的話會是一筆立刻就在報錯的供應商。
   $("#addLlm").addEventListener("click", ()=>{ state.llmApis.push({id:newId(),provider:"gemini",key:"",model:""}); save(); renderProviderList("#llmList","llmApis",LLM_PROVIDERS); });
   $("#addTts")?.addEventListener("click", ()=>{ state.ttsApis.push({id:newId(),provider:"gemini",key:"",model:""}); save(); renderProviderList("#ttsList","ttsApis",TTS_PROVIDERS); });
   $("#s_ttsVoice")?.addEventListener("change", e=>{ state.settings.ttsVoice = e.target.value; save(); });
   $("#addImg").addEventListener("click", ()=>{ state.imageApis.push({id:newId(),provider:"pollinations",key:"",model:""}); save(); renderProviderList("#imgList","imageApis",IMAGE_PROVIDERS); });
-  // 本地語音引擎
-  $("#lt_enabled").addEventListener("change", async e=>{
-    state.settings.localTtsEnabled = e.target.checked; save();
-    // 開電腦運算時若已選了角色語音、卻還沒有聲紋同意，就在這裡問一次。
-    // 不同意也不把開關收回去：生圖、文字照樣可以交給電腦，只有聲音不用專屬聲紋。
-    if(e.target.checked && state.settings.localVoiceName && !hasVoiceConsent()){
-      if(!await requestVoiceConsent()) toast(t("vc.needed"));
-    }
-    if(e.target.checked) await refreshLocalVoices();
-  });
-  $("#lt_add").addEventListener("click", addCloudServer);
-  $("#lt_url").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); addCloudServer(); } });
-  $("#lt_detect").addEventListener("click", refreshLocalVoices);
-
-  if($("#lib_refresh")) $("#lib_refresh").addEventListener("click", ()=>renderCloudLibrary().catch(()=>{}));
-  if($("#lt_emotion")) $("#lt_emotion").addEventListener("change", e=>{ state.settings.voiceEmotion = e.target.value; save(); });
-  // ngrok 雲端通道：token/domain 存帳號雲端 + 鏡射到配對文件（Colab 用配對碼取）
-  const pushNgrok = async ()=>{
-    save();
-    const st = $("#ng_status");
-    if(!state.uid || state.uid==="local"){ if(st) st.textContent = t("ng.needLogin"); return; }
-    if(st) st.textContent = t("ng.saving");
-    const ok = await pushNgrokBridge();
-    if(st) st.textContent = ok ? t("ng.saved") : t("ng.saveFail");
-  };
-  if($("#ng_token")){
-    $("#ng_token").addEventListener("change", e=>{ state.apiKeys.ngrokToken = e.target.value.trim(); pushNgrok(); });
-    $("#ng_domain").addEventListener("change", e=>{
-      // 正規化成純網域：使用者常貼整串網址（https://xxx.ngrok-free.app/）——
-      // ngrok 的 domain 參數帶 scheme/斜線會 ERR_NGROK_9038 開不了通道
-      const d = e.target.value.trim().replace(/^https?:\/\//i,"").split("/")[0].replace(/\.$/,"");
-      e.target.value = d;
-      state.apiKeys.ngrokDomain = d; pushNgrok();
-    });
-    // 一鍵把 Colab 的 ngrok 固定網域加進連線清單並偵測（免手動複製到上面欄位）
-    if($("#ng_use")) $("#ng_use").addEventListener("click", ()=>{
-      const d = ($("#ng_domain").value||"").trim();
-      if(!d){ toast(t("ng.needDomain")); return; }
-      addCloudUrl(d);
-    });
-    $("#ng_copy").addEventListener("click", async ()=>{
-      try{ await navigator.clipboard.writeText($("#ng_pair").value); toast(t("ng.copied")); }
-      catch{ toast(t("ng.copyFail")); }
-    });
-  }
-  $("#lt_voice").addEventListener("change", async e=>{
-    const [name, lang] = (e.target.value||"").split("|");
-    if(!name) return;
-    state.settings.localVoiceName = name; state.settings.localVoiceLang = lang||""; save();
-    // 選角色＝要開始用某個人的聲紋講話，沒有同意就先停在這裡（選擇照樣記住，同意後即生效）
-    if(!await requestVoiceConsent()){ toast(t("vc.needed")); return; }
-    toast(t("toast.voiceSwitching").replace("{name}", name));
-    try{ await localSwitch(name, lang); toast(t("toast.voiceSwitched").replace("{name}", name)); }
-    catch(x){ toast(t("toast.voiceSwitchFail")+(x.message||x)); }
-  });
 }
 
 // 多供應商/多金鑰清單：供應商下拉 + 金鑰欄 + 刪除
@@ -545,21 +287,12 @@ function renderProviderList(containerId, listKey, catalog){
  */
 /**
  * 語音供應商那張卡底下的「實際朗讀順序」。
- *
- * 上面那份清單只有**需要金鑰的雲端語音**，而目前只有 Gemini 一家——所以卡片
- * 看起來像「這個 App 只支援一種聲音」。其實朗讀會依序試三層，另外兩層是在
- * 別的地方設定的（專屬聲音在「電腦幫忙跑」，瀏覽器語音根本不用設定）。
- * 把三層都列出來，順序與狀態一眼看得到，才不會有人以為只有 Gemini。
  */
 function renderTtsLayers(){
   const box = $("#ttsLayers");
   if(!box) return;
   const webOk = "speechSynthesis" in window;
   const rows = [
-    // 專屬聲音要有聲紋同意才會真的用（localtts.js 的 localTtsEnabled 會擋），
-    // 這裡跟著顯示，不然列表寫「使用中」、實際唸出來卻是別的聲音。
-    { key:"tts.layerLocal",   ok: localHas("tts") && hasVoiceConsent(),
-      st: !localHas("tts") ? "tts.stOff" : hasVoiceConsent() ? "tts.stOn" : "vc.layerNeed" },
     { key:"tts.layerCloud",   ok: hasCloudTts(),
       st: hasCloudTts() ? "tts.stOn" : "tts.stNone" },
     { key:"tts.layerBrowser", ok: webOk,
@@ -816,10 +549,6 @@ function setupTabs(){
       // 回到設定一律從索引開始。停在上次那一頁的話，使用者會以為設定頁
       // 就只有那一區——他不知道要先按返回才看得到其他項目。
       closeSettingsCard();
-      // 每次切進設定就重讀一次雲端，不然手機上剛錄好的東西要重新整理才看得到——
-      // 而使用者不會想到要重新整理，只會覺得兩邊沒有同步。
-
-      renderVoices().catch(()=>{});
     }
   }));
 }
@@ -1012,7 +741,9 @@ let aacSearch = "";           // 搜尋字串（有字時蓋掉分類瀏覽）
 function aacCats(){
   return (state.customCards||[]).length ? [CC_CAT, ...AAC_CATS] : AAC_CATS;
 }
-const catLabel = c => c === CC_CAT ? t("cc.myCards") : (t("aac.cat."+c) + " " + (CAT_EMOJI[c]||""));
+// AAC 分類 chip 的 HTML：圖示放前面、名稱是獨立的文字節點，雙語顯示才查得到名稱、把副語言排在下一行。
+const catChipHtml = c => c === CC_CAT ? escapeHtml(t("cc.myCards"))
+  : `<span aria-hidden="true">${escapeHtml(CAT_EMOJI[c]||"")}</span> ${escapeHtml(t("aac.cat."+c))}`;
 
 // 目前要顯示的卡片，統一成 {id?, emoji?, img?, word, pos}
 function aacCards(cat){
@@ -1048,7 +779,7 @@ function bindCards(sel){
 function renderAac(){
   const cats = aacCats();
   if(!cats.includes(aacCat)) aacCat = cats[0];
-  $("#aacCats").innerHTML = cats.map(c=>`<span class="chip ${c===aacCat?'on':''}" data-c="${escapeHtml(c)}">${escapeHtml(catLabel(c))}</span>`).join("");
+  $("#aacCats").innerHTML = cats.map(c=>`<span class="chip ${c===aacCat?'on':''}" data-c="${escapeHtml(c)}">${catChipHtml(c)}</span>`).join("");
   $$("#aacCats .chip").forEach(ch=>bindTap(ch, ()=>{ aacCat=ch.dataset.c; renderAac(); }, 250));
   // 字級：s2~s4 加在網格上（s3 兩欄、s4 一欄，自動降級）；字級切換 chip 同步高亮
   const s = Math.max(1, Math.min(4, +state.settings.aacScale || 1));
@@ -1372,10 +1103,17 @@ function renderClinicalBank(onPick){
   // 顯示的字和送去練習的字是同一個字串，不然唸的跟比對的不一樣，分數會永遠是 0。
   // 四級（名詞→動作→短句→情境句）由易到難，每級在四種語言都至少 8 題（見 clinical.js）。
   const bank = bankFor();
+  // 雙語顯示：同源題目（中文題庫翻過去的那些）在下面附副語言的同一題；各語言自己加的題目沒有對照，只顯示一行。
+  const sec = secondaryLang(), L = document.documentElement.getAttribute("data-lang") || state.settings.lang;
+  const gloss = new Map();
+  if(sec) CLINICAL_BANK.forEach(g => g.items.forEach(zh => gloss.set(practiceItem(zh, L), practiceItem(zh, sec))));
+  const sub = (s) => { const n = sec && bi2Node(gloss.get(s), s); return n ? n.outerHTML : ""; };
+  const head = (g) => { const p = `${t(g.levelKey)} · ${t(g.key)}`;
+    const n = sec && bi2Node(`${t(g.levelKey, sec)} · ${t(g.key, sec)}`, p); return escapeHtml(p) + (n ? n.outerHTML : ""); };
   box.innerHTML = bank.map((g,gi)=>
-    `<div style="margin-top:8px"><div class="tiny muted">${escapeHtml(t(g.levelKey))} · ${escapeHtml(t(g.key))}</div>
-      <div class="chips" style="margin-top:4px">${g.items.map((s,i)=>
-        `<span class="chip" data-g="${gi}" data-i="${i}">${escapeHtml(s)}</span>`
+    `<div style="margin-top:8px"><div class="tiny muted" data-no-bi2>${head(g)}</div>
+      <div class="chips" style="margin-top:4px" data-no-bi2>${g.items.map((s,i)=>
+        `<span class="chip" data-g="${gi}" data-i="${i}">${escapeHtml(s)}${sub(s)}</span>`
       ).join("")}</div></div>`).join("");
   $$("#rehabBank .chip").forEach(c=>bindTap(c, ()=>
     onPick(bank[+c.dataset.g].items[+c.dataset.i]), 250));
@@ -1472,8 +1210,9 @@ function renderWho(){
 }
 function showApp(user){
   $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
-  _user = user; renderWho();
+  _user = user;
   applyTheme(); applyI18n(state.settings.lang, secondaryOf());
+  renderWho();   // 要在 applyI18n 之後：t() 看的是 <html data-lang>，先畫會用到上一個語言
   // 設定索引的每一列是從卡片的 h3 抄過來的，**applyI18n 掃不到它**（它是動態產生的）。
   // 雲端設定把語言換掉時不重建，索引就會卡在登入前那個語言——整頁都翻好了，
   // 只有設定的目錄還是英文。
@@ -1491,20 +1230,10 @@ function showApp(user){
   // 活動期間的共用金鑰：登入完在背景讀一次。借不到就安靜略過——
   // 使用者本來就還有免金鑰的保底可以用，不該因為借不到而看到錯誤。
   initShared().then(()=>{ renderSharedNote(); renderCampaignChip(); }).catch(()=>{});
-  // 開了「讓電腦幫忙跑運算」就自動偵測一次，不要等使用者按「偵測連線」。
-  //
-  // 原本 detectLocalTts() 只掛在那顆按鈕上，所以設定明明開著、角色語音也選好了，
-  // 只要沒手動按過偵測，朗讀出來的還是瀏覽器機械音——而且每次重新整理都會退回去。
-  // 生圖與文字重組的「電腦幫忙跑」也一樣（localHas 要偵測過才會是 true）。
-  // 背景跑、失敗就安靜略過：連不上本來就會自動退回雲端／瀏覽器語音。
-  if(localComputeEnabled()) refreshLocalVoices().catch(()=>{});
-
   $("#campaignChip").addEventListener("click", showCampaignInfo);
   renderAac(); renderCombo(); renderCcList(); renderQuickSos(); setupCrisis();
   setStoryToast(toast); setupStory();
   setupHeadControl(msg=>{ const el=$("#headStatus"); if(el) el.textContent = msg; });
-  // 同意／撤回後：朗讀層級清單要跟著變（撤回＝立刻停用專屬聲音）
-  if(setupVoiceConsent()) onVoiceConsentChange(ok=>{ renderTtsLayers(); toast(t(ok ? "vc.granted" : "vc.revoked")); });
   setupA11yScan();
   // 臨床題庫點一下＝填進目標句欄位並捲到練習區
   renderClinicalBank(s=>{ const inp=$("#rehabTarget"); if(!inp) return;
@@ -1529,7 +1258,6 @@ function renderFavorites(){
 function main(){
   applyI18n(state.settings.lang, secondaryOf());   // 登入畫面也先翻譯
   setupTabs(); setupActions(); setupAac(); setupCamera(); setupAudioDirect(); bindSettings();
-  setupDemo();                      // 自動演示面板（要在 setupSettingsSubpages 之前：索引是從既有卡片掃出來的）
   setupSettingsSubpages();          // 設定索引（要在 applyI18n 之後：每一列都取自 h3 的譯文）
   setupKiosk({ onExit: ()=>toast(t("care.exited")) });
   setRehabToast(toast); setReportToast(toast); setSpeechToast(toast);
@@ -1562,9 +1290,6 @@ function main(){
     onUser:(u)=>{
       if(u){
         showApp(u);
-        // 登入之後才讀得到雲端樣板。不 await——這是背景工作，
-        // 不該讓整個畫面等 Drive 回來（沒網路時那是好幾秒）。
-
       } else showLogin();
     },
     onSaved:(msg)=>{ const el=$("#saveState"); if(el) el.textContent=t(msg); }
@@ -1582,167 +1307,4 @@ function authErrorText(e){
   if(/operation-not-allowed/i.test(code))    return t("auth.notEnabled");
   if(/too-many-requests/i.test(code))        return t("auth.tooMany");
   return t("auth.generic") + code;
-}
-
-// ── 我的專屬聲音（Drive 上的語音模型）──────────────────────
-//
-// 直接讀 Drive，不透過電腦端的語音服務——電腦不一定開著，而「我有哪些聲音」
-// 這個問題不需要 GPU 也答得出來。合成仍然在電腦或 Colab 上跑。
-function fmtBytes(n){
-  if(!n) return "";
-  const mb = n / (1024 * 1024);
-  return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${Math.round(mb)} MB`;
-}
-
-/**
- * 「現在讀的是誰的雲端硬碟」＋一顆換帳號的按鈕。
- *
- * 這是「Drive 上還沒有語音模型」最常見、也最看不出來的原因：一個人有兩個
- * Google 帳號很平常，而 drive.file 只看得到本 App 在**這個帳號**建立的檔案。
- * 登錯帳號時那句話本身沒有錯（這個帳號確實沒有），但他看著另一個帳號裡滿滿的
- * 資料夾，只會覺得東西不見了。講出信箱，一秒就看得出是不是登錯。
- *
- * 按鈕是動態產生的，**不能靠 data-i18n**：applyI18n 只在切語言時掃一次 DOM，
- * 那時這顆還不存在。組 HTML 時就要呼叫 t()。
- */
-function accountLineHtml(){
-  const mail = accountEmail();
-  if(!mail) return "";
-  return `<p class="tiny muted" style="opacity:.75;margin-top:6px">${
-      escapeHtml(t("set.voicesAccount").replace("{email}", mail))}
-    <button id="btnSwitchAccount" class="btn ghost" style="margin-left:6px"
-      >${escapeHtml(t("set.voicesSwitchAccount"))}</button></p>`;
-}
-
-/**
- * 情緒標籤照介面語言顯示成繁體。
- *
- * 這些字直接來自 Drive 上的參考音檔名（【开心】…），而曲庫多半是用簡體工具
- * 建的，所以清單會冒出「厌恶・吃惊・开心」。使用者選的是繁體介面，卻在
- * 自己的聲音底下看到一排簡體字——只有顯示要轉，Drive 上的檔名不動
- * （那是三端比對用的鍵，改了就對不上）。
- */
-function zhDisp(s){
-  return I18N_LANG_IS_TW() ? toTraditionalSync(String(s ?? "")) : String(s ?? "");
-}
-const I18N_LANG_IS_TW = () => (state.settings.lang || "").startsWith("zh");
-
-/** 重新授權 Drive。錯誤與空狀態兩條路都會放這顆，所以抽出來共用。 */
-function bindDriveReauth(){
-  $("#btnDriveReauth")?.addEventListener("click", async (ev)=>{
-    const b = ev.currentTarget;
-    if(b.disabled) return;
-    b.disabled = true;
-    try{ await reauthorizeDrive(); await renderVoices(); }
-    catch(err){ if(!isBenignAuthError(err)) toast(authErrorText(err)); b.disabled = false; }
-  });
-}
-
-function bindSwitchAccount(){
-  $("#btnSwitchAccount")?.addEventListener("click", async (ev)=>{
-    const b = ev.currentTarget;
-    if(b.disabled) return;
-    b.disabled = true;
-    try{ await switchAccount(); }
-    catch(err){ if(!isBenignAuthError(err)) toast(authErrorText(err)); b.disabled = false; }
-  });
-}
-
-async function renderVoices(){
-  const box = $("#voiceList");
-  if(!box) return;
-  box.innerHTML = `<p class="tiny muted">${t("set.voicesLoading")}</p>`;
-  let list;
-  try{
-    list = await listVoices();
-  }catch(e){
-    // 三種失敗要說三種話。全部畫成「還沒有語音模型」的話，
-    // 一個明明錄好了聲音的人會以為自己的東西不見了。
-    //
-    // 「沒有 Drive 權杖」的情況要特別處理：Firebase 登入狀態存在 IndexedDB
-    // （關掉分頁還在），Drive token 存在 sessionStorage（關掉分頁就沒了），
-    // 所以重開瀏覽器之後使用者是「已登入但沒有權杖」——畫面不會跳登入頁，
-    // 而這裡卻叫他「重新登入」。他登入著，這句話對他是矛盾的。
-    // 給一顆就地重新授權的按鈕，不要叫他登出再登入。
-    const needsAuth = e.message === "noDrive" || e.message === "driveExpired";
-    const msg = needsAuth
-      ? (needsDriveReauth() ? t("set.voicesNeedAuth") : t("set.voicesNoDrive"))
-      : escapeHtml(e.message);
-    box.innerHTML = `<p class="tiny muted">${msg}</p>` +
-      // 這顆按鈕是動態產生的，**不能靠 data-i18n**：applyI18n 只在切語言時
-      // 掃一次 DOM，那時這顆還不存在，於是它會永遠停在寫死的中文。
-      // 動態內容一律在組 HTML 時就呼叫 t()（renderVoices 本身有掛在切語言的重繪清單裡）。
-      (needsAuth ? `<button id="btnDriveReauth" class="btn ghost" style="margin-top:6px"
-                      >${escapeHtml(t("set.voicesReauth"))}</button>` : "") +
-      accountLineHtml();
-    bindSwitchAccount();
-    bindDriveReauth();
-    return;
-  }
-  if(!list.length){
-    // 「還沒有語音模型」對一個明明看得到那些資料夾就在 Drive 上的人，
-    // 是一句沒有用的話。空清單有四種完全不同的原因，畫面上卻長得一模一樣——
-    // 這裡把實際走到哪一步、看到哪些資料夾講出來，他才知道要去修哪裡。
-    // 一次組完再寫進去。innerHTML += 會把整段重新解析，之前掛上去的事件監聽
-    // 全部消失——換帳號按鈕會變成按了沒反應的裝飾品。
-    const parts = [`<p class="tiny muted">${t("set.voicesEmpty")}</p>`];
-    // 這一條要排在最前面，而且**先於任何診斷**：權限不夠時，底下走資料夾看到的
-    // 一切都是殘缺的（別的程式建立的檔案在這個權杖眼中根本不存在），
-    // 那些描述只會把人帶去修沒有壞的東西。
-    if(needsScopeUpgrade()){
-      parts.push(`<p class="tiny muted" style="opacity:.75">${escapeHtml(t("set.voicesScopeUpgrade"))}
-        <button id="btnDriveReauth" class="btn ghost" style="margin-left:6px"
-          >${escapeHtml(t("set.voicesReauth"))}</button></p>`);
-    }
-    try{
-      const drive = await import("./drive.js?v=1.6.6");
-      const d = await drive.diagnoseVoiceModels();
-      // 同名根要先講。有兩個 Speak-My-Life 時，底下那些「沒有 Models」之類的
-      // 描述全部都是在講錯的那一個資料夾，先看到它才不會被帶去修錯的地方。
-      if(d.roots > 1){
-        parts.push(`<p class="tiny muted" style="opacity:.75">${
-          escapeHtml(t("set.diagDupRoot").replace("{n}", String(d.roots)).replaceAll("{name}", d.rootName))}</p>`);
-      }
-      // 「Speak-My-Life 底下只有 AcousticModels」＝這個資料夾裡只有本 App 自己寫過的東西。
-      // 這幾乎一定是登錯 Google 帳號：曲庫在另一個帳號，而 drive.file 看不到它。
-      // 泛用的「沒有 Models 資料夾」會把人帶去檢查資料夾結構，方向就錯了。
-      const onlyOurs = d.step === "noModels" && d.rootKids.length > 0 &&
-        d.rootKids.every(n => n.toUpperCase() === "ACOUSTICMODELS");
-      const line =
-        d.step === "noRoot"   ? t("set.diagNoRoot").replace("{name}", d.root)
-      : onlyOurs              ? t("set.diagWrongAccount").replaceAll("{name}", d.rootName)
-      : d.step === "noModels" ? t("set.diagNoModels").replace("{name}", d.rootName).replace("{kids}", d.rootKids.join("、") || "—")
-      : d.step === "legacy"   ? t("set.diagLegacy").replace("{langs}", d.legacy.join("、"))
-      : d.chars.length        ? t("set.diagHasChars").replace("{chars}", d.chars.slice(0,8).join("、"))
-      : d.catalog             ? t("set.diagCatalogOnly").replace("{n}", String(d.catalog))
-      : d.langs.length        ? t("set.diagEmptyLang").replace("{langs}", d.langs.join("、"))
-      :                         t("set.diagEmptyModels").replace("{kids}", d.modelKids.join("、") || "—");
-      parts.push(`<p class="tiny muted" style="opacity:.75">${escapeHtml(line)}</p>`);
-    }catch{ /* 診斷失敗就算了，第一句已經說明狀況 */ }
-    // 帳號放最後：上面幾句解釋了「這個帳號裡沒有」，這句回答「那這是哪個帳號」，
-    // 而換帳號正是接下來最可能要做的事。
-    parts.push(accountLineHtml());
-    box.innerHTML = parts.join("");
-    bindSwitchAccount();
-    bindDriveReauth();
-    return;
-  }
-  box.innerHTML = list.map(v=>`
-    <div class="row" style="align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--sep,#eee)">
-      <div style="flex:1;min-width:0">
-        <div style="font-size:15px">${escapeHtml(v.character)} <span class="tiny muted">${escapeHtml(v.lang)}</span></div>
-        <div class="tiny" style="color:var(--accent,#007AFF)">
-          ${v.emotions.map(e=>escapeHtml(zhDisp(e))).join("・") || "—"}
-        </div>
-        ${v.ready ? "" : `<div class="tiny muted">${t("set.voicesNeedsFix")}</div>`}
-        ${v.fromCatalog ? `<div class="tiny muted">${t("set.voicesFromCatalog")}</div>` : ""}
-      </div>
-      <div class="tiny muted">${fmtBytes(v.bytes)}</div>
-    </div>`).join("");
-}
-
-// 沒有「重新讀取」按鈕是刻意的：切進設定頁就會自動重讀（見 setupTabs），
-// 使用者不該為了看到最新狀態去按一顆按鈕——他多半也想不到要按。
-function setupVoices(){
-  renderVoices().catch(()=>{});
 }

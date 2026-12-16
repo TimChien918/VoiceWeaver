@@ -1,4 +1,4 @@
-// 危機介入視窗——與 App 的 CrisisConversationWindow / SpeakMyLifeCore 同一套流程。
+// 危機介入視窗——與 App 的 CrisisConversationWindow / VoiceWeaverCore 同一套流程。
 //
 // 觸發時機：使用者按下求助，或偵測到自傷語句被鎖定時。畫面設計刻意「不像軟體」：
 // 一顆會呼吸的圓、柔和的字、少量大按鈕。人在崩潰邊緣時，介面越複雜越幫倒忙。
@@ -15,13 +15,13 @@
 // 這是刻意的——會走到這個畫面的人，正是最不該讓他一個人把求救關掉的時候。
 //
 // 呼吸引導不是裝飾：等待家人回應的那幾分鐘最難熬，給一個節奏可以跟著做。
-import { t } from "./i18n.js?v=1.6.6";
-import { state, save } from "./store.js?v=1.6.6";
+import { t } from "./i18n.js?v=1.7.2";
+import { state, save } from "./store.js?v=1.7.2";
 import {
   telegramSend, locationLine,
   telegramSendPhoto, telegramSendVoice, telegramPollReplies
-} from "./extras.js?v=1.6.6";
-import { currentHotlines, hotlinesFor, detectCountry } from "./hotlines.js?v=1.6.6";
+} from "./extras.js?v=1.7.2";
+import { currentHotlines, hotlinesFor, detectCountry } from "./hotlines.js?v=1.7.2";
 
 const $ = s => document.querySelector(s);
 

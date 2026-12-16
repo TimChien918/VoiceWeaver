@@ -13,10 +13,10 @@
 //
 // ② 停留點選：滑鼠／觸控筆停在按鈕上 N 秒就自動點。給能移動指標、但按不下去
 //    （或按下時會抖到旁邊）的人。秒數與鼻控共用（headcontrol.js 的 setDwellMs）。
-import { t } from "./i18n.js?v=1.6.6";
-import { state, save } from "./store.js?v=1.6.6";
-import { setDwellMs } from "./headcontrol.js?v=1.6.6";
-import { startBlink, stopBlink, blinkRunning, setBlinkHold } from "./blink.js?v=1.6.6";
+import { t, primaryText } from "./i18n.js?v=1.7.2";
+import { state, save } from "./store.js?v=1.7.2";
+import { setDwellMs } from "./headcontrol.js?v=1.7.2";
+import { startBlink, stopBlink, blinkRunning, setBlinkHold } from "./blink.js?v=1.7.2";
 
 const $ = (s) => document.querySelector(s);
 
@@ -78,7 +78,7 @@ function highlight(el) {
   if (!el) { setLabel(""); return; }
   el.classList.add("scan-hl");
   try { el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch {}
-  const txt = (el.getAttribute("aria-label") || el.innerText || el.value || "").replace(/\s+/g, " ").trim();
+  const txt = (el.getAttribute("aria-label") || primaryText(el) || el.value || "").replace(/\s+/g, " ").trim();   // 扣掉雙語小字
   setLabel(txt.length > 42 ? txt.slice(0, 40) + "…" : txt);
 }
 
