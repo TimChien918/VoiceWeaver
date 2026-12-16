@@ -168,11 +168,16 @@ function applyLoaded(d){
   // 1.7.0：不再分視覺風格（科技／可愛／動漫／簡約都移除），只剩深淺色＋毛玻璃開關。
   // 舊資料的 style 一律清掉；舊的「霧面玻璃」併進「毛玻璃」。
   delete state.settings.style; delete state.settings.glassIntro;
+  // 1.7.2：與 Android App 1.7.2 同步，移除需要電腦／Colab／自架伺服器的功能。
+  // 舊資料裡的這幾欄直接丟掉，下次存檔就不會再寫回雲端。
+  for(const k of ["localTtsEnabled","localTtsUrl","localComputeServers","localVoiceName","localVoiceLang","voiceEmotion","voiceConsent"])
+    delete state.settings[k];
   if(state.settings.material === "frost") state.settings.material = "liquid";
   if(state.settings.material !== "flat") state.settings.material = "liquid";
   // 舊的「高對比模式」勾選＝新的「低視力」
   if(state.settings.highContrast && state.settings.vision === "standard") state.settings.vision = "lowvision";
   state.apiKeys  = { ...DEFAULTS.apiKeys,  ...(d.apiKeys||{}) };
+  for(const k of ["ngrokToken","ngrokDomain","ngrokPairCode"]) delete state.apiKeys[k];   // Colab 通道已移除
   state.llmApis  = Array.isArray(d.llmApis) ? d.llmApis : [];
   state.imageApis= Array.isArray(d.imageApis) ? d.imageApis : [];
   state.ttsApis  = Array.isArray(d.ttsApis) ? d.ttsApis : [];
