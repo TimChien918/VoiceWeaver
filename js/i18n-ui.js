@@ -3,7 +3,7 @@
 // 跟 i18n-sml.js / i18n-admin.js 同一個做法：另開一支、直接把鍵併進同一個 STRINGS 物件，
 // t()、data-i18n、applyI18n 全部照舊運作。i18n.js 很大、也有其他工作同時在改，
 // 分開放可以避免互相覆蓋。app.js 在第一次 applyI18n 之前匯入這支。
-import { STRINGS } from "./i18n.js?v=1.7.1";
+import { STRINGS } from "./i18n.js?v=1.7.2";
 
 Object.assign(STRINGS, {
   // ── 視覺輔助與觸感回饋 ──
@@ -22,11 +22,6 @@ Object.assign(STRINGS, {
   "fb.hapticsDesc": { "zh-TW":"按下時手機輕震一下（支援的 Android 手機）。", "en":"A light buzz when you tap (supported Android phones).",
                       "ja":"タップ時に軽く振動（対応 Android 端末）。", "ko":"탭할 때 가볍게 진동 (지원되는 Android 기기)." },
   // ── 晶透風格與外觀設定（js/appearance.js）──
-  "style.glass": { "zh-TW":"晶透（預設）", "en":"Glass (default)", "ja":"グラス（既定）", "ko":"글래스 (기본)" },
-  "blurb.glass": { "zh-TW":"白與黑的極簡留白 · 可調整的玻璃材質，深淺色跟隨設定",
-                   "en":"Minimal white & black · adjustable glass, follows light/dark",
-                   "ja":"白と黒のミニマル · 調整できるガラス素材、明暗は設定に追従",
-                   "ko":"미니멀한 흰색·검정 · 조절 가능한 유리 재질, 밝기는 설정 따름" },
   "ap.material": { "zh-TW":"玻璃效果", "en":"Glass effect", "ja":"ガラス効果", "ko":"유리 효과" },
   "ap.liquid": { "zh-TW":"毛玻璃", "en":"Glass", "ja":"すりガラス", "ko":"유리 효과" },
   "ap.flat":   { "zh-TW":"不用毛玻璃", "en":"No glass", "ja":"ガラスなし", "ko":"유리 효과 끄기" },
@@ -68,8 +63,8 @@ Object.assign(STRINGS, {
   "feat.reportD": { "zh-TW":"趨勢圖、CSV 匯出、Telegram 推送", "en":"Trend charts, CSV export, Telegram push",
                     "ja":"推移グラフ・CSV出力・Telegram送信", "ko":"추세 그래프, CSV 내보내기, 텔레그램 전송" },
   "feat.tts": { "zh-TW":"多語言 TTS/STT", "en":"Multilingual TTS/STT", "ja":"多言語 TTS/STT", "ko":"다국어 TTS/STT" },
-  "feat.ttsD": { "zh-TW":"中英日韓語音輸入與朗讀", "en":"Speak and listen in 中文 · English · 日本語 · 한국어",
-                 "ja":"中・英・日・韓の音声入力と読み上げ", "ko":"중·영·일·한 음성 입력과 읽기" },
+  "feat.ttsD": { "zh-TW":"中英日韓阿五種語言的語音輸入與朗讀", "en":"Speak and listen in 中文 · English · 日本語 · 한국어 · العربية",
+                 "ja":"中・英・日・韓・アラビア語の音声入力と読み上げ", "ko":"중·영·일·한·아랍어 음성 입력과 읽기" },
   "feat.sync": { "zh-TW":"雲端同步", "en":"Cloud sync", "ja":"クラウド同期", "ko":"클라우드 동기화" },
   "feat.syncD": { "zh-TW":"Firebase 跨裝置同步", "en":"Firebase sync across devices",
                   "ja":"Firebase で端末間同期", "ko":"Firebase 기기 간 동기화" },

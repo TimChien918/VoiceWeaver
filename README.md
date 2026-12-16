@@ -11,7 +11,7 @@
 ![Pages](https://img.shields.io/badge/GitHub%20Pages-Live-0a84ff)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-FFCA28?logo=firebase&logoColor=black)
 ![No backend](https://img.shields.io/badge/後端-無（純%20API）-lightgrey)
-![i18n](https://img.shields.io/badge/介面-中%20%7C%20EN%20%7C%20日%20%7C%20한-6f42c1)
+![i18n](https://img.shields.io/badge/介面-中%20%7C%20EN%20%7C%20日%20%7C%20한%20%7C%20عربي-6f42c1)
 
 [Live Demo](https://timchien918.github.io/VoiceWeaver-Web/) ·
 [Android App 原始碼](https://github.com/TimChien918/VoiceWeaver)
@@ -144,7 +144,11 @@ flowchart LR
   - **色盲友善**：色盲安全色盤，詞性圖卡另加形狀記號（■▲●◆），不只靠顏色。
   - **低視力**：黑底、亮黃／白粗框、超大字，強制不用毛玻璃並降低動畫，同時啟用高對比。
   - 另有字體大小調整。
-- **介面語言**：繁中／English／日本語／한국어，介面語言同時決定朗讀與語音辨識語言。
+- **介面語言**：繁中／English／日本語／한국어／العربية（阿拉伯文整頁改成右到左），介面語言同時決定朗讀與語音辨識語言。
+- **雙語同步顯示**（設定 → 偏好）：主語言照原本大小顯示，副語言用小字排在正下方（例如英文＋阿拉伯文、中文＋英文），
+  給外籍看護、海外家人或治療師對照用。與 Android App 同一個做法：翻譯層不動（朗讀、Telegram、送給 AI 的提示詞都只用主語言），
+  只在畫面最後一步用反查表把「已翻好的主語言字串」對回副語言；按鈕、分頁、問候語、設定索引、臨床題庫都會顯示，
+  使用者輸入與 AI 產生的句子沒有對照，只顯示一行。副語言小字最小 10px，阿拉伯文小字各自保持正確的書寫方向（`js/i18n.js`）。
 
 ### 6. 晶透風格與外觀設定（1.7.x）
 
@@ -287,7 +291,8 @@ js/
 ├── ui.js               版面互動與動畫（只讀 DOM，拿掉也不影響功能）
 ├── appearance.js       外觀：淺深色、毛玻璃、透明度／模糊度、視覺輔助、外觀狀態廣播
 ├── feedback.js         點擊提示音、震動回饋、讀屏語意
-├── i18n.js / i18n-ui.js / i18n-sml.js / i18n-admin.js   四語介面字串
+├── i18n.js / i18n-ui.js / i18n-sml.js / i18n-admin.js   中英日韓介面字串＋雙語同步顯示
+├── i18n-ar.js          阿拉伯文介面字串（右到左）
 ├── migrate.js          舊版本機儲存鍵搬遷（最早執行）
 ├── store.js            Firebase 登入與 Firestore 同步（無 Firebase 退 localStorage）
 ├── providers.js        LLM／TTS／生圖供應商清單與輪詢（含 Gemini TTS 的 PCM→WAV）

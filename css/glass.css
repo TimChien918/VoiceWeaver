@@ -497,7 +497,7 @@ html[data-style="glass"] .ld-word{ -webkit-backdrop-filter:blur(10px); backdrop-
 /* 原生的主題下拉選單保留給程式與舊流程用（app.js 仍綁 change），畫面上改用分段控制 */
 select.ap-native{ display:none; }
 
-/* ═══════════════ 品牌：官方 Logo（聲波＋新芽）與 App 圖標 ═══════════════
+/* ═══════════════ 品牌：官方 Logo v2（漸層對話泡泡＋笑臉）與 App 圖標 ═══════════════
    頂端列用 Logo 的標誌部分（透明底）；深色模式提亮一點，深藍綠在純黑上才看得到。 */
 html[data-style="glass"] .brand-mark{ width:48px; height:36px; border-radius:0; box-shadow:none;
   background:center/contain no-repeat url("../assets/brand/logo-mark-128.png"); }

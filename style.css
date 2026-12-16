@@ -1122,10 +1122,24 @@ body.kiosk-on .scan-bar{ z-index:45; }
 /* ═══════════════ 雙語同步顯示（與 App 的 bilingualEnabled 對應） ═══════════════
    主語言照常顯示；第二語言以小字接在下方。只是給照顧者／治療師看的對照，
    不影響朗讀、搜尋與整句組合。 */
-.bi2{ display:block; font-size:.72em; font-weight:500; line-height:1.3; opacity:.72; margin-top:2px;
+.bi2{ display:block; font-size:max(10px, .72em); font-weight:500; line-height:1.3; opacity:.72; margin-top:2px;
   white-space:normal; text-transform:none; letter-spacing:0; }
-.btn .bi2, .chip .bi2, .tab .bi2{ display:none; }   /* 按鈕、膠囊、分頁太擠：不放第二語言 */
-.acard .bi2{ font-size:.68em; }
+/* 按鈕、膠囊、分頁也顯示副語言（與 App 1.7.3 一致），字更小、行距更緊，最小 10px 才看得清楚。 */
+.btn .bi2, .chip .bi2, .tab .bi2, .setrow .bi2{ font-size:max(10px, .66em); line-height:1.2; margin-top:1px; font-weight:500; }
+.btn .bi2, .chip .bi2{ opacity:.8; }
+.acard .bi2{ font-size:max(10px, .68em); }
+/* 雙語時按鈕要能長高：原本一行高的按鈕會把第二行切掉 */
+html.bilingual .btn, html.bilingual .chip, html.bilingual .tab{ height:auto; min-height:var(--tap-min, 44px); }
+html.bilingual .btn, html.bilingual .chip{ flex-wrap:wrap; row-gap:0; }
+/* 按鈕／膠囊本身是橫排 flex：副語言占滿一整行，才會排到主語言「下面」而不是旁邊 */
+.btn > .bi2, .chip > .bi2, .sos-btn > .bi2{ flex-basis:100%; text-align:center; }
+html.bilingual .btn{ padding-top:6px; padding-bottom:6px; }
+/* 分頁：手機底部列置中；桌機側欄（960px 以上）跟著標籤靠開頭對齊 */
+.tabs .tab .tab-lbl{ white-space:normal; text-align:center; }
+@media (min-width: 960px){ .tabs .tab .tab-lbl, .tabs .tab .bi2{ text-align:start; } }
+/* 勾選列：說明變成兩種語言後很高，勾選框改對齊第一行，不要掛在中間 */
+html.bilingual label.row{ align-items:flex-start; }
+html.bilingual label.row > input[type="checkbox"]{ margin-top:3px; flex:0 0 auto; }
 
 /* ═══════════════ 由右到左（阿拉伯文） ═══════════════
    版面大多是 flex／grid，dir="rtl" 會自動左右對調；這裡只補寫死 left/right 的地方。 */

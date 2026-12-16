@@ -1,37 +1,37 @@
-import "./migrate.js?v=1.7.1";   // 必須第一個：舊鍵 voiceweaver_web*／vw_* → sml_* 的本機資料搬遷，要在任何模組讀 localStorage 之前跑
-import { state, newId, initAuth, loginGoogle, loginAnon, logout, save, addHistory, listHistory, toggleFavorite, isBenignAuthError, accountEmail, switchAccount, needsScopeUpgrade } from "./store.js?v=1.7.1";
-import { LLM_PROVIDERS, IMAGE_PROVIDERS, TTS_PROVIDERS, TTS_VOICES, testEntry, hasCloudTts } from "./providers.js?v=1.7.1";
-import { initShared, sharedAvailable, sharedUsage, campaignActive, campaignStart, campaignEnd, campaignPersonal, campaignBoth } from "./shared.js?v=1.7.1";
+import "./migrate.js?v=1.7.2";   // 必須第一個：舊鍵 voiceweaver_web*／vw_* → sml_* 的本機資料搬遷，要在任何模組讀 localStorage 之前跑
+import { state, newId, initAuth, loginGoogle, loginAnon, logout, save, addHistory, listHistory, toggleFavorite, isBenignAuthError } from "./store.js?v=1.7.2";
+import { LLM_PROVIDERS, IMAGE_PROVIDERS, TTS_PROVIDERS, TTS_VOICES, testEntry, hasCloudTts } from "./providers.js?v=1.7.2";
+import { initShared, sharedAvailable, sharedUsage, campaignActive, campaignStart, campaignEnd, campaignPersonal, campaignBoth } from "./shared.js?v=1.7.2";
 import { WEBGPU_MODELS, webgpuSupported, probeWebgpu, webgpuEnabled, setWebgpuEnabled, webgpuModel,
-         setWebgpuModel, webgpuReady, webgpuLoading, loadWebgpu, onWebgpuProgress } from "./webgpu.js?v=1.7.1";
-import { reconstruct, composeAac, hasAnyLlmKey, classifyCrisisIntent } from "./llm.js?v=1.7.1";
-import { speak, speakNow, speakIn, listen, sttSupported, setSpeechToast } from "./speech.js?v=1.7.1";
-import { AAC_CATS, CAT_EMOJI, cardsOfCat, allCards, searchCards, CURRENCIES } from "./aac.js?v=1.7.1";
-import { feed as rankFeed, rankWithin, recordUse, activeItemCount } from "./aacrank.js?v=1.7.1";
-import { setupKiosk, enterKiosk } from "./kiosk.js?v=1.7.1";
-import { bindTap } from "./interaction.js?v=1.7.1";
-import { orderCards } from "./predict.js?v=1.7.1";
-import { bankFor } from "./clinical.js?v=1.7.1";
-import { markFirstSpeak, recordCandidateChoice, recordUndo, recordInputSource } from "./behavior.js?v=1.7.1";
-import { openCrisis, setupCrisis } from "./crisis.js?v=1.7.1";
-import { classifyRisk, containsCrisisSignal } from "./safety.js?v=1.7.1";
-import { preloadZhConv, toTraditionalSync } from "./zhconv.js?v=1.7.1";
-import { setupStory, renderStory, setStoryToast } from "./story.js?v=1.7.1";
-import { setupHeadControl } from "./headcontrol.js?v=1.7.1";
-import { startAudioCapture, stopAndInterpret, cancelAudioCapture, isRecording, hasNativeAudio } from "./audiodirect.js?v=1.7.1";
-import { generateImage, intentPrompt, detectLocation, recognizePhoto, telegramNotify } from "./extras.js?v=1.7.1";
-import { setupRehab, renderRehabLogs, setRehabToast } from "./rehab.js?v=1.7.1";
-import { setupReport, loadReport, setReportToast } from "./report.js?v=1.7.1";
-import "./i18n-sml.js?v=1.7.1";
-import "./i18n-admin.js?v=1.7.1";
-import "./i18n-ui.js?v=1.7.1";
+         setWebgpuModel, webgpuReady, webgpuLoading, loadWebgpu, onWebgpuProgress } from "./webgpu.js?v=1.7.2";
+import { reconstruct, composeAac, hasAnyLlmKey, classifyCrisisIntent } from "./llm.js?v=1.7.2";
+import { speak, speakNow, speakIn, listen, sttSupported, setSpeechToast } from "./speech.js?v=1.7.2";
+import { AAC_CATS, CAT_EMOJI, cardsOfCat, allCards, searchCards, CURRENCIES } from "./aac.js?v=1.7.2";
+import { feed as rankFeed, rankWithin, recordUse, activeItemCount } from "./aacrank.js?v=1.7.2";
+import { setupKiosk, enterKiosk } from "./kiosk.js?v=1.7.2";
+import { bindTap } from "./interaction.js?v=1.7.2";
+import { orderCards } from "./predict.js?v=1.7.2";
+import { bankFor, practiceItem, CLINICAL_BANK } from "./clinical.js?v=1.7.2";
+import { markFirstSpeak, recordCandidateChoice, recordUndo, recordInputSource } from "./behavior.js?v=1.7.2";
+import { openCrisis, setupCrisis } from "./crisis.js?v=1.7.2";
+import { classifyRisk, containsCrisisSignal } from "./safety.js?v=1.7.2";
+import { preloadZhConv } from "./zhconv.js?v=1.7.2";
+import { setupStory, renderStory, setStoryToast } from "./story.js?v=1.7.2";
+import { setupHeadControl } from "./headcontrol.js?v=1.7.2";
+import { startAudioCapture, stopAndInterpret, cancelAudioCapture, isRecording, hasNativeAudio } from "./audiodirect.js?v=1.7.2";
+import { generateImage, intentPrompt, detectLocation, recognizePhoto, telegramNotify } from "./extras.js?v=1.7.2";
+import { setupRehab, renderRehabLogs, setRehabToast } from "./rehab.js?v=1.7.2";
+import { setupReport, loadReport, setReportToast } from "./report.js?v=1.7.2";
+import "./i18n-sml.js?v=1.7.2";
+import "./i18n-admin.js?v=1.7.2";
+import "./i18n-ui.js?v=1.7.2";
 // 版面互動與動畫（首頁、導覽指示器、載入動畫…）。只讀 DOM、不碰狀態，拿掉也不影響功能。
-import "./ui.js?v=1.7.1";
-import { applyAppearance, setupAppearance } from "./appearance.js?v=1.7.1";
-import { setupFeedback } from "./feedback.js?v=1.7.1";
-import { applyI18n, t, primaryText } from "./i18n.js?v=1.7.1";
-import { mountAdminCenter, renderAdminCenter, refreshAdmin, touchDirectory } from "./admin.js?v=1.7.1";
-import { setupA11yScan, renderA11yScan } from "./a11yscan.js?v=1.7.1";
+import "./ui.js?v=1.7.2";
+import { applyAppearance, setupAppearance } from "./appearance.js?v=1.7.2";
+import { setupFeedback } from "./feedback.js?v=1.7.2";
+import { applyI18n, t, primaryText, bi2Node, secondaryLang } from "./i18n.js?v=1.7.2";
+import { mountAdminCenter, renderAdminCenter, refreshAdmin, touchDirectory } from "./admin.js?v=1.7.2";
+import { setupA11yScan, renderA11yScan } from "./a11yscan.js?v=1.7.2";
 
 const $ = (s)=>document.querySelector(s);
 const $$ = (s)=>document.querySelectorAll(s);
@@ -77,8 +77,6 @@ function applyTheme(){
   el.style.setProperty("--font", (state.settings.font||1)+"rem");
   applyAppearance(state);   // 材質＋透明度／模糊度，並通知演示系統（vw:appearance）
 }
-// applyTheme 在 t() 之前就會被呼叫（初始化順序），包一層避免未定義時炸掉
-function t2(k){ try{ return t(k); }catch{ return ""; } }
 
 // 使用模式（依嚴重程度，對齊 App 三段）
 const SEV_MODES = [
@@ -121,7 +119,6 @@ function fillSettings(){
   $("#s_rate").value = state.settings.rate; $("#rateVal").textContent = state.settings.rate+"x";
   $("#s_font").value = state.settings.font; $("#fontVal").textContent = state.settings.font+"x";
   if($("#s_confirmCard")) $("#s_confirmCard").checked = state.settings.confirmCard !== false;
-  if($("#s_contrast")) $("#s_contrast").checked = !!state.settings.highContrast;
   if($("#k_familyPhone")) $("#k_familyPhone").value = state.settings.familyPhone || "";
   // 使用模式（依嚴重程度）三段選單 + 重度退出 PIN
   renderSevModes();
@@ -152,12 +149,9 @@ function renderTgPrivacy(){
   el.style.color = ready ? "var(--ok, #188038)" : "var(--danger)";
 }
 
-function bindSettings(){
-  $("#k_tgtoken").addEventListener("input", e=>{ state.apiKeys.tgtoken=e.target.value.trim(); save(); renderTgPrivacy(); });
-  $("#k_tgchat").addEventListener("input", e=>{ state.apiKeys.tgchat=e.target.value.trim(); save(); renderTgPrivacy(); });
-  $("#s_theme").addEventListener("change", e=>{ state.settings.theme=e.target.value; applyTheme(); save(); });
-  $("#s_lang").addEventListener("change", e=>{ state.settings.lang=e.target.value;
-    applyI18n(state.settings.lang);          // 先翻譯整個介面（含儲存狀態用的語言）
+// 換語言（或雙語顯示的開關／副語言）之後要重畫的所有東西。
+function relocalize(){
+    applyI18n(state.settings.lang, secondaryOf());   // 先翻譯整個介面（含儲存狀態用的語言）
     renderCombo();                            // AAC 組合區空狀態文字跟著新語言重繪
     renderSevModes();                         // 使用模式三段（名稱與說明都是動態產生）
     renderWho();                              // 頂端使用者名（匿名／本機）也要跟著新語言
@@ -208,7 +202,6 @@ function bindSettings(){
   const fb = (id, key) => { const el = $(id); if(!el) return; el.checked = !!state.settings[key];
     el.addEventListener("change", e=>{ state.settings[key] = e.target.checked; save(); }); };
   fb("#s_tapSound", "tapSound"); fb("#s_haptics", "haptics");
-  $("#s_contrast")?.addEventListener("change", e=>{ state.settings.highContrast = e.target.checked; applyTheme(); save(); });
   $("#k_familyPhone")?.addEventListener("input", e=>{ state.settings.familyPhone = e.target.value.trim(); save(); });
   // 使用模式（三段選單在 renderSevModes 內綁 tap）＋重度退出 PIN
   if($("#care_pin")){
@@ -748,7 +741,9 @@ let aacSearch = "";           // 搜尋字串（有字時蓋掉分類瀏覽）
 function aacCats(){
   return (state.customCards||[]).length ? [CC_CAT, ...AAC_CATS] : AAC_CATS;
 }
-const catLabel = c => c === CC_CAT ? t("cc.myCards") : (t("aac.cat."+c) + " " + (CAT_EMOJI[c]||""));
+// AAC 分類 chip 的 HTML：圖示放前面、名稱是獨立的文字節點，雙語顯示才查得到名稱、把副語言排在下一行。
+const catChipHtml = c => c === CC_CAT ? escapeHtml(t("cc.myCards"))
+  : `<span aria-hidden="true">${escapeHtml(CAT_EMOJI[c]||"")}</span> ${escapeHtml(t("aac.cat."+c))}`;
 
 // 目前要顯示的卡片，統一成 {id?, emoji?, img?, word, pos}
 function aacCards(cat){
@@ -784,7 +779,7 @@ function bindCards(sel){
 function renderAac(){
   const cats = aacCats();
   if(!cats.includes(aacCat)) aacCat = cats[0];
-  $("#aacCats").innerHTML = cats.map(c=>`<span class="chip ${c===aacCat?'on':''}" data-c="${escapeHtml(c)}">${escapeHtml(catLabel(c))}</span>`).join("");
+  $("#aacCats").innerHTML = cats.map(c=>`<span class="chip ${c===aacCat?'on':''}" data-c="${escapeHtml(c)}">${catChipHtml(c)}</span>`).join("");
   $$("#aacCats .chip").forEach(ch=>bindTap(ch, ()=>{ aacCat=ch.dataset.c; renderAac(); }, 250));
   // 字級：s2~s4 加在網格上（s3 兩欄、s4 一欄，自動降級）；字級切換 chip 同步高亮
   const s = Math.max(1, Math.min(4, +state.settings.aacScale || 1));
@@ -1108,10 +1103,17 @@ function renderClinicalBank(onPick){
   // 顯示的字和送去練習的字是同一個字串，不然唸的跟比對的不一樣，分數會永遠是 0。
   // 四級（名詞→動作→短句→情境句）由易到難，每級在四種語言都至少 8 題（見 clinical.js）。
   const bank = bankFor();
+  // 雙語顯示：同源題目（中文題庫翻過去的那些）在下面附副語言的同一題；各語言自己加的題目沒有對照，只顯示一行。
+  const sec = secondaryLang(), L = document.documentElement.getAttribute("data-lang") || state.settings.lang;
+  const gloss = new Map();
+  if(sec) CLINICAL_BANK.forEach(g => g.items.forEach(zh => gloss.set(practiceItem(zh, L), practiceItem(zh, sec))));
+  const sub = (s) => { const n = sec && bi2Node(gloss.get(s), s); return n ? n.outerHTML : ""; };
+  const head = (g) => { const p = `${t(g.levelKey)} · ${t(g.key)}`;
+    const n = sec && bi2Node(`${t(g.levelKey, sec)} · ${t(g.key, sec)}`, p); return escapeHtml(p) + (n ? n.outerHTML : ""); };
   box.innerHTML = bank.map((g,gi)=>
-    `<div style="margin-top:8px"><div class="tiny muted">${escapeHtml(t(g.levelKey))} · ${escapeHtml(t(g.key))}</div>
-      <div class="chips" style="margin-top:4px">${g.items.map((s,i)=>
-        `<span class="chip" data-g="${gi}" data-i="${i}">${escapeHtml(s)}</span>`
+    `<div style="margin-top:8px"><div class="tiny muted" data-no-bi2>${head(g)}</div>
+      <div class="chips" style="margin-top:4px" data-no-bi2>${g.items.map((s,i)=>
+        `<span class="chip" data-g="${gi}" data-i="${i}">${escapeHtml(s)}${sub(s)}</span>`
       ).join("")}</div></div>`).join("");
   $$("#rehabBank .chip").forEach(c=>bindTap(c, ()=>
     onPick(bank[+c.dataset.g].items[+c.dataset.i]), 250));
@@ -1208,8 +1210,9 @@ function renderWho(){
 }
 function showApp(user){
   $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
-  _user = user; renderWho();
+  _user = user;
   applyTheme(); applyI18n(state.settings.lang, secondaryOf());
+  renderWho();   // 要在 applyI18n 之後：t() 看的是 <html data-lang>，先畫會用到上一個語言
   // 設定索引的每一列是從卡片的 h3 抄過來的，**applyI18n 掃不到它**（它是動態產生的）。
   // 雲端設定把語言換掉時不重建，索引就會卡在登入前那個語言——整頁都翻好了，
   // 只有設定的目錄還是英文。

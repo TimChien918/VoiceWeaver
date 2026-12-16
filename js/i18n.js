@@ -3,12 +3,11 @@
 // 用法：HTML 元素加 data-i18n="key"（譯 textContent）、data-i18n-ph="key"（譯 placeholder）、
 //       data-i18n-html="key"（譯 innerHTML，給含 <code> 的說明用）。
 
-import { AR } from "./i18n-ar.js?v=1.6.6";
+import { AR } from "./i18n-ar.js?v=1.7.2";
 
 export const STRINGS = {
   // 產品名「語織者 VoiceWeaver」。
-  // 只有看得到的名字與網址改回 VoiceWeaver；改名期間換的識別名沿用：Drive 根資料夾 Speak-My-Life/、localStorage 鍵 sml_*。
-  // 更早的舊資料由 migrate.js（本機鍵）與 drive.js 的 speakMyLifeRoot（Drive 資料夾）處理。
+  // 內部識別名（localStorage 鍵 sml_*）沿用，不影響畫面；更早的舊資料由 migrate.js 搬遷。
   // app.short 給 topbar／版本號這種窄位置用。
   "app.name":     { "zh-TW":"語織者 VoiceWeaver", "en":"VoiceWeaver", "ja":"VoiceWeaver（語織者）", "ko":"VoiceWeaver（語織者）" },
   "app.short":    { "zh-TW":"語織者", "en":"VoiceWeaver", "ja":"VoiceWeaver", "ko":"VoiceWeaver" },
@@ -33,7 +32,6 @@ export const STRINGS = {
   "btn.loc":     { "zh-TW":"📍 加入地點", "en":"📍 Add location", "ja":"📍 場所を追加", "ko":"📍 위치 추가" },
   "btn.cam":     { "zh-TW":"📷 拍照辨識", "en":"📷 Photo", "ja":"📷 写真認識", "ko":"📷 사진 인식" },
   "btn.compose": { "zh-TW":"✨ 重組成自然句", "en":"✨ Compose sentence", "ja":"✨ 自然な文に", "ko":"✨ 자연스러운 문장으로" },
-  "btn.synthesizing": { "zh-TW":"合成中…", "en":"Synthesising…", "ja":"合成中…", "ko":"합성 중…" },
   "btn.composing": { "zh-TW":"重組中…", "en":"Composing…", "ja":"再構成中…", "ko":"재구성 중…" },
   "btn.speak":   { "zh-TW":"🔊 朗讀", "en":"🔊 Speak", "ja":"🔊 読み上げ", "ko":"🔊 읽기" },
   "btn.regen":   { "zh-TW":"重組一次", "en":"Redo", "ja":"もう一度", "ko":"다시 구성" },
@@ -85,7 +83,6 @@ export const STRINGS = {
   "tts.layerCloud": { "zh-TW":"☁️ 雲端語音（上面那份清單）", "en":"☁️ Cloud voice (the list above)", "ja":"☁️ クラウド音声（上の一覧）", "ko":"☁️ 클라우드 음성 (위 목록)" },
   "tts.layerBrowser": { "zh-TW":"🌐 瀏覽器內建語音", "en":"🌐 Browser built-in voice", "ja":"🌐 ブラウザ内蔵の音声", "ko":"🌐 브라우저 내장 음성" },
   "tts.stOn": { "zh-TW":"可用", "en":"ready", "ja":"利用可", "ko":"사용 가능" },
-  "tts.stOff": { "zh-TW":"沒啟用", "en":"off", "ja":"未使用", "ko":"미사용" },
   "tts.stNone": { "zh-TW":"沒設定", "en":"not set up", "ja":"未設定", "ko":"설정 안 됨" },
   "tts.stNo": { "zh-TW":"這個瀏覽器不支援", "en":"not supported here", "ja":"この端末では非対応", "ko":"이 브라우저에서 미지원" },
   "tts.always": { "zh-TW":"永遠的保底", "en":"always-on fallback", "ja":"常時フォールバック", "ko":"항상 대비" },
@@ -141,9 +138,6 @@ export const STRINGS = {
   "toast.sttUnsupported": { "zh-TW":"此瀏覽器不支援語音輸入（建議 Chrome）", "en":"Voice input isn't supported in this browser (try Chrome)", "ja":"このブラウザは音声入力非対応（Chrome 推奨）", "ko":"이 브라우저는 음성 입력 미지원 (Chrome 권장)" },
   "mic.recording": { "zh-TW":"● 收音中…點此停止", "en":"● Recording… tap to stop", "ja":"● 録音中…タップで停止", "ko":"● 녹음 중… 탭하여 중지" },
   "toast.sttPrefix": { "zh-TW":"語音：", "en":"Voice: ", "ja":"音声：", "ko":"음성: " },
-  "cap.voice": { "zh-TW":"語音", "en":"Voice", "ja":"音声", "ko":"음성" },
-  "cap.image": { "zh-TW":"生圖", "en":"Image", "ja":"画像", "ko":"이미지" },
-  "cap.text": { "zh-TW":"文字", "en":"Text", "ja":"テキスト", "ko":"텍스트" },
   "providers.none": { "zh-TW":"尚未新增，點下方按鈕加入。", "en":"None yet — tap the button below to add.", "ja":"未追加。下のボタンで追加。", "ko":"아직 없음 — 아래 버튼으로 추가." },
   "providers.keyFree": { "zh-TW":"免金鑰", "en":"No key needed", "ja":"キー不要", "ko":"키 불필요" },
   "set.wgTitle": { "zh-TW":"🧠 在這台裝置上跑 AI（WebGPU）", "en":"🧠 Run AI on this device (WebGPU)", "ja":"🧠 この端末で AI を実行（WebGPU）", "ko":"🧠 이 기기에서 AI 실행 (WebGPU)" },
@@ -182,7 +176,7 @@ export const STRINGS = {
   "prov.geminiImgKey": { "zh-TW":"Gemini Imagen（自備 API 金鑰）", "en":"Gemini Imagen (your own API key)", "ja":"Gemini Imagen（自分の API キー）", "ko":"Gemini Imagen (직접 준비한 API 키)" },
   "prov.geminiTtsKey": { "zh-TW":"Gemini TTS（自備 API 金鑰）", "en":"Gemini TTS (your own API key)", "ja":"Gemini TTS（自分の API キー）", "ko":"Gemini TTS (직접 준비한 API 키)" },
   "set.ttsTitle": { "zh-TW":"🔊 語音供應商（朗讀）", "en":"🔊 Voice providers (read aloud)", "ja":"🔊 音声提供元（読み上げ）", "ko":"🔊 음성 공급자 (읽어주기)" },
-  "set.ttsDesc": { "zh-TW":"比瀏覽器內建語音自然得多。沒有設定或失敗時，會退回瀏覽器語音，永遠出得了聲。", "en":"Much more natural than the browser's built-in voice. If it is not set up or fails, it falls back to the browser voice, so sound always comes out.", "ja":"ブラウザ内蔵音声よりずっと自然です。未設定や失敗のときはブラウザ音声に戻るので、必ず音は出ます。", "ko":"브라우저 내장 음성보다 훨씬 자연스럽습니다. 설정이 없거나 실패하면 브라우저 음성으로 돌아가므로 소리는 항상 납니다." },
+  "set.ttsDesc": { "zh-TW":"比瀏覽器內建語音自然得多。沒有設定、離線或連不上時，會自動退回瀏覽器語音，永遠出得了聲。", "en":"Much more natural than the browser's built-in voice. If it isn't set up, you're offline, or it can't be reached, it falls back to the browser voice — sound always comes out.", "ja":"ブラウザ内蔵音声よりずっと自然です。未設定・オフライン・接続できないときは自動でブラウザ音声に戻るので、必ず音は出ます。", "ko":"브라우저 내장 음성보다 훨씬 자연스럽습니다. 설정이 없거나 오프라인이거나 연결되지 않으면 브라우저 음성으로 자동 전환되므로 소리는 항상 납니다." },
   "set.addTts": { "zh-TW":"＋ 新增語音供應商", "en":"＋ Add a voice provider", "ja":"＋ 音声提供元を追加", "ko":"＋ 음성 공급자 추가" },
   "set.ttsVoice": { "zh-TW":"嗓音", "en":"Voice", "ja":"声", "ko":"목소리" },
   "combo.empty": { "zh-TW":"點上面的圖卡加入", "en":"Tap cards above to add", "ja":"上のカードをタップで追加", "ko":"위 카드를 탭해 추가" },
@@ -208,9 +202,7 @@ export const STRINGS = {
   "report.needTg": { "zh-TW":"請先在設定頁填 Telegram Bot Token 與 Chat ID", "en":"Fill in the Telegram Bot Token and Chat ID in Settings first", "ja":"先に設定で Telegram Bot Token と Chat ID を入力", "ko":"먼저 설정에서 Telegram Bot Token과 Chat ID 입력" },
   "report.tgSent": { "zh-TW":"✅ 已發送到 Telegram", "en":"✅ Sent to Telegram", "ja":"✅ Telegram に送信しました", "ko":"✅ Telegram 전송됨" },
   "report.tgFail": { "zh-TW":"❌ 發送失敗", "en":"❌ Send failed", "ja":"❌ 送信失敗", "ko":"❌ 전송 실패" },
-  "err.switchFail": { "zh-TW":"切換失敗", "en":"Switch failed", "ja":"切替失敗", "ko":"전환 실패" },
-  "err.textFail": { "zh-TW":"文字推論失敗", "en":"Text inference failed", "ja":"テキスト推論失敗", "ko":"텍스트 추론 실패" },
-  "err.noProviders": { "zh-TW":"尚未新增任何文字供應商（設定頁）", "en":"No text providers added (Settings)", "ja":"テキスト提供元が未追加です（設定）", "ko":"텍스트 공급자가 추가되지 않았습니다(설정)" },
+  "err.noProviders": { "zh-TW":"尚未新增任何文字供應商（設定頁），也沒有載入本機模型", "en":"No text providers added (Settings) and no on-device model is loaded", "ja":"テキスト提供元が未追加（設定）で、端末内モデルも未読み込み", "ko":"텍스트 공급자 미추가(설정), 기기 내 모델도 로드되지 않음" },
   "err.allProvidersFailed": { "zh-TW":"所有供應商都失敗", "en":"All providers failed", "ja":"すべての提供元が失敗", "ko":"모든 공급자 실패" },
   "err.needGeminiVision": { "zh-TW":"需要 Gemini 金鑰才能用相機辨識（請在設定頁新增一個 Gemini 供應商）", "en":"A Gemini key is needed for camera recognition (add a Gemini provider in Settings)", "ja":"カメラ認識には Gemini キーが必要（設定で Gemini を追加）", "ko":"카메라 인식에 Gemini 키 필요 (설정에서 Gemini 추가)" },
   "err.needTg": { "zh-TW":"需先在設定頁填 Telegram Bot Token 與 Chat ID", "en":"Fill in the Telegram Bot Token and Chat ID in Settings first", "ja":"先に設定で Telegram Bot Token と Chat ID を入力", "ko":"먼저 설정에서 Telegram Bot Token과 Chat ID 입력" },
@@ -267,17 +259,6 @@ export const STRINGS = {
   // ── AAC 推薦列／搜尋／確認卡／金額 ──
   "set.confirmCard":     { "zh-TW":"AAC 確認卡", "en":"AAC confirm card", "ja":"AAC 確認カード", "ko":"AAC 확인 카드" },
   "set.confirmCardDesc": { "zh-TW":"組句後跳出大圖卡供確認，按「對」才朗讀。", "en":"Shows a big card to confirm after composing; speaks only after you tap Yes.", "ja":"文の生成後に大カードで確認、「はい」で読み上げ。", "ko":"문장 구성 후 큰 카드로 확인, '네'를 눌러야 읽습니다." },
-  "set.style":  { "zh-TW":"視覺風格", "en":"Visual style", "ja":"ビジュアルスタイル", "ko":"비주얼 스타일" },
-  "style.tech": { "zh-TW":"語織者經典", "en":"VoiceWeaver Classic", "ja":"VoiceWeaver クラシック", "ko":"VoiceWeaver 클래식" },
-  "style.cute": { "zh-TW":"可愛風", "en":"Cute", "ja":"かわいい", "ko":"큐트" },
-  "style.anime":{ "zh-TW":"動漫風", "en":"Anime", "ja":"アニメ", "ko":"애니메" },
-  "style.minimal":{ "zh-TW":"簡約風", "en":"Minimal", "ja":"ミニマル", "ko":"미니멀" },
-  "blurb.tech": { "zh-TW":"深綠＋暖黃 · 溫和沉穩，深淺色跟隨系統", "en":"Deep green & warm gold · calm, follows light/dark", "ja":"深緑＋暖かい黄 · 落ち着き、明暗はシステムに追従", "ko":"딥그린 & 웜옐로 · 차분함, 밝기는 시스템 따름" },
-  "blurb.cute": { "zh-TW":"奶油糖果 · 兒童用", "en":"Cream candy · for children", "ja":"クリームキャンディ · 子ども向け", "ko":"크림 캔디 · 어린이용" },
-  "blurb.anime":{ "zh-TW":"鮮豔光暈 · 青少年用", "en":"Vivid glow · for teens", "ja":"ビビッドグロー · ティーン向け", "ko":"비비드 글로우 · 청소년용" },
-  "blurb.minimal":{ "zh-TW":"白底為主 · 高對比", "en":"White base · high contrast", "ja":"ホワイトベース · 高コントラスト", "ko":"화이트 베이스 · 고대비" },
-  "set.highContrast":     { "zh-TW":"高對比模式", "en":"High-contrast mode", "ja":"ハイコントラスト", "ko":"고대비 모드" },
-  "set.highContrastDesc": { "zh-TW":"純黑底＋高彩文字，視力弱者用。", "en":"Pure black background with vivid text, for low vision.", "ja":"純黒背景＋高彩度文字、弱視向け。", "ko":"순흑 배경＋고채도 글자, 약시용." },
   "sos.help":        { "zh-TW":"🆘 求救", "en":"🆘 Help", "ja":"🆘 助けて", "ko":"🆘 도움" },
   "sos.confirmTitle":{ "zh-TW":"要通知家人嗎？", "en":"Contact your family?", "ja":"ご家族に連絡しますか？", "ko":"가족에게 연락할까요?" },
   "sos.confirmBody": { "zh-TW":"會馬上傳訊息給家人，並開啟視訊通話與求助專線。", "en":"We'll message your family right away and open video call and helplines.", "ja":"すぐにご家族へ連絡し、ビデオ通話と相談窓口を開きます。", "ko":"가족에게 즉시 메시지를 보내고 영상 통화와 상담 전화를 엽니다." },
@@ -431,7 +412,7 @@ export const STRINGS = {
   "report.tgAvg":     { "zh-TW":"📈 平均分數：{v} / 100", "en":"📈 Average score: {v} / 100", "ja":"📈 平均点：{v} / 100", "ko":"📈 평균 점수: {v} / 100" },
   "report.tgPositive":{ "zh-TW":"💖 正向情緒字眼：{v} 次", "en":"💖 Positive words: {v}", "ja":"💖 前向きな言葉：{v} 回", "ko":"💖 긍정 표현: {v}회" },
   "report.tgFrom":    { "zh-TW":"（由網頁版傳送）", "en":"(sent from the web version)", "ja":"（ウェブ版から送信）", "ko":"(웹 버전에서 전송)" },
-  "footer": { "zh-TW":"VoiceWeaver 語織者 網頁版 · 瀏覽器即可使用，可選用 WebGPU 在本機執行 AI", "en":"VoiceWeaver web · runs in the browser, with optional on-device AI via WebGPU", "ja":"VoiceWeaver（語織者）ウェブ版 · ブラウザだけで動作、WebGPU による端末内 AI も選べます", "ko":"VoiceWeaver（語織者）웹 · 브라우저만으로 사용, WebGPU로 기기 내 AI도 선택 가능" },
+  "footer": { "zh-TW":"語織者 VoiceWeaver 網頁版 · 雲端 API／瀏覽器／本機 WebGPU", "en":"VoiceWeaver web · cloud APIs, browser and on-device WebGPU", "ja":"VoiceWeaver（語織者）ウェブ版 · クラウドAPI／ブラウザ／端末内WebGPU", "ko":"VoiceWeaver（語織者）웹 · 클라우드 API/브라우저/기기 내 WebGPU" },
 };
 
 const RTL_LANGS = new Set(["ar"]);
@@ -477,6 +458,10 @@ export function primaryText(el){
 /** 做一個副語言小字節點（給動態產生的畫面用）；不需要時回 null。 */
 export function bi2Node(text, primary){
   if(!_secondary || !text || text === primary) return null;
+  // 主語言前面已經有同一個圖示（🔊、🆘…）就不要在小字再重複一次
+  const lead = /^[^\p{L}\p{N}]+/u.exec(String(primary || ""))?.[0]?.trim();
+  if(lead && text.startsWith(lead)) text = text.slice(lead.length).trim();
+  if(!text) return null;
   const s = document.createElement("span");
   s.className = "bi2";
   s.setAttribute("lang", _secondary);
@@ -523,4 +508,88 @@ export function applyI18n(lang, secondary = null){
     const v = pick(STRINGS[key], L, key);
     if(v != null) el.innerHTML = v;
   });
+  // 動態畫出來的字（問候語、快速求救、設定索引、提示…）沒有 data-i18n，
+  // 用反查表補上副語言——和 App 的 Bilingual.secondaryFor 同一個做法。
+  _primary = L;
+  _revIndex = null;
+  document.querySelectorAll(".bi2[data-auto]").forEach(n => n.remove());
+  if(_secondary){ decorateTree(document.body); watchDom(); }
 }
+
+// ── 反查表：已經翻好的主語言字串 → 副語言字串 ──────────────────────────
+// t() 回傳值不變（朗讀、Telegram、提示詞不受影響），只在顯示的最後一步對回副語言。
+// 查不到（使用者輸入、LLM 產生的句子、帶參數格式化過的字串）就只顯示一行。
+let _primary = "en";
+let _revIndex = null;
+function revIndex(){
+  if(_revIndex) return _revIndex;
+  const m = new Map();
+  if(_secondary){
+    for(const key of Object.keys(STRINGS)){
+      const p = pick(STRINGS[key], _primary, key), q = pick(STRINGS[key], _secondary, key);
+      if(typeof p !== "string" || typeof q !== "string") continue;
+      const k = p.trim();
+      // 太短（單一符號）、含 HTML 或還沒填參數的樣板，都不適合拿來比對
+      if(k.length < 2 || /[<{]/.test(k) || k === q.trim()) continue;
+      if(!m.has(k)) m.set(k, q.trim());
+      // 設定索引這類地方會把開頭的圖示拆出去另外畫，所以也收一份去掉圖示的版本
+      const lead = /^[^\p{L}\p{N}]+/u.exec(k)?.[0];
+      if(lead){
+        const k2 = k.slice(lead.length).trim(), q2 = q.trim().replace(/^[^\p{L}\p{N}]+/u, "").trim();
+        if(k2.length >= 2 && q2 && k2 !== q2 && !m.has(k2)) m.set(k2, q2);
+      }
+    }
+  }
+  return (_revIndex = m);
+}
+
+// 這些地方的文字是使用者或 AI 寫的、或是不能塞子元素的控制項：不加副語言。
+const SKIP_SEL = ".bi2, [data-no-bi2], [contenteditable], script, style, svg, select, textarea, input, option, title, code, pre";
+
+function decorateText(node){
+  const el = node.parentElement;
+  if(!el || el.closest(SKIP_SEL)) return;
+  const k = node.nodeValue.trim();
+  // 已經有一個緊跟著的副語言就不要重複加（重繪、觀察器重入）
+  const nx = node.nextSibling;
+  if(nx && nx.nodeType === 1 && nx.classList.contains("bi2")){
+    if(!nx.hasAttribute("data-auto")) return;          // applyI18n／圖卡自己放的，不動
+    nx.remove();                                       // 文字換過了：舊的副語言作廢，重新查
+  }
+  if(!k) return;
+  const q = revIndex().get(k);
+  if(!q) return;
+  const n = bi2Node(q, k);
+  if(!n) return;
+  n.setAttribute("data-auto", "");
+  el.insertBefore(n, node.nextSibling);
+}
+function decorateTree(root){
+  if(!_secondary || !root) return;
+  if(root.nodeType === 3){ decorateText(root); return; }
+  if(root.nodeType !== 1 || root.closest?.(SKIP_SEL)) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const list = [];
+  for(let n = w.nextNode(); n; n = w.nextNode()) list.push(n);
+  list.forEach(decorateText);
+}
+
+// 之後才畫出來的畫面（切分頁、彈窗、toast…）也要補：觀察 DOM，同一個畫格內的變動合併處理。
+let _mo = null, _pending = new Set(), _raf = 0;
+function watchDom(){
+  if(_mo || typeof MutationObserver === "undefined") return;
+  _mo = new MutationObserver(recs => {
+    if(!_secondary) return;
+    for(const r of recs){
+      if(r.type === "characterData") _pending.add(r.target);
+      else r.addedNodes.forEach(n => { if(!(n.nodeType === 1 && n.classList.contains("bi2"))) _pending.add(n); });
+    }
+    if(!_raf) _raf = requestAnimationFrame(() => {
+      _raf = 0;
+      const todo = [..._pending]; _pending.clear();
+      todo.forEach(n => { if(n.isConnected) decorateTree(n); });
+    });
+  });
+  _mo.observe(document.body, { childList:true, subtree:true, characterData:true });
+}
+
