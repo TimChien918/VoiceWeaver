@@ -1,37 +1,41 @@
-import "./migrate.js?v=1.7.2";   // 必須第一個：舊鍵 voiceweaver_web*／vw_* → sml_* 的本機資料搬遷，要在任何模組讀 localStorage 之前跑
-import { state, newId, initAuth, loginGoogle, loginAnon, logout, save, addHistory, listHistory, toggleFavorite, isBenignAuthError } from "./store.js?v=1.7.2";
-import { LLM_PROVIDERS, IMAGE_PROVIDERS, TTS_PROVIDERS, TTS_VOICES, testEntry, hasCloudTts } from "./providers.js?v=1.7.2";
-import { initShared, sharedAvailable, sharedUsage, campaignActive, campaignStart, campaignEnd, campaignPersonal, campaignBoth } from "./shared.js?v=1.7.2";
+import "./migrate.js?v=1.8.0";   // 必須第一個：舊鍵 voiceweaver_web*／vw_* → sml_* 的本機資料搬遷，要在任何模組讀 localStorage 之前跑
+import { state, newId, initAuth, loginGoogle, loginAnon, logout, save, addHistory, listHistory, toggleFavorite, isBenignAuthError } from "./store.js?v=1.8.0";
+import { LLM_PROVIDERS, IMAGE_PROVIDERS, TTS_PROVIDERS, TTS_VOICES, testEntry, hasCloudTts } from "./providers.js?v=1.8.0";
+import { initShared, sharedAvailable, sharedUsage, campaignActive, campaignStart, campaignEnd, campaignPersonal, campaignBoth } from "./shared.js?v=1.8.0";
 import { WEBGPU_MODELS, webgpuSupported, probeWebgpu, webgpuEnabled, setWebgpuEnabled, webgpuModel,
-         setWebgpuModel, webgpuReady, webgpuLoading, loadWebgpu, onWebgpuProgress } from "./webgpu.js?v=1.7.2";
-import { reconstruct, composeAac, hasAnyLlmKey, classifyCrisisIntent } from "./llm.js?v=1.7.2";
-import { speak, speakNow, speakIn, listen, sttSupported, setSpeechToast } from "./speech.js?v=1.7.2";
-import { AAC_CATS, CAT_EMOJI, cardsOfCat, allCards, searchCards, CURRENCIES } from "./aac.js?v=1.7.2";
-import { feed as rankFeed, rankWithin, recordUse, activeItemCount } from "./aacrank.js?v=1.7.2";
-import { setupKiosk, enterKiosk } from "./kiosk.js?v=1.7.2";
-import { bindTap } from "./interaction.js?v=1.7.2";
-import { orderCards } from "./predict.js?v=1.7.2";
-import { bankFor, practiceItem, CLINICAL_BANK } from "./clinical.js?v=1.7.2";
-import { markFirstSpeak, recordCandidateChoice, recordUndo, recordInputSource } from "./behavior.js?v=1.7.2";
-import { openCrisis, setupCrisis } from "./crisis.js?v=1.7.2";
-import { classifyRisk, containsCrisisSignal } from "./safety.js?v=1.7.2";
-import { preloadZhConv } from "./zhconv.js?v=1.7.2";
-import { setupStory, renderStory, setStoryToast } from "./story.js?v=1.7.2";
-import { setupHeadControl } from "./headcontrol.js?v=1.7.2";
-import { startAudioCapture, stopAndInterpret, cancelAudioCapture, isRecording, hasNativeAudio } from "./audiodirect.js?v=1.7.2";
-import { generateImage, intentPrompt, detectLocation, recognizePhoto, telegramNotify } from "./extras.js?v=1.7.2";
-import { setupRehab, renderRehabLogs, setRehabToast } from "./rehab.js?v=1.7.2";
-import { setupReport, loadReport, setReportToast } from "./report.js?v=1.7.2";
-import "./i18n-sml.js?v=1.7.2";
-import "./i18n-admin.js?v=1.7.2";
-import "./i18n-ui.js?v=1.7.2";
+         setWebgpuModel, webgpuReady, webgpuLoading, loadWebgpu, onWebgpuProgress } from "./webgpu.js?v=1.8.0";
+import { reconstruct, composeAac, hasAnyLlmKey, classifyCrisisIntent } from "./llm.js?v=1.8.0";
+import { speak, speakNow, speakIn, listen, sttSupported, setSpeechToast } from "./speech.js?v=1.8.0";
+import { AAC_CATS, CAT_EMOJI, cardsOfCat, allCards, searchCards, CURRENCIES, AAC_TIERS, catsOfTier } from "./aac.js?v=1.8.0";
+import { loadPhotos, photoCount } from "./photos.js?v=1.8.0";
+import { setupPhotoSets, renderPhotoSets } from "./photoset.js?v=1.8.0";
+import { setupComprehension, relabelComprehension } from "./comprehension.js?v=1.8.0";
+import { feed as rankFeed, rankWithin, recordUse, activeItemCount } from "./aacrank.js?v=1.8.0";
+import { setupKiosk, enterKiosk } from "./kiosk.js?v=1.8.0";
+import { bindTap } from "./interaction.js?v=1.8.0";
+import { orderCards } from "./predict.js?v=1.8.0";
+import { bankFor, practiceItem, CLINICAL_BANK } from "./clinical.js?v=1.8.0";
+import { markFirstSpeak, recordCandidateChoice, recordUndo, recordInputSource } from "./behavior.js?v=1.8.0";
+import { openCrisis, setupCrisis } from "./crisis.js?v=1.8.0";
+import { classifyRisk, containsCrisisSignal } from "./safety.js?v=1.8.0";
+import { preloadZhConv } from "./zhconv.js?v=1.8.0";
+import { setupStory, renderStory, setStoryToast } from "./story.js?v=1.8.0";
+import { setupHeadControl } from "./headcontrol.js?v=1.8.0";
+import { startAudioCapture, stopAndInterpret, cancelAudioCapture, isRecording, hasNativeAudio } from "./audiodirect.js?v=1.8.0";
+import { generateImage, intentPrompt, detectLocation, recognizePhoto, telegramNotify } from "./extras.js?v=1.8.0";
+import { setupRehab, renderRehabLogs, setRehabToast } from "./rehab.js?v=1.8.0";
+import { setupReport, loadReport, setReportToast } from "./report.js?v=1.8.0";
+import "./i18n-sml.js?v=1.8.0";
+import "./i18n-admin.js?v=1.8.0";
+import "./i18n-ui.js?v=1.8.0";
+import "./i18n-180.js?v=1.8.0";
 // 版面互動與動畫（首頁、導覽指示器、載入動畫…）。只讀 DOM、不碰狀態，拿掉也不影響功能。
-import "./ui.js?v=1.7.2";
-import { applyAppearance, setupAppearance } from "./appearance.js?v=1.7.2";
-import { setupFeedback } from "./feedback.js?v=1.7.2";
-import { applyI18n, t, primaryText, bi2Node, secondaryLang } from "./i18n.js?v=1.7.2";
-import { mountAdminCenter, renderAdminCenter, refreshAdmin, touchDirectory } from "./admin.js?v=1.7.2";
-import { setupA11yScan, renderA11yScan } from "./a11yscan.js?v=1.7.2";
+import "./ui.js?v=1.8.0";
+import { applyAppearance, setupAppearance } from "./appearance.js?v=1.8.0";
+import { setupFeedback } from "./feedback.js?v=1.8.0";
+import { applyI18n, t, primaryText, bi2Node, secondaryLang } from "./i18n.js?v=1.8.0";
+import { mountAdminCenter, renderAdminCenter, refreshAdmin, touchDirectory } from "./admin.js?v=1.8.0";
+import { setupA11yScan, renderA11yScan } from "./a11yscan.js?v=1.8.0";
 
 const $ = (s)=>document.querySelector(s);
 const $$ = (s)=>document.querySelectorAll(s);
@@ -166,6 +170,8 @@ function relocalize(){
     renderProviderList("#ttsList", "ttsApis", TTS_PROVIDERS);
     renderClinicalBank(s=>{ const inp=$("#rehabTarget"); if(inp){ inp.value=s; $('.tab[data-tab="rehab"]')?.click(); } });
     renderAac();                              // AAC 分類 chip（「我的」分類名要跟著翻）
+    renderPhotoSets();                        // 照片情境卡的分類選單與卡名
+    relabelComprehension();                   // 理解練習：模式／級別 chip 與題目都跟著語言
 
     renderA11yScan();                         // 無障礙掃描的浮動列與速度標籤
     renderTgPrivacy();                        // 危機訊息只送指定家人的狀態列
@@ -737,9 +743,18 @@ const combo = [];             // 整句緩衝（輕症：點卡只進緩衝，�
 
 const AMOUNT_CAT = "Money";   // 只有金額類顯示「自訂金額」入口
 let aacSearch = "";           // 搜尋字串（有字時蓋掉分類瀏覽）
+let aacPage = 0;              // 分頁模式下目前在第幾頁（換分類／分級／搜尋就回第一頁）
+
+// 每頁張數（1.8.0）：0＝全部（原本的捲動網格），其餘 1／2／4／6／9。
+// 張數越少卡越大——重度失語或視力差的人，一頁一兩張大卡最好選。
+const PER_PAGE_OPTS = [0, 1, 2, 4, 6, 9];
+const perPage = () => { const n = +state.settings.aacPerPage || 0; return PER_PAGE_OPTS.includes(n) ? n : 0; };
+const aacTier = () => { const n = +state.settings.aacTier || 0; return AAC_TIERS.includes(n) ? n : 0; };
 
 function aacCats(){
-  return (state.customCards||[]).length ? [CC_CAT, ...AAC_CATS] : AAC_CATS;
+  // 分級只是「篩」分類，不重排：同一個分類永遠出現在同一個相對位置。
+  const base = catsOfTier(aacTier());
+  return (state.customCards||[]).length ? [CC_CAT, ...base] : base;
 }
 // AAC 分類 chip 的 HTML：圖示放前面、名稱是獨立的文字節點，雙語顯示才查得到名稱、把副語言排在下一行。
 const catChipHtml = c => c === CC_CAT ? escapeHtml(t("cc.myCards"))
@@ -770,6 +785,8 @@ function bindCards(sel){
     const id = a.dataset.id || "";
     if(id) recordUse(id, state.settings.currentLocationTag || "", combo.map(x=>x.id).filter(Boolean));
     combo.push({ word:a.dataset.w, id });
+    // 點卡就唸（1.8.0，選用）：一時說不出來時，點一張就發聲讓旁人知道，不必先組句。
+    if(state.settings.aacSpeakTap) speak(a.dataset.w);
     const pos = a.dataset.pos || "";
     renderCombo();
     setTimeout(()=>{ const changed = pos !== lastPos; lastPos = pos; if(changed) renderAac(); }, 220);
@@ -780,21 +797,25 @@ function renderAac(){
   const cats = aacCats();
   if(!cats.includes(aacCat)) aacCat = cats[0];
   $("#aacCats").innerHTML = cats.map(c=>`<span class="chip ${c===aacCat?'on':''}" data-c="${escapeHtml(c)}">${catChipHtml(c)}</span>`).join("");
-  $$("#aacCats .chip").forEach(ch=>bindTap(ch, ()=>{ aacCat=ch.dataset.c; renderAac(); }, 250));
-  // 字級：s2~s4 加在網格上（s3 兩欄、s4 一欄，自動降級）；字級切換 chip 同步高亮
+  $$("#aacCats .chip").forEach(ch=>bindTap(ch, ()=>{ aacCat=ch.dataset.c; aacPage=0; renderAac(); }, 250));
+  renderAacTools();
+
+  // 版面：每頁張數有設時由張數決定欄數與卡片大小（aac-ppN），否則照原本的字級（aac-sN）。
+  const pp = perPage();
   const s = Math.max(1, Math.min(4, +state.settings.aacScale || 1));
-  const gridCls = "cards-grid" + (s > 1 ? ` aac-s${s}` : "");
+  const gridCls = "cards-grid" + (pp ? ` aac-pp${pp}` : (s > 1 ? ` aac-s${s}` : ""));
   $("#aacItems").className = gridCls;
   $$(".aac-scale-chip").forEach(ch=>ch.classList.toggle("on", +ch.dataset.s === s));
 
-  // ── 「常用」推薦列：冷啟動（有效統計 < 3 張）不顯示，不硬塞猜測 ──
+  // ── 「常用」推薦列：冷啟動（有效統計 < 3 張）不顯示，不硬塞猜測。
+  //    一頁 1～4 張是給需要大卡的人，上面再擠一排 8 張小卡就失去意義，那時也不顯示。
   const feedWrap = $("#aacFeedWrap");
   if(feedWrap){
-    const showFeed = !aacSearch && activeItemCount() >= 3;
+    const showFeed = !aacSearch && activeItemCount() >= 3 && (!pp || pp >= 6);
     const items = showFeed ? rankFeed(allCards(), state.settings.currentLocationTag || "") : [];
     feedWrap.classList.toggle("hidden", !items.length);
     if(items.length){
-      $("#aacFeed").className = gridCls;
+      $("#aacFeed").className = pp ? "cards-grid" : gridCls;
       $("#aacFeed").innerHTML = items.map(cardHtml).join("");
       bindCards("#aacFeed");
     }
@@ -810,17 +831,65 @@ function renderAac(){
     // 動態候選詞預測：依上一個點的詞性重排（動詞後名詞優先…），引導 SVO 語序
     list = orderCards(aacCards(aacCat), lastPos);
   }
+  const pager = $("#aacPager");
   if(!list.length){
     $("#aacItems").innerHTML = `<p class="tiny muted center" style="grid-column:1/-1">${t("aac.noMatch")}<br>${t("aac.searchHint")}</p>`;
+    pager?.classList.add("hidden");
     return;
   }
-  $("#aacItems").innerHTML = list.map(cardHtml).join("")
-    // 金額類尾巴掛「自訂金額」入口（找零／報價講不出來時直接打數字）
-    + (!aacSearch && aacCat === AMOUNT_CAT
+  // 金額類尾巴掛「自訂金額」入口（找零／報價講不出來時直接打數字）——當成清單最後一格，分頁時一起算。
+  const withAmount = !aacSearch && aacCat === AMOUNT_CAT;
+  const total = list.length + (withAmount ? 1 : 0);
+  let from = 0, to = total;
+  if(pp){
+    const pages = Math.max(1, Math.ceil(total / pp));
+    aacPage = Math.max(0, Math.min(aacPage, pages - 1));
+    from = aacPage * pp; to = Math.min(total, from + pp);
+    pager?.classList.toggle("hidden", pages <= 1);
+    if(pager){
+      $("#aacPageNo").textContent = t("aac.pageOf").replace("{n}", aacPage + 1).replace("{m}", pages);
+      $("#aacPrev").disabled = aacPage === 0;
+      $("#aacNext").disabled = aacPage >= pages - 1;
+    }
+  } else pager?.classList.add("hidden");
+  const shown = list.slice(from, Math.min(to, list.length));
+  $("#aacItems").innerHTML = shown.map(cardHtml).join("")
+    + (withAmount && to === total
         ? `<div class="acard acard-tool" id="aacAmountBtn"><span class="emoji">🔢</span>${escapeHtml(t("aac.customAmount"))}</div>` : "");
   bindCards("#aacItems");
   const ab = $("#aacAmountBtn");
   if(ab) bindTap(ab, openAmountDialog, 250);
+}
+
+// 圖卡工具列（分級、每頁張數、點卡就唸、用我的照片）的選取狀態。
+function renderAacTools(){
+  const tier = aacTier(), pp = perPage();
+  const tiers = $("#aacTiers");
+  if(tiers){
+    tiers.innerHTML = [0, ...AAC_TIERS].map(n =>
+      `<span class="chip ${n===tier?'on':''}" data-t="${n}">${escapeHtml(t("aac.tier"+n))}</span>`).join("");
+    $$("#aacTiers .chip").forEach(ch=>bindTap(ch, ()=>{
+      state.settings.aacTier = +ch.dataset.t; aacPage = 0; save(); renderAac();
+    }, 250));
+  }
+  const ppEl = $("#aacPerPage");
+  if(ppEl){
+    ppEl.innerHTML = PER_PAGE_OPTS.map(n =>
+      `<span class="chip ${n===pp?'on':''}" data-n="${n}">${n ? n : escapeHtml(t("aac.ppAll"))}</span>`).join("");
+    $$("#aacPerPage .chip").forEach(ch=>bindTap(ch, ()=>{
+      state.settings.aacPerPage = +ch.dataset.n; aacPage = 0; save(); renderAac();
+    }, 250));
+  }
+  // 有設每頁張數時卡片大小由張數決定，字級 chip 沒作用 → 收起來，免得留一排按了沒反應的按鈕
+  $("#aacScaleRow")?.classList.toggle("hidden", !!pp);
+  const st = $("#aacSpeakTap");
+  if(st){ st.classList.toggle("on", !!state.settings.aacSpeakTap); st.setAttribute("aria-checked", String(!!state.settings.aacSpeakTap)); }
+  const ph = $("#aacPhotoToggle");
+  if(ph){
+    ph.classList.toggle("hidden", !photoCount());
+    const on = state.settings.aacPhotos !== false;
+    ph.classList.toggle("on", on); ph.setAttribute("aria-checked", String(on));
+  }
 }
 
 // ── 自訂金額 ──
@@ -907,6 +976,10 @@ function setupCustomCards(){
 
 function setupAac(){
   renderAac(); renderCombo(); setupCustomCards();
+  bindTap($("#aacPrev"), ()=>{ aacPage--; renderAac(); $("#aacItems")?.scrollIntoView({block:"nearest"}); }, 250);
+  bindTap($("#aacNext"), ()=>{ aacPage++; renderAac(); $("#aacItems")?.scrollIntoView({block:"nearest"}); }, 250);
+  bindTap($("#aacSpeakTap"), ()=>{ state.settings.aacSpeakTap = !state.settings.aacSpeakTap; save(); renderAacTools(); }, 250);
+  bindTap($("#aacPhotoToggle"), ()=>{ state.settings.aacPhotos = state.settings.aacPhotos === false; save(); renderAac(); }, 250);
   $$(".aac-scale-chip").forEach(ch=>bindTap(ch, ()=>{
     state.settings.aacScale = +ch.dataset.s; save(); renderAac();
   }, 250));
@@ -933,7 +1006,7 @@ function setupAac(){
 
   // 搜尋：輸入即篩（跨全部分類比對詞面）
   const sb = $("#aacSearch");
-  if(sb) sb.addEventListener("input", e=>{ aacSearch = e.target.value; renderAac(); });
+  if(sb) sb.addEventListener("input", e=>{ aacSearch = e.target.value; aacPage = 0; renderAac(); });
 
   // 自訂金額
   bindTap($("#amountAdd"), ()=>{
@@ -1038,7 +1111,12 @@ let _pendingSpeak = "";
 let rejectStreak = 0;              // 連續按「不對」的次數
 const REJECT_LIMIT = 3;            // 連續 3 次 → 提議聯絡家人（同 App）
 
-function comboText(){ return combo.map(c=>c.word).join(""); }
+// 中文、日文詞與詞之間不空格；其他語言（英、韓、阿拉伯、印尼、越南）要空格，
+// 否則「I want」＋「water」會唸成「I wantwater」。
+function comboText(){
+  const base = (state.settings.lang || "zh-TW").split("-")[0];
+  return combo.map(c=>c.word).join(base === "zh" || base === "ja" ? "" : " ");
+}
 
 // 句中有強烈意圖卡（醫療／緊急）→ 額外標紅提醒確認
 function comboHasStrong(){
@@ -1232,6 +1310,7 @@ function showApp(user){
   initShared().then(()=>{ renderSharedNote(); renderCampaignChip(); }).catch(()=>{});
   $("#campaignChip").addEventListener("click", showCampaignInfo);
   renderAac(); renderCombo(); renderCcList(); renderQuickSos(); setupCrisis();
+  renderPhotoSets(); relabelComprehension();   // 1.8.0：設定載入後語言才確定，這兩塊的動態文字要重做
   setStoryToast(toast); setupStory();
   setupHeadControl(msg=>{ const el=$("#headStatus"); if(el) el.textContent = msg; });
   setupA11yScan();
@@ -1257,7 +1336,9 @@ function renderFavorites(){
 
 function main(){
   applyI18n(state.settings.lang, secondaryOf());   // 登入畫面也先翻譯
-  setupTabs(); setupActions(); setupAac(); setupCamera(); setupAudioDirect(); bindSettings();
+  setupTabs(); setupActions(); setupAac(); setupPhotoSets({ onChange: renderAac }); setupComprehension({ toast: (m)=>toast(m) }); setupCamera(); setupAudioDirect(); bindSettings();
+  // 家屬換上的圖卡照片存在 IndexedDB（非同步）：讀完再重畫一次，照片才會出現
+  loadPhotos().then(()=>{ renderAac(); renderPhotoSets(); });
   setupSettingsSubpages();          // 設定索引（要在 applyI18n 之後：每一列都取自 h3 的譯文）
   setupKiosk({ onExit: ()=>toast(t("care.exited")) });
   setRehabToast(toast); setReportToast(toast); setSpeechToast(toast);

@@ -11,7 +11,7 @@
 ![Pages](https://img.shields.io/badge/GitHub%20Pages-Live-0a84ff)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-FFCA28?logo=firebase&logoColor=black)
 ![No backend](https://img.shields.io/badge/後端-無（純%20API）-lightgrey)
-![i18n](https://img.shields.io/badge/介面-中%20%7C%20EN%20%7C%20日%20%7C%20한%20%7C%20عربي-6f42c1)
+![i18n](https://img.shields.io/badge/介面-中%20%7C%20EN%20%7C%20日%20%7C%20한%20%7C%20عربي%20%7C%20ID%20%7C%20VI-6f42c1)
 
 [Live Demo](https://timchien918.github.io/VoiceWeaver-Web/) ·
 [Android App 原始碼](https://github.com/TimChien918/VoiceWeaver)
@@ -94,10 +94,15 @@ flowchart LR
 
 入口：**「圖卡」分頁**。
 
-- 228 張卡、12 個類別（商品、飲食、金額、動作、需求、人物、地點、醫療、時間、問句、情緒、緊急），每張卡有中英日韓文字。
+- 300 張卡、19 個類別，每張卡有中英日韓阿印越文字。1.8.0 新增身體、常用動詞、句型開頭、回應、姿勢移位、照護、社交 7 類。
+- **三級分類**：第 1 級單詞（物品、人、地點、身體）、第 2 級句型（動作、句型開頭、問句、回應）、第 3 級生活情境（需求、醫療、情緒、姿勢移位、照護、社交）。
+- **每頁張數**：全部或每頁 1／2／4／6／9 張大卡，翻頁按鈕；1–4 張時隱藏其他區塊，適合重度或剛開始練習。
+- **點卡就唸**：可設定點卡時馬上唸出該詞。
+- **自家照片情境卡**（`js/photoset.js`、`js/photos.js`）：替任一張卡換成家裡的真實照片，可用「逐張拍攝」一路拍完一整類；照片只存在這台裝置（IndexedDB，不上傳）。
 - 費茲傑羅詞性色碼；依使用頻率、時段、地點排序（`js/aacrank.js`），點完一個詞後依詞性優先顯示下一類（引導 SVO 語序，`js/predict.js`）。
 - 整句緩衝：點卡進句，按朗讀一次連貫唸出。
 - 字級可調；可用相機拍熟悉的東西做自訂圖卡；自訂金額支援多種貨幣。
+- 「復健」分頁新增**理解練習**（`js/comprehension.js`）：聽音選圖、看字選圖、看圖說詞（遮字＋提示），四級難度，答錯時溫和示範正確答案，紀錄只存本機。
 - 另有「看圖說故事」（`js/story.js`）：3 組四格情境圖卡，語音講故事，以關鍵字命中率計分，AI 給鼓勵與具體建議。
 
 ### 3. 危機介入
@@ -293,6 +298,8 @@ js/
 ├── feedback.js         點擊提示音、震動回饋、讀屏語意
 ├── i18n.js / i18n-ui.js / i18n-sml.js / i18n-admin.js   中英日韓介面字串＋雙語同步顯示
 ├── i18n-ar.js          阿拉伯文介面字串（右到左）
+├── i18n-id.js / i18n-vi.js   印尼文、越南文介面字串（給外籍照顧者）
+├── i18n-180.js         1.8.0 新功能（分級、每頁張數、照片卡、理解練習）七語字串
 ├── migrate.js          舊版本機儲存鍵搬遷（最早執行）
 ├── store.js            Firebase 登入與 Firestore 同步（無 Firebase 退 localStorage）
 ├── providers.js        LLM／TTS／生圖供應商清單與輪詢（含 Gemini TTS 的 PCM→WAV）
@@ -301,7 +308,9 @@ js/
 ├── webgpu.js           瀏覽器內本機模型（WebGPU，選用）
 ├── speech.js           TTS／STT，跟著介面語言走
 ├── audiodirect.js      原生音訊直接理解（跳過 STT）
-├── aac.js / aacdata.js / aacrank.js / predict.js   AAC 圖卡、詞性色碼、使用頻率排序、下一詞性預測
+├── aac.js / aacdata.js / aacrank.js / predict.js   AAC 圖卡、三級分類、詞性色碼、使用頻率排序、下一詞性預測
+├── photos.js / photoset.js   自家照片情境卡（IndexedDB，只存本機）
+├── comprehension.js    理解練習（聽音選圖、看字選圖、看圖說詞）
 ├── rehab.js / clinical.js   語音復健與四級臨床題庫
 ├── story.js / storydata.js   看圖說故事
 ├── report.js / behavior.js   成績單（趨勢圖、CSV／PDF、Telegram）與行為數據

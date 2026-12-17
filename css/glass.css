@@ -566,6 +566,9 @@ html:is([data-vision="colorblind"], [data-vision="lowvision"]) .acard.pos-a::bef
 html:is([data-vision="colorblind"], [data-vision="lowvision"]) .acard.pos-t::before{ content:"◆"; }
 html:is([data-vision="colorblind"], [data-vision="lowvision"]) .acard.pos-q::before{ content:"?"; }
 html:is([data-vision="colorblind"], [data-vision="lowvision"]) .acard.pos-e::before{ content:"!"; }
+/* 1.8.0：回應／社交詞（橘）＝雙線框＋✦；理解練習的對錯一律加符號，不只靠紅綠 */
+html[data-vision="colorblind"] .acard.pos-s{ background:color-mix(in oklab, oklch(72% 0.13 75) 16%, var(--card)); border-color:oklch(62% 0.13 70); border-style:double; border-width:4px; }
+html:is([data-vision="colorblind"], [data-vision="lowvision"]) .acard.pos-s::before{ content:"✦"; }
 
 /* 非色彩雙重編碼：選中＝打勾＋粗外框，作用中分頁＝下方粗線，評分＝符號 */
 html:is([data-vision="colorblind"], [data-vision="lowvision"]) :is(.chips .chip.on, .aac-scale-chip.on, .alt-opt.on, .sevmode.on){

@@ -3,7 +3,9 @@
 // 用法：HTML 元素加 data-i18n="key"（譯 textContent）、data-i18n-ph="key"（譯 placeholder）、
 //       data-i18n-html="key"（譯 innerHTML，給含 <code> 的說明用）。
 
-import { AR } from "./i18n-ar.js?v=1.7.2";
+import { AR } from "./i18n-ar.js?v=1.8.0";
+import { ID } from "./i18n-id.js?v=1.8.0";
+import { VI } from "./i18n-vi.js?v=1.8.0";
 
 export const STRINGS = {
   // 產品名「語織者 VoiceWeaver」。
@@ -427,6 +429,9 @@ function pick(entry, lang, key){
   const base = baseOf(lang);
   // 阿拉伯文：先查 i18n-ar.js，查無退回英文（和 App 的 I18n.trIn 一樣先退英文、再退中文）。
   if(base === "ar") return (key && AR[key]) || entry.ar || entry.en || entry["zh-TW"];
+  // 印尼文、越南文（1.8.0）：同阿拉伯文的做法，另檔查表；1.8.0 新字串直接寫在列裡（entry.id／entry.vi）。
+  if(base === "id") return entry.id || (key && ID[key]) || entry.en || entry["zh-TW"];
+  if(base === "vi") return entry.vi || (key && VI[key]) || entry.en || entry["zh-TW"];
   const hit = Object.keys(entry).find(k => k.split("-")[0] === base);
   return hit ? entry[hit] : entry["zh-TW"];
 }

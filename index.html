@@ -20,15 +20,15 @@
 <!-- 這一版是哪一版。由 tools/stamp-version.py 跟著 ?v= 一起更新。
      沒有這個東西的話，「網頁到底有沒有更新」誰都答不出來——只能猜快取、猜部署，
      而每猜一次就是使用者再白試一次。畫面右下角會顯示它，錯誤訊息也會帶著它。 -->
-<meta name="app-version" content="1.7.2" />
+<meta name="app-version" content="1.8.0" />
 <!-- 品牌字體 Noto Sans TC（依字元切片下載，只抓畫面用到的字）。連不到時 style.css 的字體堆疊
      會退回各平台系統中文字，日文、韓文介面另有各自的後備。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&amp;display=swap" />
-<link rel="stylesheet" href="style.css?v=1.7.2" />
+<link rel="stylesheet" href="style.css?v=1.8.0" />
 <!-- 晶透風格（預設）：Apple 極簡＋可調 Liquid Glass。只在 html[data-style="glass"] 時生效。 -->
-<link rel="stylesheet" href="css/glass.css?v=1.7.2" />
+<link rel="stylesheet" href="css/glass.css?v=1.8.0" />
 </head>
 <body>
   <!-- 登入閘＝品牌開場。深綠底上漂著幾個「碎詞」，一條暖黃絲線穿過畫面：
@@ -215,6 +215,8 @@
               <button class="btn ghost lang-btn" data-lang="ja-JP">🇯🇵 日</button>
               <button class="btn ghost lang-btn" data-lang="ko-KR">🇰🇷 한</button>
               <button class="btn ghost lang-btn" data-lang="ar-SA">ع</button>
+              <button class="btn ghost lang-btn" data-lang="id-ID">🇮🇩 ID</button>
+              <button class="btn ghost lang-btn" data-lang="vi-VN">🇻🇳 VI</button>
             </div>
           </div>
           <img id="resultImg" class="result-img hidden" alt="意圖圖卡" />
@@ -257,6 +259,15 @@
           <!-- 設計書第 6 點「錄音評分後刪除」：跟讀走瀏覽器語音辨識，這支程式拿到的只有文字，
                評分完只留文字與分數。寫在畫面上，家屬不必去猜聲音有沒有被存起來。 -->
           <p class="tiny muted" style="margin:8px 0 0" data-i18n="rehab.privacyNote">🔒 跟讀的聲音只用於這次辨識評分，評分完立即丟棄，不會存進本機或雲端；只保留文字與分數。</p>
+        </div>
+        <!-- 1.8.0 理解練習：聽音選圖、看字選圖、遮字說說看（四級由易到難，題目就是圖卡） -->
+        <div class="card comp-card">
+          <h3 data-i18n="comp.title">👂 理解練習</h3>
+          <p class="tiny muted" data-i18n="comp.desc">練「聽懂」和「認字」，也練看圖說出名稱。題目就是圖卡，換過自家照片的卡也會出現。</p>
+          <div id="compModes" class="chips"></div>
+          <div id="compLevels" class="chips"></div>
+          <p id="compLevelHint" class="tiny muted" style="margin:-4px 0 10px"></p>
+          <div id="compBody"></div>
         </div>
         <!-- 圖片說故事：比跟讀單句更高階的練習（要自己組織語意順序）-->
         <div class="card">
@@ -369,12 +380,30 @@
           </div>
         </div>
         <div class="card aac-board">
-          <div class="row" style="margin:0 0 8px;gap:6px;align-items:center">
-            <span class="tiny muted" data-i18n="aac.fontSize">字體：</span>
-            <span class="chip aac-scale-chip" data-s="1">A</span>
-            <span class="chip aac-scale-chip" data-s="2">A＋</span>
-            <span class="chip aac-scale-chip" data-s="3">A＋＋</span>
-            <span class="chip aac-scale-chip" data-s="4">A＋＋＋</span>
+          <!-- 1.8.0 圖卡工具列：分級、每頁張數、字體、點卡就唸、用我的照片。
+               每一列前面都有文字標籤，照顧者第一次看就知道那排 chip 在調什麼。 -->
+          <div class="aac-tools">
+            <div class="aac-toolrow">
+              <span class="tiny muted" data-i18n="aac.tierLabel">分級：</span>
+              <div id="aacTiers" class="chips"></div>
+            </div>
+            <div class="aac-toolrow">
+              <span class="tiny muted" data-i18n="aac.perPageLabel">每頁：</span>
+              <div id="aacPerPage" class="chips"></div>
+              <div class="chips aac-toggles">
+                <span id="aacSpeakTap" class="chip" role="switch" data-i18n="aac.speakTap">🔊 點卡就唸</span>
+                <span id="aacPhotoToggle" class="chip hidden" role="switch" data-i18n="aac.usePhotos">🖼 用我的照片</span>
+              </div>
+            </div>
+            <div id="aacScaleRow" class="aac-toolrow">
+              <span class="tiny muted" data-i18n="aac.fontSize">字體：</span>
+              <div class="chips">
+                <span class="chip aac-scale-chip" data-s="1">A</span>
+                <span class="chip aac-scale-chip" data-s="2">A＋</span>
+                <span class="chip aac-scale-chip" data-s="3">A＋＋</span>
+                <span class="chip aac-scale-chip" data-s="4">A＋＋＋</span>
+              </div>
+            </div>
           </div>
           <input id="aacSearch" type="search" data-i18n-ph="aac.search" placeholder="搜尋圖卡" style="margin:0 0 8px" />
           <!-- 「常用」推薦列：依使用頻率×時間衰減×情境排出來的前 8 張。
@@ -385,6 +414,12 @@
           </div>
           <div id="aacCats" class="chips"></div>
           <div id="aacItems" class="cards-grid"></div>
+          <!-- 分頁（每頁張數不是「全部」時才出現）：按鈕做大，手抖也按得到 -->
+          <div id="aacPager" class="aac-pager hidden">
+            <button id="aacPrev" class="btn ghost big" data-i18n="aac.prev">◀ 上一頁</button>
+            <span id="aacPageNo" class="aac-pageno"></span>
+            <button id="aacNext" class="btn ghost big" data-i18n="aac.next">下一頁 ▶</button>
+          </div>
         </div>
 
         <!-- 自訂金額：金額類專用（找零、報價講不出來時直接打數字）-->
@@ -418,6 +453,28 @@
             <button id="ccAdd" class="btn primary" data-i18n="cc.add">➕ 加入</button>
           </div>
           <div id="ccList" class="cards-grid" style="margin-top:10px"></div>
+        </div>
+        <!-- 1.8.0 用自家照片做情境卡：把內建圖卡整組換成家裡真實的照片（存在這台裝置） -->
+        <div class="card aac-photoset">
+          <h3 data-i18n="ps.title">🖼 用自家照片做情境卡</h3>
+          <p class="tiny muted" data-i18n="ps.desc">把內建圖卡換成家裡真實的照片：自己的杯子、那張床、照顧的人。點一張卡換照片，或按「依序拍這一組」一張張拍完整個分類。照片只存在這台裝置。</p>
+          <input id="psPhoto" type="file" accept="image/*" capture="environment" class="hidden" />
+          <div class="row wrap" style="align-items:center">
+            <select id="psCat" style="flex:1;min-width:160px"></select>
+            <button id="psWalkStart" class="btn ghost" data-i18n="ps.walkStart">📷 依序拍這一組</button>
+          </div>
+          <div id="psWalk" class="ps-walk hidden">
+            <div class="ps-walk-card"><span id="psWalkEmoji" class="emoji"></span><span id="psWalkWord"></span></div>
+            <div class="ps-walk-side">
+              <span id="psWalkStep" class="tiny muted"></span>
+              <div class="row wrap">
+                <button id="psWalkShoot" class="btn primary" data-i18n="ps.walkShoot">📷 拍這張</button>
+                <button id="psWalkSkip" class="btn ghost" data-i18n="ps.walkSkip">略過</button>
+                <button id="psWalkStop" class="btn ghost" data-i18n="ps.walkStop">結束</button>
+              </div>
+            </div>
+          </div>
+          <div id="psGrid" class="cards-grid" style="margin-top:10px"></div>
         </div>
       </section>
 
@@ -554,14 +611,14 @@
           <button id="s_headRecenter" class="btn ghost block" data-i18n="set.headRecenter">重新置中（頭部歸零）</button>
           <p id="headStatus" class="tiny muted" style="margin:6px 0 0"></p>
           <label class="lbl" data-i18n="set.lang">語言（介面＋朗讀）</label>
-          <select id="s_lang"><option value="zh-TW">中文</option><option value="en-US">English</option><option value="ja-JP">日本語</option><option value="ko-KR">한국어</option><option value="ar-SA">العربية</option></select>
+          <select id="s_lang"><option value="zh-TW">中文</option><option value="en-US">English</option><option value="ja-JP">日本語</option><option value="ko-KR">한국어</option><option value="ar-SA">العربية</option><option value="id-ID">Bahasa Indonesia</option><option value="vi-VN">Tiếng Việt</option></select>
           <!-- 雙語同步顯示（與 App 1.6.3 一致）：主語言大字，副語言小字顯示在下方 -->
           <label class="row"><input id="s_bilingual" type="checkbox" />
             <span><span data-i18n="set.bilingual">雙語同步顯示</span>
             <br><span class="tiny muted" data-i18n="set.bilingualDesc">主語言（大字）用上面的介面語言；副語言（小字）顯示在下方。</span></span></label>
           <div id="s_lang2Row" class="hidden">
             <label class="lbl" data-i18n="set.lang2">副語言（小字）</label>
-            <select id="s_lang2"><option value="zh-TW">中文</option><option value="en-US">English</option><option value="ja-JP">日本語</option><option value="ko-KR">한국어</option><option value="ar-SA">العربية</option></select>
+            <select id="s_lang2"><option value="zh-TW">中文</option><option value="en-US">English</option><option value="ja-JP">日本語</option><option value="ko-KR">한국어</option><option value="ar-SA">العربية</option><option value="id-ID">Bahasa Indonesia</option><option value="vi-VN">Tiếng Việt</option></select>
           </div>
           <label class="lbl"><span data-i18n="set.rate">朗讀語速</span> <span id="rateVal" class="muted"></span></label>
           <input id="s_rate" type="range" min="0.5" max="1.5" step="0.05" />
@@ -671,7 +728,7 @@
 
   <!-- 你的 Firebase 設定（複製 config.example.js 為 config.js 並填入）。沒有 config.js 時為純本機模式。 -->
   <script>window.__FIREBASE_CONFIG__ = null;</script>
-  <script src="config.js?v=1.7.2" onerror="console.warn('沒有 config.js → 純本機模式（不雲端同步）')"></script>
-  <script type="module" src="js/app.js?v=1.7.2"></script>
+  <script src="config.js?v=1.8.0" onerror="console.warn('沒有 config.js → 純本機模式（不雲端同步）')"></script>
+  <script type="module" src="js/app.js?v=1.8.0"></script>
 </body>
 </html>

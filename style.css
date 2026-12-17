@@ -1176,3 +1176,84 @@ html.bilingual label.row > input[type="checkbox"]{ margin-top:3px; flex:0 0 auto
   [dir="rtl"] .brand-mark{ margin-right:0; margin-left:2px; }
   [dir="rtl"] .chip.sos-chip{ margin:0 2px 0 0; }
 }
+
+/* ── 1.8.0 圖卡工具列、每頁張數、照片情境卡、理解練習 ─────────────────── */
+.aac-tools{ display:flex; flex-direction:column; gap:6px; margin:0 0 10px; }
+.aac-toolrow{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.aac-toolrow > .tiny{ min-width:3.2em; }
+.aac-toolrow .chips{ margin:0; gap:6px; }
+#aacPerPage .chip{ min-width:44px; }
+#aacSpeakTap.on, #aacPhotoToggle.on{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+
+/* 每頁張數：張數決定欄數與卡片大小。一頁越少張，卡越大。 */
+.cards-grid.aac-pp1{ grid-template-columns:1fr; gap:14px; }
+.cards-grid.aac-pp1 .acard{ font-size:2.6rem; font-weight:800; padding:40px 12px; border-radius:28px; min-height:46vh; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.cards-grid.aac-pp1 .acard .emoji{ font-size:128px; }
+.cards-grid.aac-pp1 .acard .aphoto{ width:min(60vw,320px); height:min(60vw,320px); border-radius:22px; }
+.cards-grid.aac-pp2{ grid-template-columns:1fr 1fr; gap:14px; }
+.cards-grid.aac-pp2 .acard{ font-size:2rem; font-weight:800; padding:32px 10px; border-radius:24px; min-height:36vh; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.cards-grid.aac-pp2 .acard .emoji{ font-size:92px; }
+.cards-grid.aac-pp2 .acard .aphoto{ width:min(36vw,220px); height:min(36vw,220px); border-radius:20px; }
+.cards-grid.aac-pp4{ grid-template-columns:1fr 1fr; gap:12px; }
+.cards-grid.aac-pp4 .acard{ font-size:1.7rem; font-weight:700; padding:26px 10px; border-radius:22px; }
+.cards-grid.aac-pp4 .acard .emoji{ font-size:68px; }
+.cards-grid.aac-pp4 .acard .aphoto{ width:120px; height:120px; }
+.cards-grid.aac-pp6{ grid-template-columns:repeat(3,1fr); gap:12px; }
+.cards-grid.aac-pp6 .acard{ font-size:1.4rem; font-weight:700; padding:20px 8px; border-radius:20px; }
+.cards-grid.aac-pp6 .acard .emoji{ font-size:52px; }
+.cards-grid.aac-pp6 .acard .aphoto{ width:92px; height:92px; }
+.cards-grid.aac-pp9{ grid-template-columns:repeat(3,1fr); gap:10px; }
+.cards-grid.aac-pp9 .acard{ font-size:1.2rem; font-weight:600; padding:16px 8px; }
+.cards-grid.aac-pp9 .acard .emoji{ font-size:42px; }
+.cards-grid.aac-pp9 .acard .aphoto{ width:72px; height:72px; }
+@media (max-width:520px){
+  .cards-grid.aac-pp6{ grid-template-columns:1fr 1fr; }
+  .cards-grid.aac-pp2 .acard{ font-size:1.6rem; }
+  .cards-grid.aac-pp2 .acard .emoji{ font-size:72px; }
+}
+.aac-pager{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; }
+.aac-pager .btn{ flex:1; min-height:56px; font-size:1.1rem; }
+.aac-pager .btn:disabled{ opacity:.35; }
+.aac-pageno{ font-weight:700; white-space:nowrap; color:var(--muted); }
+.acard .bi2{ display:block; }
+.acard.pos-s{ background:color-mix(in srgb,#ff9500 16%,var(--card)); border-color:#e08600; }
+
+/* 自家照片情境卡 */
+.ps-card.has-photo{ border-color:var(--accent); }
+.ps-walk{ display:flex; gap:14px; align-items:center; margin-top:12px; padding:12px; border:1.5px dashed var(--accent); border-radius:18px; }
+.ps-walk-card{ display:flex; flex-direction:column; align-items:center; min-width:110px; font-weight:700; font-size:1.2rem; }
+.ps-walk-card .emoji{ font-size:56px; line-height:1.1; }
+.ps-walk-side{ display:flex; flex-direction:column; gap:6px; flex:1; }
+
+/* 理解練習 */
+.comp-progress{ font-weight:700; color:var(--accent); margin-bottom:10px; }
+.comp-replay{ width:100%; min-height:64px; font-size:1.3rem; margin-bottom:12px; }
+.comp-readword{ text-align:center; font-size:2.4rem; font-weight:800; margin:4px 0 14px; letter-spacing:.02em; }
+.comp-grid{ gap:12px; }
+.comp-grid.comp-cols2{ grid-template-columns:1fr 1fr; }
+.comp-grid.comp-cols3{ grid-template-columns:repeat(3,1fr); }
+.comp-grid .acard{ padding:22px 8px; min-height:120px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.comp-grid .acard .emoji{ font-size:60px; }
+.comp-grid .acard .aphoto{ width:104px; height:104px; }
+.comp-word{ display:block; font-size:1.15rem; font-weight:700; margin-top:4px; }
+.acard.comp-right{ border-color:var(--ok,#188038); border-width:3px; background:color-mix(in srgb,#34c759 18%,var(--card)); }
+.acard.comp-wrong{ border-color:var(--danger); border-width:3px; opacity:.7; }
+.comp-feedback{ font-size:1.15rem; font-weight:700; text-align:center; margin:12px 0 8px; }
+.comp-feedback.ok{ color:var(--ok,#188038); }
+.comp-feedback.no{ color:var(--fg); }   /* 答錯不用紅字：重點是記住正確答案，不是被糾正 */
+.comp-name{ display:flex; flex-direction:column; align-items:center; gap:10px; }
+.comp-name .comp-big{ width:min(70vw,260px); padding:26px 10px; }
+.comp-name .comp-big .emoji{ font-size:110px; }
+.comp-name .comp-big .aphoto{ width:180px; height:180px; }
+.comp-mask{ font-size:2.2rem; font-weight:800; letter-spacing:.12em; min-height:1.4em; }
+.comp-actions{ justify-content:center; margin-top:10px; }
+.comp-result{ font-size:1.3rem; font-weight:800; text-align:center; margin:4px 0 12px; }
+.comp-log{ display:flex; flex-wrap:wrap; gap:6px; }
+.comp-log .chip{ font-size:.85rem; }
+/* 對錯：粗框＋✓／✗ 記號（不只靠紅綠） */
+.comp-grid .acard.comp-right{ border:3px solid var(--ok,#188038); background:color-mix(in srgb,#34c759 18%,var(--card)); }
+.comp-grid .acard.comp-wrong{ border:3px solid var(--danger); opacity:.75; }
+.comp-mark{ position:absolute; top:6px; inset-inline-start:12px; font-size:1.6rem; font-weight:900; line-height:1; z-index:3; }
+.comp-right .comp-mark{ color:var(--ok,#188038); }
+.comp-wrong .comp-mark{ color:var(--danger); }
+
