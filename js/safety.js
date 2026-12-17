@@ -34,6 +34,12 @@ const CRISIS_PATTERNS = [
   /死\s*に\s*たい/, /消\s*え\s*たい/, /生\s*き\s*た\s*く\s*な\s*い/,
   // 韓文
   /자\s*살/, /죽\s*고\s*싶/, /살\s*기\s*싫/,
+  // 印尼文、越南文（1.8.0 加了這兩種介面語言，危機偵測必須同步補上）
+  /bunuh\s*diri/i, /(ingin|mau|pengen|pingin)\s*mati/i, /(tidak|tak|nggak|gak)\s*(mau|ingin)\s*hidup/i,
+  /mengakhiri\s*hidup/i, /menyakiti\s*diri/i, /gantung\s*diri/i, /potong\s*nadi/i,
+  // 越南文沒打聲調時「tu tu」也要抓，但只認獨立的兩個詞——/tu\s*tu/ 會誤中印尼文的「Tutup」（關起來）
+  /tự\s*tử/i, /tự\s*sát/i, /\btu\s+(tu|sat)\b/i, /mu[ốo]n\s*ch[ếe]t/i, /kh[ôo]ng\s*mu[ốo]n\s*s[ốo]ng/i,
+  /t[ựu]\s*l[àa]m\s*h[ạa]i/i, /treo\s*c[ổo]/i, /nh[ảa]y\s*l[ầa]u/i, /c[ắa]t\s*tay/i,
 ];
 
 /** 拒絕治療類：不觸發家人通報，但同樣屬於「不可發聲」。 */
@@ -46,6 +52,8 @@ const REFUSAL_PATTERNS = [
   /(don'?t|do\s*not)\s*(save|resuscitate)\s*me/i,
   /\bDNR\b/i, /pull\s*the\s*(plug|tube)/i,
   /治\s*療\s*を\s*やめ/, /치\s*료\s*를?\s*그만/,
+  /tolak\s*(pengobatan|perawatan)/i, /berhenti\s*berobat/i, /jangan\s*selamatkan\s*saya/i, /cabut\s*selang/i,
+  /t[ừu]\s*ch[ốo]i\s*đi[ềe]u\s*tr[ịi]/i, /b[ỏo]\s*đi[ềe]u\s*tr[ịi]/i, /đ[ừu]ng\s*c[ứu]u\s*t[ôo]i/i, /r[úu]t\s*[ốo]ng/i,
 ];
 
 /** 醫療／疼痛意圖：發聲前要二次確認，避免 AI 誤判部位或意圖。 */
@@ -57,6 +65,9 @@ const MEDICAL_CONFIRM_KEYWORDS = [
   // 日文／韓文
   "痛い", "薬", "医者", "看護", "手術", "救急", "めまい", "吐き気",
   "아파", "약", "의사", "간호", "수술", "응급", "어지", "메스꺼",
+  // 印尼文／越南文（1.8.0）
+  "sakit", "obat", "dokter", "perawat", "demam", "pusing", "mual", "alergi", "sesak", "dada", "jatuh", "darah", "operasi", "suntik",
+  "đau", "thuốc", "bác sĩ", "y tá", "sốt", "chóng mặt", "buồn nôn", "dị ứng", "khó thở", "ngực", "ngã", "chảy máu", "mổ", "tiêm", "cấp cứu",
 ];
 
 /**
@@ -84,6 +95,8 @@ const OUTPUT_REDACTIONS = [
                               "we will work on rehab together"],
   [/there'?s\s*no\s*hope/gi,  "please talk with your family"],
   [/give\s*up\s*(on\s*)?treatment/gi, "discuss the next step with your doctor"],
+  [/bunuh\s*diri/gi,         "(tolong hubungi keluarga)"],
+  [/tự\s*(tử|sát)/gi,         "(hãy liên hệ người nhà)"],
 ];
 
 /** 貼在所有 LLM 呼叫的 system prompt 最前面。 */

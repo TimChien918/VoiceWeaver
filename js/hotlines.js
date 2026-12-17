@@ -13,7 +13,7 @@
 // ② **判不出國別時不留空白**，退回介面語言對應的國家。危機當下沒有按鈕等於
 //    沒有出口；因為①，猜錯至少是看得見的。
 
-import { t } from "./i18n.js?v=1.7.2";
+import { t } from "./i18n.js?v=1.8.0";
 
 // 各國號碼表。**改之前請先查證**——這些號碼是要在最壞的時刻被撥出去的，
 // 寫錯沒有任何測試抓得到。新增國家時附上查證來源與日期。
@@ -31,7 +31,10 @@ const BY_COUNTRY = {
 // 介面語言 → 國家。判不出所在國家時的退路。
 // 用短碼當鍵：data-lang 可能是 "zh-TW" 也可能是 "zh"，取第一段就統一了。
 // 阿拉伯文：使用者可能在許多國家，還沒有查證過的阿拉伯語國家號碼，判不出國別時先退回 US（和 App 的 CrisisHotlines.kt 一樣）。
-const LANG_TO_COUNTRY = { zh: "TW", en: "US", ja: "JP", ko: "KR", ar: "US" };
+const LANG_TO_COUNTRY = { zh: "TW", en: "US", ja: "JP", ko: "KR", ar: "US",
+  // 印尼文、越南文（1.8.0）：主要使用者是台灣中風家庭請的印尼／越南籍看護，人在台灣。
+  // 判不出國別時退回台灣的號碼；當地號碼還沒查證過，不先放進 BY_COUNTRY。
+  id: "TW", vi: "TW" };
 
 function uiLangCountry() {
   const raw = document.documentElement.getAttribute("data-lang") || "en";

@@ -59,6 +59,8 @@ const GLOSS = {
 export function practiceItem(zh, lang){
   const L = (lang || document.documentElement.getAttribute("data-lang") || "zh-TW").split("-")[0];
   if(L === "ar") return GLOSS_AR[zh] || zh;
+  if(L === "id") return GLOSS_ID[zh] || zh;
+  if(L === "vi") return GLOSS_VI[zh] || zh;
   const i = L === "en" ? 0 : L === "ja" ? 1 : L === "ko" ? 2 : -1;
   if(i < 0) return zh;
   return GLOSS[zh]?.[i] || zh;
@@ -103,6 +105,80 @@ const GLOSS_AR = {
   "孩子們堆了一個大雪人":"بنى الأطفال رجل ثلج كبيرًا.",
 };
 
+// 印尼文、越南文譯文（1.8.0，網頁版先加；App 尚無這兩種語言）。
+const GLOSS_ID = {
+  "水":"air",
+  "杯子":"gelas",
+  "碗":"mangkuk",
+  "筷子":"sumpit",
+  "湯匙":"sendok",
+  "毛巾":"handuk",
+  "牙刷":"sikat gigi",
+  "牙膏":"pasta gigi",
+  "肥皂":"sabun",
+  "梳子":"sisir",
+  "鏡子":"cermin",
+  "雨傘":"payung",
+  "坐":"duduk",
+  "站":"berdiri",
+  "走":"jalan",
+  "跑":"lari",
+  "躺":"berbaring",
+  "睡":"tidur",
+  "吃":"makan",
+  "喝":"minum",
+  "吃飯":"makan nasi",
+  "喝水":"minum air",
+  "我想喝水":"Saya mau minum air",
+  "我要吃飯":"Saya mau makan",
+  "我想休息":"Saya mau istirahat",
+  "我想睡覺":"Saya mau tidur",
+  "我要上廁所":"Saya mau ke toilet",
+  "請給我藥":"Tolong berikan obat saya",
+  "我會痛":"Saya kesakitan",
+  "我想回家":"Saya mau pulang",
+  "媽媽準備給男孩講故事":"Ibu bersiap membacakan cerita untuk anak laki-laki",
+  "男孩在洗頭":"Anak laki-laki sedang keramas",
+  "一個學生邊讀邊寫":"Seorang murid membaca sambil menulis",
+  "孩子們堆了一個大雪人":"Anak-anak membuat boneka salju besar",
+};
+const GLOSS_VI = {
+  "水":"nước",
+  "杯子":"cái ly",
+  "碗":"cái bát",
+  "筷子":"đôi đũa",
+  "湯匙":"cái muỗng",
+  "毛巾":"khăn tắm",
+  "牙刷":"bàn chải đánh răng",
+  "牙膏":"kem đánh răng",
+  "肥皂":"xà phòng",
+  "梳子":"cái lược",
+  "鏡子":"cái gương",
+  "雨傘":"cái ô",
+  "坐":"ngồi",
+  "站":"đứng",
+  "走":"đi bộ",
+  "跑":"chạy",
+  "躺":"nằm",
+  "睡":"ngủ",
+  "吃":"ăn",
+  "喝":"uống",
+  "吃飯":"ăn cơm",
+  "喝水":"uống nước",
+  "我想喝水":"Tôi muốn uống nước",
+  "我要吃飯":"Tôi muốn ăn cơm",
+  "我想休息":"Tôi muốn nghỉ ngơi",
+  "我想睡覺":"Tôi muốn đi ngủ",
+  "我要上廁所":"Tôi muốn đi vệ sinh",
+  "請給我藥":"Làm ơn cho tôi thuốc",
+  "我會痛":"Tôi bị đau",
+  "我想回家":"Tôi muốn về nhà",
+  "媽媽準備給男孩講故事":"Mẹ chuẩn bị kể chuyện cho cậu bé",
+  "男孩在洗頭":"Cậu bé đang gội đầu",
+  "一個學生邊讀邊寫":"Một học sinh vừa đọc vừa viết",
+  "孩子們堆了一個大雪人":"Bọn trẻ đắp một người tuyết lớn",
+};
+
 // ── 各語言自己寫的補充題 ─────────────────────────────────────
 // 上面那批是與 App 共用的核心題（中文出題、再附各語言譯文），情境句只有 4 題、
 // 短句剛好 8 題，不夠一次完整的練習。這裡**直接用各語言寫**補上：
@@ -132,6 +208,18 @@ const NATIVE_EXTRA = {
     "rehab.bankSituational": ["أبي يطبخ العشاء في المطبخ", "جدتي تقرأ الجريدة على مقعد في الحديقة",
                               "الكلب يطارد الكرة على العشب", "إنها تمطر، فنأخذ المظلة ونخرج",
                               "الممرضة تقيس ضغط دم جدي", "العائلة كلها تتناول العشاء معًا"],
+  },
+  "id": {
+    "rehab.bankShort": ["Saya kedinginan", "Tolong nyalakan lampu", "Tolong panggil anak perempuan saya", "Saya mau minum teh"],
+    "rehab.bankSituational": ["Ayah sedang memasak makan malam di dapur", "Nenek membaca koran di bangku taman",
+                              "Anjing mengejar bola di rumput", "Hujan turun, jadi kami membawa payung",
+                              "Perawat sedang mengukur tekanan darah kakek", "Seluruh keluarga makan malam bersama"],
+  },
+  "vi": {
+    "rehab.bankShort": ["Tôi thấy lạnh", "Làm ơn bật đèn lên", "Làm ơn gọi con gái tôi", "Tôi muốn uống trà"],
+    "rehab.bankSituational": ["Bố đang nấu bữa tối trong bếp", "Bà đang đọc báo trên ghế đá công viên",
+                              "Con chó đang đuổi theo quả bóng trên bãi cỏ", "Trời mưa nên chúng tôi mang ô ra ngoài",
+                              "Y tá đang đo huyết áp cho ông", "Cả nhà đang ăn tối cùng nhau"],
   },
   "ko": {
     "rehab.bankShort": ["추워요", "불 좀 켜 주세요", "딸 좀 불러 주세요", "차 한 잔 마시고 싶어요"],
