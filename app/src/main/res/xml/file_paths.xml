@@ -3,4 +3,6 @@
     <!-- 成績報告匯出（CSV/PDF）暫存於 cache/reports，透過 FileProvider 分享 -->
     <cache-path name="reports" path="reports/" />
     <files-path name="reports_files" path="reports/" />
+    <!-- 情境卡「錄影辨識」：系統相機把影片寫在 cache/videos，辨識完即刪 -->
+    <cache-path name="videos" path="videos/" />
 </paths>

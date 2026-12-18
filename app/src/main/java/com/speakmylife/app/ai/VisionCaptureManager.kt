@@ -206,20 +206,72 @@ class VisionCaptureManager(private val context: Context) {
      * 兩邊都以信心度排序，只留 [MIN_LABEL_CONFIDENCE] 以上、最多 [MAX_TAGS] 個。
      */
     private fun analyzeImage(inputImage: InputImage, onDone: (List<String>) -> Unit) {
+        analyzeImageRaw(inputImage) { raw -> onDone(formatTags(raw)) }
+    }
+
+    /** 原始（英文標籤, 信心度）合併成畫面用的「中文標籤 (85%)」，去重、只留前 [MAX_TAGS] 個。 */
+    private fun formatTags(raw: List<Pair<String, Float>>): List<String> = raw
+        .filter { VisionLabelZh.isUseful(it.first) }
+        .sortedByDescending { it.second }
+        .map { (label, conf) -> VisionLabelZh.toZh(label) to conf }
+        .distinctBy { it.first }
+        .take(MAX_TAGS)
+        .map { (label, conf) -> "$label (${"%.0f".format(conf * 100)}%)" }
+
+    /**
+     * 錄影辨識：使用者用系統相機錄一小段影片，從片中平均取 [VIDEO_FRAMES] 格，
+     * 每格跑跟拍照同一套端側辨識，同一個物品只留最高信心度，再合併成標籤。
+     *
+     * 影片比單張照片多看到「轉個身才看得到的東西」——病人可以拿著手機繞一圈，
+     * 不用對準一個角度。一樣全在手機上跑，影片不上傳。
+     */
+    suspend fun analyzeVideo(uri: android.net.Uri): List<String> = withContext(Dispatchers.Default) {
+        val retriever = android.media.MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(context, uri)
+            val durationUs = (retriever.extractMetadata(
+                android.media.MediaMetadataRetriever.METADATA_KEY_DURATION
+            )?.toLongOrNull() ?: 0L) * 1000L
+            // 頭尾常是手還在按鈕上的晃動畫面，取中間幾個等分點。
+            val times = if (durationUs <= 0L) listOf(0L)
+                else (1..VIDEO_FRAMES).map { durationUs * it / (VIDEO_FRAMES + 1) }
+            val best = HashMap<String, Float>()
+            for (t in times) {
+                val frame = runCatching {
+                    retriever.getFrameAtTime(t, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                }.getOrNull() ?: continue
+                val bmp = downscale(frame)
+                val raw = suspendCancellableCoroutine<List<Pair<String, Float>>> { cont ->
+                    analyzeImageRaw(InputImage.fromBitmap(bmp, 0)) { cont.resume(it) }
+                }
+                if (bmp !== frame) bmp.recycle()
+                frame.recycle()
+                raw.forEach { (label, conf) -> if (conf > (best[label] ?: 0f)) best[label] = conf }
+            }
+            formatTags(best.map { it.key to it.value })
+        } catch (e: Exception) {
+            // 跟拍照一樣：失敗就回空，絕不編造看到的東西。
+            Log.e("VisionCaptureManager", "錄影辨識失敗", e)
+            emptyList()
+        } finally {
+            runCatching { retriever.release() }
+        }
+    }
+
+    /** 影片影格可能是 4K；辨識用不到那麼大，縮到長邊 [VIDEO_FRAME_MAX_PX] 省記憶體。 */
+    private fun downscale(src: Bitmap): Bitmap {
+        val longSide = maxOf(src.width, src.height)
+        if (longSide <= VIDEO_FRAME_MAX_PX) return src
+        val s = VIDEO_FRAME_MAX_PX.toFloat() / longSide
+        return Bitmap.createScaledBitmap(src, (src.width * s).toInt().coerceAtLeast(1), (src.height * s).toInt().coerceAtLeast(1), true)
+    }
+
+    private fun analyzeImageRaw(inputImage: InputImage, onDone: (List<Pair<String, Float>>) -> Unit) {
         val results = java.util.Collections.synchronizedList(mutableListOf<Pair<String, Float>>())
         val pending = java.util.concurrent.atomic.AtomicInteger(2)
 
         fun finishOne() {
-            if (pending.decrementAndGet() == 0) {
-                val merged = results
-                    .filter { VisionLabelZh.isUseful(it.first) }
-                    .sortedByDescending { it.second }
-                    .map { (label, conf) -> VisionLabelZh.toZh(label) to conf }
-                    .distinctBy { it.first }
-                    .take(MAX_TAGS)
-                    .map { (label, conf) -> "$label (${"%.0f".format(conf * 100)}%)" }
-                onDone(merged)
-            }
+            if (pending.decrementAndGet() == 0) onDone(results.toList())
         }
 
         imageLabeler.process(inputImage)
@@ -254,5 +306,8 @@ class VisionCaptureManager(private val context: Context) {
         /** 低於此信心度的標籤一律丟掉——寧可少講，也不要把猜的東西講進病人的句子。 */
         private const val MIN_LABEL_CONFIDENCE = 0.6f
         private const val MAX_TAGS = 5
+        /** 錄影辨識從片中取幾格。4 格約 1～2 秒算完，再多也很少多認出東西。 */
+        private const val VIDEO_FRAMES = 4
+        private const val VIDEO_FRAME_MAX_PX = 1280
     }
 }

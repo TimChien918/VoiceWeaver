@@ -132,6 +132,7 @@
     <string name="main_vision_section">📷 보이는 것</string>
     <string name="main_camera_loading">인식 중…</string>
     <string name="main_camera_button">사진 찍어 물건 인식</string>
+    <string name="main_video_button">동영상 찍어 물건 인식</string>
     <string name="main_perm_camera">AI 인식을 활성화하려면 카메라 권한 필요</string>
     <string name="main_sec_input">▌ 실어증 단편 입력</string>
     <string name="main_input_label">불연속 단편 단어, 음조 전사, 주요 음성 특징 입력:</string>

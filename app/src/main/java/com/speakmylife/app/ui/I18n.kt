@@ -162,6 +162,7 @@ object I18n {
         "看地圖" to arrayOf("View map", "地図を見る", "지도 보기"),
         "更多物品" to arrayOf("More items", "もっと見る", "더 보기"),
         "開啟預覽" to arrayOf("Open preview", "プレビューを開く", "미리보기 열기"),
+        "找不到可以錄影的相機" to arrayOf("No camera app can record video", "動画を録画できるカメラがありません", "동영상을 녹화할 카메라 앱이 없습니다"),
         "🃏 大圖卡模式（適合用圖說話）" to arrayOf("🃏 Big-card mode (talk with pictures)", "🃏 大カードモード（絵で話す）", "🃏 큰 카드 모드 (그림으로 말하기)"),
         "意圖示意圖" to arrayOf("Intent illustration", "意図イラスト", "의도 일러스트"),
         "正在生成專屬圖卡…" to arrayOf("Generating your card…", "カードを生成中…", "카드를 생성 중…"),

@@ -1482,6 +1482,45 @@ class SpeakMyLifeViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    /** 錄影辨識：正在錄的那支影片（系統相機寫進這裡，辨識完就刪）。 */
+    private var pendingVisionVideo: java.io.File? = null
+
+    /**
+     * 給系統相機（ACTION_VIDEO_CAPTURE）寫入的影片位置。
+     * 放 cacheDir/videos，經 FileProvider 開放給相機 App 寫入。
+     */
+    fun newVisionVideoUri(): android.net.Uri {
+        pendingVisionVideo?.delete()
+        val dir = java.io.File(getApplication<Application>().cacheDir, "videos").apply { mkdirs() }
+        val f = java.io.File(dir, "vision_${System.currentTimeMillis()}.mp4")
+        pendingVisionVideo = f
+        return androidx.core.content.FileProvider.getUriForFile(
+            getApplication(), "${getApplication<Application>().packageName}.fileprovider", f
+        )
+    }
+
+    /**
+     * 系統相機錄完回來：從影片取幾格做跟拍照同一套的端側辨識，結果寫進情境標籤。
+     * 影片只在手機上分析，分析完立刻刪除（不留存、不上傳）。
+     */
+    fun analyzeVisionVideo(recorded: Boolean) {
+        val file = pendingVisionVideo ?: return
+        pendingVisionVideo = null
+        if (!recorded || !file.exists() || file.length() == 0L) { file.delete(); return }
+        _isSensingVision.value = true
+        viewModelScope.launch {
+            try {
+                val tags = visionCaptureManager.analyzeVideo(android.net.Uri.fromFile(file))
+                _globalTagsVault.value = _globalTagsVault.value.copy(visionTags = tags)
+            } catch (e: Exception) {
+                Log.e("SpeakMyLifeViewModel", "Error analyzing vision video", e)
+            } finally {
+                file.delete()
+                _isSensingVision.value = false
+            }
+        }
+    }
+
     // ─── STT ─────────────────────────────────────────────────────────────────
 
     /**

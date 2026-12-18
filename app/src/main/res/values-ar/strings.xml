@@ -132,6 +132,7 @@
     <string name="main_vision_section">📷 ما أراه</string>
     <string name="main_camera_loading">جارٍ التعرّف…</string>
     <string name="main_camera_button">التعرّف على الأشياء</string>
+    <string name="main_video_button">التعرّف على الأشياء من فيديو</string>
     <string name="main_perm_camera">امنح إذن الكاميرا لتفعيل الكشف بالذكاء الاصطناعي</string>
     <string name="main_sec_input">▌ ماذا أريد أن أقول</string>
     <string name="main_input_label">أدخل كلمات متقطعة أو مقاطع غير واضحة أو سمات صوتية مهمة:</string>
