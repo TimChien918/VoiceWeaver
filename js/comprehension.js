@@ -15,12 +15,12 @@
 //   3：單詞，6 選 1，干擾圖選同一類（例如都是飲料，要真的聽懂才分得出）
 //   4：生活短句，4 選 1
 // 成績只記在這台裝置（最近 30 輪），不進雲端：帳號的復健紀錄格式跟 App 共用，不在這裡擴充。
-import { AAC_ITEMS } from "./aacdata.js?v=1.8.0";
-import { toCard } from "./aac.js?v=1.8.0";
-import { speak, listen, sttSupported } from "./speech.js?v=1.8.0";
-import { state } from "./store.js?v=1.8.0";
-import { t } from "./i18n.js?v=1.8.0";
-import { bindTap } from "./interaction.js?v=1.8.0";
+import { AAC_ITEMS } from "./aacdata.js?v=1.8.1";
+import { toCard } from "./aac.js?v=1.8.1";
+import { speak, listen, sttSupported } from "./speech.js?v=1.8.1";
+import { state } from "./store.js?v=1.8.1";
+import { t } from "./i18n.js?v=1.8.1";
+import { bindTap } from "./interaction.js?v=1.8.1";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));

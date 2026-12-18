@@ -1,41 +1,41 @@
-import "./migrate.js?v=1.8.0";   // 必須第一個：舊鍵 voiceweaver_web*／vw_* → sml_* 的本機資料搬遷，要在任何模組讀 localStorage 之前跑
-import { state, newId, initAuth, loginGoogle, loginAnon, logout, save, addHistory, listHistory, toggleFavorite, isBenignAuthError } from "./store.js?v=1.8.0";
-import { LLM_PROVIDERS, IMAGE_PROVIDERS, TTS_PROVIDERS, TTS_VOICES, testEntry, hasCloudTts } from "./providers.js?v=1.8.0";
-import { initShared, sharedAvailable, sharedUsage, campaignActive, campaignStart, campaignEnd, campaignPersonal, campaignBoth } from "./shared.js?v=1.8.0";
+import "./migrate.js?v=1.8.1";   // 必須第一個：舊鍵 voiceweaver_web*／vw_* → sml_* 的本機資料搬遷，要在任何模組讀 localStorage 之前跑
+import { state, newId, initAuth, loginGoogle, loginAnon, logout, save, addHistory, listHistory, toggleFavorite, isBenignAuthError } from "./store.js?v=1.8.1";
+import { LLM_PROVIDERS, IMAGE_PROVIDERS, TTS_PROVIDERS, TTS_VOICES, testEntry, hasCloudTts } from "./providers.js?v=1.8.1";
+import { initShared, sharedAvailable, sharedUsage, campaignActive, campaignStart, campaignEnd, campaignPersonal, campaignBoth } from "./shared.js?v=1.8.1";
 import { WEBGPU_MODELS, webgpuSupported, probeWebgpu, webgpuEnabled, setWebgpuEnabled, webgpuModel,
-         setWebgpuModel, webgpuReady, webgpuLoading, loadWebgpu, onWebgpuProgress } from "./webgpu.js?v=1.8.0";
-import { reconstruct, composeAac, hasAnyLlmKey, classifyCrisisIntent } from "./llm.js?v=1.8.0";
-import { speak, speakNow, speakIn, listen, sttSupported, setSpeechToast } from "./speech.js?v=1.8.0";
-import { AAC_CATS, CAT_EMOJI, cardsOfCat, allCards, searchCards, CURRENCIES, AAC_TIERS, catsOfTier } from "./aac.js?v=1.8.0";
-import { loadPhotos, photoCount } from "./photos.js?v=1.8.0";
-import { setupPhotoSets, renderPhotoSets } from "./photoset.js?v=1.8.0";
-import { setupComprehension, relabelComprehension } from "./comprehension.js?v=1.8.0";
-import { feed as rankFeed, rankWithin, recordUse, activeItemCount } from "./aacrank.js?v=1.8.0";
-import { setupKiosk, enterKiosk } from "./kiosk.js?v=1.8.0";
-import { bindTap } from "./interaction.js?v=1.8.0";
-import { orderCards } from "./predict.js?v=1.8.0";
-import { bankFor, practiceItem, CLINICAL_BANK } from "./clinical.js?v=1.8.0";
-import { markFirstSpeak, recordCandidateChoice, recordUndo, recordInputSource } from "./behavior.js?v=1.8.0";
-import { openCrisis, setupCrisis } from "./crisis.js?v=1.8.0";
-import { classifyRisk, containsCrisisSignal } from "./safety.js?v=1.8.0";
-import { preloadZhConv } from "./zhconv.js?v=1.8.0";
-import { setupStory, renderStory, setStoryToast } from "./story.js?v=1.8.0";
-import { setupHeadControl } from "./headcontrol.js?v=1.8.0";
-import { startAudioCapture, stopAndInterpret, cancelAudioCapture, isRecording, hasNativeAudio } from "./audiodirect.js?v=1.8.0";
-import { generateImage, intentPrompt, detectLocation, recognizePhoto, telegramNotify } from "./extras.js?v=1.8.0";
-import { setupRehab, renderRehabLogs, setRehabToast } from "./rehab.js?v=1.8.0";
-import { setupReport, loadReport, setReportToast } from "./report.js?v=1.8.0";
-import "./i18n-sml.js?v=1.8.0";
-import "./i18n-admin.js?v=1.8.0";
-import "./i18n-ui.js?v=1.8.0";
-import "./i18n-180.js?v=1.8.0";
+         setWebgpuModel, webgpuReady, webgpuLoading, loadWebgpu, onWebgpuProgress } from "./webgpu.js?v=1.8.1";
+import { reconstruct, composeAac, hasAnyLlmKey, classifyCrisisIntent } from "./llm.js?v=1.8.1";
+import { speak, speakNow, speakIn, listen, sttSupported, setSpeechToast } from "./speech.js?v=1.8.1";
+import { AAC_CATS, CAT_EMOJI, cardsOfCat, allCards, searchCards, CURRENCIES, AAC_TIERS, catsOfTier } from "./aac.js?v=1.8.1";
+import { loadPhotos, photoCount } from "./photos.js?v=1.8.1";
+import { setupPhotoSets, renderPhotoSets } from "./photoset.js?v=1.8.1";
+import { setupComprehension, relabelComprehension } from "./comprehension.js?v=1.8.1";
+import { feed as rankFeed, rankWithin, recordUse, activeItemCount } from "./aacrank.js?v=1.8.1";
+import { setupKiosk, enterKiosk } from "./kiosk.js?v=1.8.1";
+import { bindTap } from "./interaction.js?v=1.8.1";
+import { orderCards } from "./predict.js?v=1.8.1";
+import { bankFor, practiceItem, CLINICAL_BANK } from "./clinical.js?v=1.8.1";
+import { markFirstSpeak, recordCandidateChoice, recordUndo, recordInputSource } from "./behavior.js?v=1.8.1";
+import { openCrisis, setupCrisis } from "./crisis.js?v=1.8.1";
+import { classifyRisk, containsCrisisSignal } from "./safety.js?v=1.8.1";
+import { preloadZhConv } from "./zhconv.js?v=1.8.1";
+import { setupStory, renderStory, setStoryToast } from "./story.js?v=1.8.1";
+import { setupHeadControl } from "./headcontrol.js?v=1.8.1";
+import { startAudioCapture, stopAndInterpret, cancelAudioCapture, isRecording, hasNativeAudio } from "./audiodirect.js?v=1.8.1";
+import { generateImage, intentPrompt, detectLocation, recognizePhoto, telegramNotify } from "./extras.js?v=1.8.1";
+import { setupRehab, renderRehabLogs, setRehabToast } from "./rehab.js?v=1.8.1";
+import { setupReport, loadReport, setReportToast } from "./report.js?v=1.8.1";
+import "./i18n-sml.js?v=1.8.1";
+import "./i18n-admin.js?v=1.8.1";
+import "./i18n-ui.js?v=1.8.1";
+import "./i18n-180.js?v=1.8.1";
 // 版面互動與動畫（首頁、導覽指示器、載入動畫…）。只讀 DOM、不碰狀態，拿掉也不影響功能。
-import "./ui.js?v=1.8.0";
-import { applyAppearance, setupAppearance } from "./appearance.js?v=1.8.0";
-import { setupFeedback } from "./feedback.js?v=1.8.0";
-import { applyI18n, t, primaryText, bi2Node, secondaryLang } from "./i18n.js?v=1.8.0";
-import { mountAdminCenter, renderAdminCenter, refreshAdmin, touchDirectory } from "./admin.js?v=1.8.0";
-import { setupA11yScan, renderA11yScan } from "./a11yscan.js?v=1.8.0";
+import "./ui.js?v=1.8.1";
+import { applyAppearance, setupAppearance } from "./appearance.js?v=1.8.1";
+import { setupFeedback } from "./feedback.js?v=1.8.1";
+import { applyI18n, t, primaryText, bi2Node, secondaryLang } from "./i18n.js?v=1.8.1";
+import { mountAdminCenter, renderAdminCenter, refreshAdmin, touchDirectory } from "./admin.js?v=1.8.1";
+import { setupA11yScan, renderA11yScan } from "./a11yscan.js?v=1.8.1";
 
 const $ = (s)=>document.querySelector(s);
 const $$ = (s)=>document.querySelectorAll(s);
@@ -719,6 +719,61 @@ function setupCamera(){
     inp.value="";
   });
 }
+// ── 錄影（錄一小段→取幾格→雲端辨識）──
+// 用手機原生相機錄（input capture），不自己開 getUserMedia：免授權流程、iOS/Android 都穩。
+// 不整支影片上傳：從片中平均取幾格縮小成 JPEG，跟拍照走同一個辨識 API——
+// 流量小、不會撞到請求大小上限，也不受影片格式（mov/webm/mp4）影響。
+const VIDEO_FRAMES = 4;
+function setupVideo(){
+  const btn = $("#btnVid"); if(!btn) return;
+  const inp = document.createElement("input");
+  inp.type="file"; inp.accept="video/*"; inp.capture="environment"; inp.style.display="none";
+  document.body.appendChild(inp);
+  btn.addEventListener("click", ()=> inp.click());
+  inp.addEventListener("change", async ()=>{
+    const f = inp.files?.[0]; if(!f) return;
+    btn.disabled = true;
+    toast(t("toast.recognizing"));
+    try{
+      const frames = await videoToJpegFrames(f, VIDEO_FRAMES, 768);
+      if(!frames.length) throw new Error(t("err.videoRead"));
+      const items = await recognizePhoto(frames);
+      if(items){ ctxText = (t("ctx.saw")+items); $("#ctx").textContent = "🎥 "+items; toast(t("toast.recognized")); }
+    }catch(e){ toastErr(t("toast.recognizeFail")+(e.message||e)); }
+    finally{ btn.disabled = false; inp.value=""; }
+  });
+}
+// 從影片平均取 n 格（避開頭尾晃動），每格縮到長邊 max，回 base64 JPEG 陣列。
+async function videoToJpegFrames(file, n, max){
+  const url = URL.createObjectURL(file);
+  const v = document.createElement("video");
+  v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+  const once = (ev, ms=8000) => new Promise((res,rej)=>{
+    const tm = setTimeout(()=>rej(new Error(t("err.videoRead"))), ms);
+    v.addEventListener(ev, ()=>{ clearTimeout(tm); res(); }, { once:true });
+    v.addEventListener("error", ()=>{ clearTimeout(tm); rej(new Error(t("err.videoRead"))); }, { once:true });
+  });
+  try{
+    await once("loadeddata");
+    const dur = isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
+    const times = dur ? Array.from({length:n}, (_,i)=> dur*(i+1)/(n+1)) : [0];
+    const s = Math.min(1, max/Math.max(v.videoWidth||1, v.videoHeight||1));
+    const c = document.createElement("canvas");
+    c.width = (v.videoWidth*s)|0; c.height = (v.videoHeight*s)|0;
+    if(!c.width || !c.height) return [];
+    const g = c.getContext("2d");
+    const out = [];
+    for(const tm of times){
+      if(Math.abs(v.currentTime - tm) > 0.01){ v.currentTime = tm; await once("seeked"); }
+      g.drawImage(v, 0, 0, c.width, c.height);
+      out.push(c.toDataURL("image/jpeg", 0.8).split(",")[1]);
+    }
+    return out;
+  }finally{
+    v.removeAttribute("src"); v.load();
+    URL.revokeObjectURL(url);
+  }
+}
 function fileToJpegBase64(file, max){
   return new Promise((res,rej)=>{
     const img = new Image();
@@ -1336,7 +1391,7 @@ function renderFavorites(){
 
 function main(){
   applyI18n(state.settings.lang, secondaryOf());   // 登入畫面也先翻譯
-  setupTabs(); setupActions(); setupAac(); setupPhotoSets({ onChange: renderAac }); setupComprehension({ toast: (m)=>toast(m) }); setupCamera(); setupAudioDirect(); bindSettings();
+  setupTabs(); setupActions(); setupAac(); setupPhotoSets({ onChange: renderAac }); setupComprehension({ toast: (m)=>toast(m) }); setupCamera(); setupVideo(); setupAudioDirect(); bindSettings();
   // 家屬換上的圖卡照片存在 IndexedDB（非同步）：讀完再重畫一次，照片才會出現
   loadPhotos().then(()=>{ renderAac(); renderPhotoSets(); });
   setupSettingsSubpages();          // 設定索引（要在 applyI18n 之後：每一列都取自 h3 的譯文）

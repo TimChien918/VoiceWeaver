@@ -5,11 +5,11 @@
 //   ② 「依序拍這一組」→ 一張一張提示「拍：杯子」，拍完自動跳下一張，可略過——
 //      一次把整個分類（例如「姿勢調整」「個人照顧」）換成家裡真實的情境。
 // 照片存在這台裝置（photos.js）；圖卡頁的「🖼 用我的照片」可以隨時切回 emoji。
-import { AAC_CATEGORIES, AAC_ITEMS, labelIn } from "./aacdata.js?v=1.8.0";
-import { photoOf, setPhoto, removePhoto } from "./photos.js?v=1.8.0";
-import { state, save } from "./store.js?v=1.8.0";
-import { t } from "./i18n.js?v=1.8.0";
-import { bindTap } from "./interaction.js?v=1.8.0";
+import { AAC_CATEGORIES, AAC_ITEMS, labelIn } from "./aacdata.js?v=1.8.1";
+import { photoOf, setPhoto, removePhoto } from "./photos.js?v=1.8.1";
+import { state, save } from "./store.js?v=1.8.1";
+import { t } from "./i18n.js?v=1.8.1";
+import { bindTap } from "./interaction.js?v=1.8.1";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
