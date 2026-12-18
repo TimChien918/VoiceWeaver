@@ -2,7 +2,7 @@
 
 > 🏷 **Product name: 「VoiceWeaver」, official Chinese name 「語織者」** (zh-TW UI shows 語織者; en/ja/ko/ar show VoiceWeaver).
 > Repo: `TimChien918/VoiceWeaver` holds the Android app and the web app (`web/`, merged from the old `VoiceWeaver-Web` repo).
-> The web app is served by Firebase Hosting at `https://voiceweaver-af4da.web.app/` (`firebase.json`; auto-deploy via `.github/workflows/web-hosting.yml` on push to main).
+> The web app is served by Firebase Hosting at `https://voiceweaver.web.app/` (`firebase.json`; auto-deploy via `.github/workflows/web-hosting.yml` on push to main).
 > Some internal identifiers keep their existing spelling and must not be renamed (doing so would orphan installed apps and user data):
 > package/applicationId `com.speakmylife.app`, classes `SpeakMyLifeCore`/`SpeakMyLifeScreen`, `sml_`/`SML_` prefixes, and the existing
 > Drive library folder name. Firebase project ID is `voiceweaver-af4da`.

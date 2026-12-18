@@ -13,7 +13,7 @@
 ![No backend](https://img.shields.io/badge/後端-無（純%20API）-lightgrey)
 ![i18n](https://img.shields.io/badge/介面-中%20%7C%20EN%20%7C%20日%20%7C%20한%20%7C%20عربي%20%7C%20ID%20%7C%20VI-6f42c1)
 
-[Live Demo](https://voiceweaver-af4da.web.app/) ·
+[Live Demo](https://voiceweaver.web.app/) ·
 [Android App 原始碼](https://github.com/TimChien918/VoiceWeaver)（網頁版原始碼在同一個 repo 的 `web/`）
 
 </div>
@@ -31,7 +31,7 @@ API 金鑰、設定與復健紀錄即可雙向同步（Firestore 結構與 App �
 
 | 版本 | 說明 | 連結 |
 | --- | --- | --- |
-| **網頁版**（本專案） | 純瀏覽器＋API，無自建後端 | [Live Demo](https://voiceweaver-af4da.web.app/) |
+| **網頁版**（本專案） | 純瀏覽器＋API，無自建後端 | [Live Demo](https://voiceweaver.web.app/) |
 | **Android App** | 完整功能版 | [原始碼](https://github.com/TimChien918/VoiceWeaver) |
 
 ## 設計動機
@@ -249,7 +249,7 @@ flowchart LR
 ### 2. 部署到 Firebase Hosting
 
 網頁版放在 [VoiceWeaver](https://github.com/TimChien918/VoiceWeaver) repo 的 `web/` 資料夾，設定在 repo 根目錄的
-`firebase.json`／`.firebaserc`（專案 `voiceweaver-af4da`），正式網址 **https://voiceweaver-af4da.web.app/**。
+`firebase.json`／`.firebaserc`（Firebase 專案 `voiceweaver-af4da`，Hosting 站台 `voiceweaver`），正式網址 **https://voiceweaver.web.app/**。
 
 - **自動部署**：推到 `main` 且改到 `web/`，GitHub Actions（`.github/workflows/web-hosting.yml`）會自動上線；
   對 `main` 開的 PR 會拿到一個 7 天有效的預覽網址。需要 repo secret `FIREBASE_SERVICE_ACCOUNT_VOICEWEAVER_AF4DA`，
@@ -262,7 +262,8 @@ flowchart LR
   firebase deploy --only hosting
   ```
 
-> **Google 登入授權網域**：`voiceweaver-af4da.web.app` 與 `voiceweaver-af4da.firebaseapp.com` 預設就在 Authorized domains 裡，不用另外加。
+> **第一次設定**：網址用的是 Hosting 站台 `voiceweaver`（`firebase.json` 的 `site`），要先建一次：`firebase hosting:sites:create voiceweaver`。
+> 然後到 Firebase → Authentication → Settings → Authorized domains 加入 `voiceweaver.web.app`，Google 登入才能用。
 
 ### 3. 加上 AI 金鑰（選用）
 

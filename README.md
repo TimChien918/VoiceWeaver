@@ -14,7 +14,7 @@
 ![i18n](https://img.shields.io/badge/介面語言-繁中%20%7C%20EN%20%7C%20日%20%7C%20한%20%7C%20العربية-ff9500)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
 
-[網頁版 Live](https://voiceweaver-af4da.web.app/) ·
+[網頁版 Live](https://voiceweaver.web.app/) ·
 [Android 安裝檔（Releases）](https://github.com/TimChien918/VoiceWeaver/releases)
 [網頁版原始碼](web/) ·
 
@@ -129,7 +129,7 @@ flowchart LR
 
 ## 與網頁版搭配
 
-[網頁版](https://voiceweaver-af4da.web.app/)（純瀏覽器、免安裝）與 Android App 用**同一個 Google 帳號**登入即互通設定與金鑰（Firestore）。網頁版另有三段防呆介面與與 App 對齊的危機介入流程，原始碼在本 repo 的 [`web/`](web/)，推到 main 會自動部署到 Firebase Hosting。
+[網頁版](https://voiceweaver.web.app/)（純瀏覽器、免安裝）與 Android App 用**同一個 Google 帳號**登入即互通設定與金鑰（Firestore）。網頁版另有三段防呆介面與與 App 對齊的危機介入流程，原始碼在本 repo 的 [`web/`](web/)，推到 main 會自動部署到 Firebase Hosting。
 
 ## 快速開始
 

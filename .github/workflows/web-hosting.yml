@@ -1,8 +1,9 @@
-# 把 web/（網頁版）部署到 Firebase Hosting：https://voiceweaver-af4da.web.app
+# 把 web/（網頁版）部署到 Firebase Hosting：https://voiceweaver.web.app
 #
 # • 推到 main 且改到 web/ 或 firebase.json → 正式上線。
 # • 對 main 開的 PR 若改到 web/ → 部署一個 7 天後自動消失的預覽網址，並留言在 PR 上。
 #
+# 站台 `voiceweaver` 要先建好：`firebase hosting:sites:create voiceweaver`。
 # 需要一個 repo secret：FIREBASE_SERVICE_ACCOUNT_VOICEWEAVER_AF4DA（服務帳戶 JSON 金鑰的整份內容）。
 # 最省事的設定方式：在電腦上 `npm i -g firebase-tools && firebase login`，
 # 到本 repo 根目錄執行 `firebase init hosting:github`，它會自動建好服務帳戶並把 secret 存進 GitHub。
