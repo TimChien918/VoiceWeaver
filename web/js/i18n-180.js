@@ -1,7 +1,7 @@
 // 1.8.0 新增的介面字串：圖卡分級／每頁張數／點卡就唸、自家照片情境卡、理解練習、7 個新分類。
 // 跟 i18n-ui.js 同一個做法：直接併進 STRINGS。這一批一開始就七種語言齊全（含印尼文 id、越南文 vi）。
 // 印尼文、越南文、阿拉伯文譯文由 AI 產生，建議請母語者過目。
-import { STRINGS } from "./i18n.js?v=1.8.0";
+import { STRINGS } from "./i18n.js?v=1.8.1";
 
 const L = (zh, en, ja, ko, ar, id, vi) => ({ "zh-TW":zh, en, ja, ko, ar, id, vi });
 

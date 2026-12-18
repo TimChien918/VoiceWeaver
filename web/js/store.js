@@ -1,5 +1,5 @@
 // 狀態保存：Firebase（登入 + Firestore 自動同步）；沒設定 Firebase 時退回 localStorage。
-import "./migrate.js?v=1.8.0";   // 舊鍵（voiceweaver_web、vw_*）→ sml_*，必須在讀 localStorage 之前
+import "./migrate.js?v=1.8.1";   // 舊鍵（voiceweaver_web、vw_*）→ sml_*，必須在讀 localStorage 之前
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut, onAuthStateChanged
@@ -7,7 +7,7 @@ import {
 import {
   getFirestore, doc, getDoc, setDoc, collection, addDoc, getDocs, query, orderBy, limit, where
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { t } from "./i18n.js?v=1.8.0";
+import { t } from "./i18n.js?v=1.8.1";
 
 const DEFAULTS = {
   settings: { theme: "auto", lang: "en", rate: 0.95, font: 1.0,

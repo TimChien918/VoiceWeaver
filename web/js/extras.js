@@ -1,7 +1,7 @@
 // 進階功能（全部純 API / 瀏覽器）：生圖、定位、相機雲端辨識、Telegram 通報。
-import { state } from "./store.js?v=1.8.0";
-import { runImage, geminiEntries, geminiCall } from "./providers.js?v=1.8.0";
-import { t } from "./i18n.js?v=1.8.0";
+import { state } from "./store.js?v=1.8.1";
+import { runImage, geminiEntries, geminiCall } from "./providers.js?v=1.8.1";
+import { t } from "./i18n.js?v=1.8.1";
 
 // ── AI 生圖：走多供應商輪詢（pollinations 免金鑰保底）──
 export async function generateImage(prompt){ return runImage(prompt); }
@@ -49,10 +49,12 @@ export async function recognizePhoto(base64Jpeg){
   // 所以這裡另外指定，不要沿用清單裡那筆的 model。
   const entry = geminiEntries()[0];
   if(!entry) throw new Error(t("err.needGeminiVision"));
+  // 可傳一張或多張（錄影辨識會從片中取幾格一起送，同一個請求裡模型會自己合併去重）。
+  const frames = Array.isArray(base64Jpeg) ? base64Jpeg : [base64Jpeg];
   const j = await geminiCall({ ...entry, model:"gemini-2.0-flash" }, {
     contents:[{ role:"user", parts:[
       { text: visionPrompt() },
-      { inline_data:{ mime_type:"image/jpeg", data: base64Jpeg } }
+      ...frames.map(data => ({ inline_data:{ mime_type:"image/jpeg", data } }))
     ]}] });
   return (j.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
 }

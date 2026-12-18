@@ -3,9 +3,9 @@
 // 用法：HTML 元素加 data-i18n="key"（譯 textContent）、data-i18n-ph="key"（譯 placeholder）、
 //       data-i18n-html="key"（譯 innerHTML，給含 <code> 的說明用）。
 
-import { AR } from "./i18n-ar.js?v=1.8.0";
-import { ID } from "./i18n-id.js?v=1.8.0";
-import { VI } from "./i18n-vi.js?v=1.8.0";
+import { AR } from "./i18n-ar.js?v=1.8.1";
+import { ID } from "./i18n-id.js?v=1.8.1";
+import { VI } from "./i18n-vi.js?v=1.8.1";
 
 export const STRINGS = {
   // 產品名「語織者 VoiceWeaver」。
@@ -33,6 +33,7 @@ export const STRINGS = {
   "btn.mic":     { "zh-TW":"🎤 語音輸入", "en":"🎤 Voice", "ja":"🎤 音声入力", "ko":"🎤 음성 입력" },
   "btn.loc":     { "zh-TW":"📍 加入地點", "en":"📍 Add location", "ja":"📍 場所を追加", "ko":"📍 위치 추가" },
   "btn.cam":     { "zh-TW":"📷 拍照辨識", "en":"📷 Photo", "ja":"📷 写真認識", "ko":"📷 사진 인식" },
+  "btn.vid":     { "zh-TW":"🎥 錄影辨識", "en":"🎥 Video", "ja":"🎥 動画認識", "ko":"🎥 동영상 인식" },
   "btn.compose": { "zh-TW":"✨ 重組成自然句", "en":"✨ Compose sentence", "ja":"✨ 自然な文に", "ko":"✨ 자연스러운 문장으로" },
   "btn.composing": { "zh-TW":"重組中…", "en":"Composing…", "ja":"再構成中…", "ko":"재구성 중…" },
   "btn.speak":   { "zh-TW":"🔊 朗讀", "en":"🔊 Speak", "ja":"🔊 読み上げ", "ko":"🔊 읽기" },
@@ -125,6 +126,7 @@ export const STRINGS = {
   "toast.recognizing": { "zh-TW":"辨識中…", "en":"Recognizing…", "ja":"認識中…", "ko":"인식 중…" },
   "toast.recognized": { "zh-TW":"已加入辨識結果", "en":"Recognition result added", "ja":"認識結果を追加しました", "ko":"인식 결과 추가됨" },
   "toast.recognizeFail": { "zh-TW":"辨識失敗：", "en":"Recognition failed: ", "ja":"認識失敗：", "ko":"인식 실패: " },
+  "err.videoRead": { "zh-TW":"讀不到這段影片的畫面，請改用拍照", "en":"Couldn't read frames from this video. Try a photo instead.", "ja":"この動画の画面を読み取れません。写真をお使いください", "ko":"이 동영상의 화면을 읽을 수 없습니다. 사진을 사용해 주세요" },
   "toast.pickCards": { "zh-TW":"請先選圖卡", "en":"Pick some cards first", "ja":"先にカードを選んでください", "ko":"먼저 카드를 선택하세요" },
   "toast.needLlmCompose": { "zh-TW":"需要 LLM 金鑰才能組句（設定頁）", "en":"An LLM key is needed to compose (Settings)", "ja":"文の生成には LLM キーが必要（設定）", "ko":"문장 구성에 LLM 키 필요 (설정)" },
   "toast.composing": { "zh-TW":"組句中…", "en":"Composing…", "ja":"文を作成中…", "ko":"문장 구성 중…" },
