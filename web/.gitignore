@@ -1,0 +1,16 @@
+.DS_Store
+*.log
+node_modules/
+# 註：config.js 需要 commit 才能部署到 Firebase Hosting（Firebase web 設定是公開可見的）。
+# 若你不想公開 config.js，改用私有 repo。
+
+# 管理工具與憑證：這些碰得到服務帳戶私鑰（繞過所有安全規則、
+# 等於整個專案與全部使用者資料的最高權限），不進版控、不上 GitHub。
+tools/sml_admin.py
+tools/publish-shared-keys.mjs
+*serviceaccount*.json
+*firebase-adminsdk*.json
+.speakmylife_admin.json
+# 識別名改成 sml_／speakmylife 之前的舊檔名：開發者電腦上可能還留著，照樣不能進版控。
+tools/vw_admin.py
+.voiceweaver_admin.json
