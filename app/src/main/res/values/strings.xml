@@ -138,6 +138,7 @@
     <string name="main_vision_section">📷 我看到什麼</string>
     <string name="main_camera_loading">拍照辨識中…</string>
     <string name="main_camera_button">拍一張，自動認出物品</string>
+    <string name="main_video_button">錄一段影片，自動認出物品</string>
     <string name="main_perm_camera">授予相機權限以啟用 AI 辨識</string>
     <string name="main_sec_input">▌ 想說什麼</string>
     <string name="main_input_label">說幾個字就好，AI 幫你補成完整句：</string>

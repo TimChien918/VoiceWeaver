@@ -132,6 +132,7 @@
     <string name="main_vision_section">📷 What I see</string>
     <string name="main_camera_loading">Identifying…</string>
     <string name="main_camera_button">Identify objects</string>
+    <string name="main_video_button">Record a video to identify objects</string>
     <string name="main_perm_camera">Grant camera permission to enable AI detection</string>
     <string name="main_sec_input">▌ What to say</string>
     <string name="main_input_label">Enter fragmented words, mumbled syllables, or key voice features:</string>

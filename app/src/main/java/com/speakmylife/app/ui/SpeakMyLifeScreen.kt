@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -702,6 +703,33 @@ fun SpeakMyLifeScreen(
                                         Text(stringResource(R.string.main_camera_button), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
+                            }
+                            // 錄影辨識：用系統相機錄一小段（可拿著手機繞一圈），
+                            // 從片中取幾格在手機上辨識物品，跟拍照結果放同一排標籤。
+                            Spacer(Modifier.height(8.dp))
+                            val videoLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+                                androidx.activity.result.contract.ActivityResultContracts.CaptureVideo()
+                            ) { recorded -> viewModel.analyzeVisionVideo(recorded) }
+                            val videoCtx = LocalContext.current
+                            OutlinedButton(
+                                onClick = {
+                                    runCatching { videoLauncher.launch(viewModel.newVisionVideoUri()) }
+                                        .onFailure {
+                                            // 沒有可錄影的相機 App（少見，但模擬器、企業管控機會遇到）
+                                            viewModel.analyzeVisionVideo(false)
+                                            android.widget.Toast.makeText(
+                                                videoCtx, I18n.tr("找不到可以錄影的相機"), android.widget.Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                },
+                                enabled = !isSensingVision,
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.dp, neonGreen.copy(alpha = 0.55f)),
+                                modifier = Modifier.fillMaxWidth().testTag("vision_video_btn")
+                            ) {
+                                Icon(Icons.Default.Videocam, null, tint = neonGreen, modifier = Modifier.size(14.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(R.string.main_video_button), fontSize = 11.sp, color = neonGreen, fontWeight = FontWeight.Bold)
                             }
                             if (showCameraPreview) {
                                 CameraPreviewDialog(

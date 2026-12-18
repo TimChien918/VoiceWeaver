@@ -132,6 +132,7 @@
     <string name="main_vision_section">📷 見えているもの</string>
     <string name="main_camera_loading">認識中…</string>
     <string name="main_camera_button">写真で物を認識</string>
+    <string name="main_video_button">動画で物を認識</string>
     <string name="main_perm_camera">AI 認識を有効にするにはカメラ許可が必要</string>
     <string name="main_sec_input">▌ 失語症の断片入力</string>
     <string name="main_input_label">不連続な断片語・声調転写・キー音声特徴を入力：</string>
