@@ -8,13 +8,13 @@
 把散落的碎詞拾起，結合情境與大型語言模型，織成自然、有溫度的語句——
 讓「想說卻說不出」的人，也能被世界聽見。
 
-![Pages](https://img.shields.io/badge/GitHub%20Pages-Live-0a84ff)
+![Hosting](https://img.shields.io/badge/Firebase%20Hosting-Live-FFCA28?logo=firebase&logoColor=black)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-FFCA28?logo=firebase&logoColor=black)
 ![No backend](https://img.shields.io/badge/後端-無（純%20API）-lightgrey)
 ![i18n](https://img.shields.io/badge/介面-中%20%7C%20EN%20%7C%20日%20%7C%20한%20%7C%20عربي%20%7C%20ID%20%7C%20VI-6f42c1)
 
-[Live Demo](https://timchien918.github.io/VoiceWeaver-Web/) ·
-[Android App 原始碼](https://github.com/TimChien918/VoiceWeaver)
+[Live Demo](https://voiceweaver-af4da.web.app/) ·
+[Android App 原始碼](https://github.com/TimChien918/VoiceWeaver)（網頁版原始碼在同一個 repo 的 `web/`）
 
 </div>
 
@@ -31,7 +31,7 @@ API 金鑰、設定與復健紀錄即可雙向同步（Firestore 結構與 App �
 
 | 版本 | 說明 | 連結 |
 | --- | --- | --- |
-| **網頁版**（本專案） | 純瀏覽器＋API，無自建後端 | [Live Demo](https://timchien918.github.io/VoiceWeaver-Web/) |
+| **網頁版**（本專案） | 純瀏覽器＋API，無自建後端 | [Live Demo](https://voiceweaver-af4da.web.app/) |
 | **Android App** | 完整功能版 | [原始碼](https://github.com/TimChien918/VoiceWeaver) |
 
 ## 設計動機
@@ -246,19 +246,23 @@ flowchart LR
 4. **專案設定 → 一般 → 你的應用程式 → Web**：複製 `firebaseConfig`。
 5. 把 `config.example.js` 另存為 `config.js`，貼上你的 `firebaseConfig`（Firebase 的 web 設定本來就公開，安全靠 Auth 與規則）。
 
-### 2. 部署到 GitHub Pages
+### 2. 部署到 Firebase Hosting
 
-```bash
-git clone https://github.com/TimChien918/VoiceWeaver-Web.git
-cd VoiceWeaver-Web
-# 填好 config.js 後：
-git add config.js && git commit -m "add firebase config"
-git push
-```
+網頁版放在 [VoiceWeaver](https://github.com/TimChien918/VoiceWeaver) repo 的 `web/` 資料夾，設定在 repo 根目錄的
+`firebase.json`／`.firebaserc`（專案 `voiceweaver-af4da`），正式網址 **https://voiceweaver-af4da.web.app/**。
 
-GitHub repo → **Settings → Pages → Source: main / (root) → Save**，約 1 分鐘後網址為 `https://<你的帳號>.github.io/VoiceWeaver-Web/`。
+- **自動部署**：推到 `main` 且改到 `web/`，GitHub Actions（`.github/workflows/web-hosting.yml`）會自動上線；
+  對 `main` 開的 PR 會拿到一個 7 天有效的預覽網址。需要 repo secret `FIREBASE_SERVICE_ACCOUNT_VOICEWEAVER_AF4DA`，
+  最簡單的建法是在 repo 根目錄執行一次 `firebase init hosting:github`。
+- **手動部署**（在 repo 根目錄）：
 
-> **Google 登入授權網域**：回 Firebase → Authentication → Settings → Authorized domains，加入 `你的帳號.github.io`。
+  ```bash
+  npm i -g firebase-tools
+  firebase login
+  firebase deploy --only hosting
+  ```
+
+> **Google 登入授權網域**：`voiceweaver-af4da.web.app` 與 `voiceweaver-af4da.firebaseapp.com` 預設就在 Authorized domains 裡，不用另外加。
 
 ### 3. 加上 AI 金鑰（選用）
 
@@ -270,7 +274,7 @@ GitHub repo → **Settings → Pages → Source: main / (root) → Save**，約 
 
 ## 技術說明
 
-- **純 ES6 模組**（無打包工具），可直接用 GitHub Pages 靜態托管；`tools/stamp-version.py` 負責同步 `?v=` 版本戳。
+- **純 ES6 模組**（無打包工具），可直接用 Firebase Hosting 靜態托管；`tools/stamp-version.py` 負責同步 `?v=` 版本戳。
 - **語意重組**（`js/llm.js`）：對同一組碎詞平行取樣多次，攤平後依共識與信心排序取前三；JSON 解析容忍截斷與格式錯誤。
 - **危機意圖分類**：`classifyCrisisIntent()` 獨立於句子重組之外呼叫，刻意不掛安全防禦提示詞（那會讓模型直接拒答，分類任務不該被擋）。
 - **朗讀**：Gemini TTS 失敗自動退回瀏覽器語音，所以「按了朗讀卻沒聲音」不會發生；快速求救與重度防呆模式直接走瀏覽器語音，因為那些場合出得了聲比音色重要。
