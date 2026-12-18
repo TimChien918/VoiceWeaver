@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-TW" data-style="glass">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>VoiceWeaver 裝置預覽</title>
+<meta name="description" content="同時看 VoiceWeaver 的兩個版面：版本 A（App 完整功能版，ASUS ROG Phone 5s 20.4:9）與版本 B（網頁精簡版，16:9 桌面）。" />
+<!--
+  裝置預覽：把同一個 index.html 放進兩個框裡同時看。
+  · 版本 A：ASUS ROG Phone 5s——6.78 吋 2448×1080（20.4:9），對稱上下窄邊框、沒有挖孔，
+           CSS 視窗 412×934（DPR ≈ 2.62）。iframe 用真實的 CSS 尺寸開，再整體縮放進畫面，
+           所以裡面跑的是真正的手機版面（媒體查詢、dvh、safe-area 都和實機一樣）。
+  · 版本 B：16:9 桌面（1600×900 的瀏覽器視窗）。
+  兩邊是同一個網站、同一份本機設定：在任一邊的「設定 › 偏好」改深淺色或玻璃材質，
+  另一邊會即時跟著變（appearance.js 透過 storage 事件同步）。
+-->
+<style>
+  :root{
+    --bg:#f5f5f7; --fg:#1d1d1f; --muted:#6e6e73; --hair:rgb(0 0 0 / .08); --seg:rgb(0 0 0 / .05); --pill:#fff;
+    --font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+    --spring: linear(0, 0.039, 0.126, 0.241, 0.374, 0.5, 0.618, 0.723, 0.817, 0.889, 0.945, 0.987, 1.018, 1.037, 1.047, 1.051, 1.051, 1.047, 1.042, 1.036, 1.029, 1.022, 1.017, 1.012, 1.007, 1.004, 1.002, 1, 0.998, 0.997, 0.998, 0.999, 1);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){ --bg:#000; --fg:#f5f5f7; --muted:#a1a1a6; --hair:rgb(255 255 255 / .1); --seg:rgb(255 255 255 / .08); --pill:#3a3a3c; color-scheme: dark; }
+  }
+  :root[data-theme="dark"]{ --bg:#000; --fg:#f5f5f7; --muted:#a1a1a6; --hair:rgb(255 255 255 / .1); --seg:rgb(255 255 255 / .08); --pill:#3a3a3c; color-scheme: dark; }
+  *{ box-sizing:border-box; }
+  html, body{ margin:0; height:100%; }
+  body{ background:var(--bg); color:var(--fg); font-family:var(--font); -webkit-font-smoothing:antialiased; overflow:hidden;
+    display:grid; grid-template-rows:auto 1fr; }
+  header{ display:flex; align-items:center; gap:16px; padding:14px max(16px, env(safe-area-inset-left)); flex-wrap:wrap; }
+  header h1{ margin:0; font-size:20px; font-weight:700; letter-spacing:-.02em; }
+  header h1 span{ color:var(--muted); font-weight:500; margin-left:6px; }
+  .seg{ position:relative; display:inline-flex; padding:4px; gap:2px; border-radius:999px; background:var(--seg); margin-left:auto; }
+  .seg button{ position:relative; z-index:1; border:0; background:none; font:inherit; font-size:14px; font-weight:600; color:var(--muted);
+    height:36px; padding:0 16px; border-radius:999px; cursor:pointer; transition:color .25s ease, transform .5s var(--spring); }
+  .seg button:active{ transform:scale(.95); transition-duration:90ms; }
+  .seg button[aria-pressed="true"]{ color:var(--fg); }
+  .seg i{ position:absolute; top:4px; bottom:4px; left:0; border-radius:999px; background:var(--pill);
+    box-shadow:0 1px 2px rgb(0 0 0 / .1), 0 3px 10px rgb(0 0 0 / .06); transition:transform .6s var(--spring), width .6s var(--spring); }
+  .stage{ position:relative; display:flex; align-items:center; justify-content:center; gap:4vw; padding:12px 24px 24px; min-height:0; }
+  figure{ margin:0; display:flex; flex-direction:column; align-items:center; gap:12px; min-height:0; height:100%; justify-content:center;
+    transition:opacity .4s ease, transform .6s var(--spring); }
+  figure[hidden]{ display:none; }
+  figcaption{ font-size:13px; color:var(--muted); text-align:center; line-height:1.5; }
+  figcaption b{ color:var(--fg); font-weight:600; }
+  /* 外框只負責尺寸；裡面的 iframe 用真實的 CSS 視窗尺寸開，再用 --k 縮放 */
+  .device{ position:relative; flex:0 0 auto; }
+  .device iframe{ position:absolute; left:0; top:0; border:0; transform-origin:0 0; background:#fff; }
+
+  /* ASUS ROG Phone 5s：對稱上下邊框（前置雙喇叭）、無挖孔、側邊兩顆鍵 */
+  .rog{ --w:412; --h:934; --bx:9; --by:22; border-radius:calc(46px * var(--k)); background:#0b0b0d;
+    box-shadow:0 0 0 calc(2px * var(--k)) #2a2a2e, 0 0 0 calc(3px * var(--k)) #0b0b0d, 0 40px 80px -30px rgb(0 0 0 / .45); }
+  .rog::before, .rog::after{ content:""; position:absolute; left:50%; width:calc(64px * var(--k)); height:calc(4px * var(--k));
+    margin-left:calc(-32px * var(--k)); border-radius:4px; background:#1e1e22; }
+  .rog::before{ top:calc(9px * var(--k)); } .rog::after{ bottom:calc(9px * var(--k)); }
+  .rog .btns{ position:absolute; right:calc(-4px * var(--k)); top:28%; width:calc(3px * var(--k)); height:calc(120px * var(--k));
+    border-radius:2px; background:linear-gradient(#2a2a2e 0 44%, transparent 44% 56%, #2a2a2e 56%); }
+  .rog iframe{ border-radius:calc(30px * var(--k) / var(--k)); }
+
+  /* 16:9 桌面：極簡瀏覽器外框 */
+  .desk{ --w:1600; --h:900; --bx:0; --by:0; border-radius:14px; overflow:hidden; background:#fff;
+    box-shadow:0 0 0 1px var(--hair), 0 40px 90px -30px rgb(0 0 0 / .35); }
+  .desk .chrome{ position:absolute; left:0; right:0; top:0; height:30px; display:flex; align-items:center; gap:6px; padding:0 12px;
+    background:color-mix(in oklab, var(--bg) 92%, #888 8%); border-bottom:1px solid var(--hair); z-index:1; }
+  .desk .chrome span{ width:10px; height:10px; border-radius:50%; background:#ff5f57; }
+  .desk .chrome span:nth-child(2){ background:#febc2e; } .desk .chrome span:nth-child(3){ background:#28c840; }
+  .desk .chrome em{ margin-left:12px; font-style:normal; font-size:11px; color:var(--muted); }
+  @media (prefers-reduced-motion: reduce){ .seg i, figure, .seg button{ transition:none; } }
+</style>
+</head>
+<body>
+  <header>
+    <h1>VoiceWeaver<span>裝置預覽</span></h1>
+    <div class="seg" id="view" role="group" aria-label="顯示">
+      <i aria-hidden="true"></i>
+      <button type="button" data-v="both" aria-pressed="true">兩個都看</button>
+      <button type="button" data-v="app" aria-pressed="false">版本 A · App</button>
+      <button type="button" data-v="web" aria-pressed="false">版本 B · 網頁</button>
+    </div>
+  </header>
+  <main class="stage" id="stage">
+    <figure data-kind="app">
+      <div class="device rog" id="rog"><span class="btns"></span><iframe title="版本 A：App 完整功能版（ROG Phone 5s）" src="index.html"></iframe></div>
+      <figcaption><b>版本 A · App 完整功能版</b><br>ASUS ROG Phone 5s · 2448×1080 · 20.4:9</figcaption>
+    </figure>
+    <figure data-kind="web">
+      <div class="device desk" id="desk"><div class="chrome"><span></span><span></span><span></span><em>timchien918.github.io/VoiceWeaver-Web</em></div><iframe title="版本 B：網頁精簡版（16:9）" src="index.html"></iframe></div>
+      <figcaption><b>版本 B · 網頁精簡版</b><br>16:9 桌面 · 1600×900 · RWD</figcaption>
+    </figure>
+  </main>
+<script>
+  // 把每個裝置縮放進可用空間；iframe 始終用真實 CSS 尺寸，只縮放外觀。
+  const stage = document.getElementById("stage");
+  const devs = [...document.querySelectorAll(".device")];
+  function fit(){
+    const shown = devs.filter(d => !d.closest("figure").hidden);
+    const H = stage.clientHeight - 70, W = stage.clientWidth - 48 - (shown.length - 1) * stage.clientWidth * .04;
+    // 依兩個裝置的總寬度分配：同一個高度下，各自的寬度比
+    const sizes = shown.map(d => { const s = getComputedStyle(d);
+      return { d, w:+s.getPropertyValue("--w"), h:+s.getPropertyValue("--h"), bx:+s.getPropertyValue("--bx"), by:+s.getPropertyValue("--by") }; });
+    const kH = Math.min(...sizes.map(z => H / (z.h + z.by * 2 + (z.d.classList.contains("desk") ? 30 : 0))));
+    const wSum = sizes.reduce((a, z) => a + (z.w + z.bx * 2) * kH * (z.d.classList.contains("desk") ? .72 : 1), 0);
+    const kW = wSum > W ? kH * W / wSum : kH;
+    for (const z of sizes) {
+      const k = z.d.classList.contains("desk") ? kW * .72 : kW;   // 桌面縮小一點，手機看得清楚
+      const top = z.d.classList.contains("desk") ? 30 : 0;
+      z.d.style.setProperty("--k", k);
+      z.d.style.width = (z.w + z.bx * 2) * k + "px";
+      z.d.style.height = (z.h + z.by * 2) * k + top + "px";
+      const f = z.d.querySelector("iframe");
+      f.style.width = z.w + "px"; f.style.height = z.h + "px";
+      f.style.left = z.bx * k + "px"; f.style.top = z.by * k + top + "px";
+      f.style.transform = `scale(${k})`;
+      if (z.d.classList.contains("rog")) f.style.borderRadius = (34 / 1) + "px";
+    }
+  }
+  addEventListener("resize", fit);
+  // 預覽頁本身跟著 App 的深淺色（同一份本機設定）
+  addEventListener("message", e => {
+    if (e.data?.type === "vw:appearance") {
+      const t = e.data.theme;
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+    }
+  });
+  // 分段切換：膠囊彈簧滑動
+  const seg = document.getElementById("view"), pill = seg.querySelector("i");
+  function place(){ const on = seg.querySelector('[aria-pressed="true"]'); pill.style.width = on.offsetWidth + "px"; pill.style.transform = `translateX(${on.offsetLeft - 4}px)`; }
+  seg.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    document.querySelectorAll("figure").forEach(f => f.hidden = !(b.dataset.v === "both" || b.dataset.v === f.dataset.kind));
+    place(); fit();
+  });
+  const v = new URLSearchParams(location.search).get("v");
+  if (v) seg.querySelector(`[data-v="${v}"]`)?.click();
+  requestAnimationFrame(() => { place(); fit(); });
+</script>
+</body>
+</html>

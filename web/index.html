@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>語織者 VoiceWeaver｜網頁版</title>
+<meta name="description" content="語織者 VoiceWeaver：中風失語者的 AI 溝通與居家復健系統。把散落的碎詞拾起，重組成自然的句子，由患者本人確認後說出口；並提供 AAC 圖卡、語音復健、復健軌跡與危機介入。" />
+<!-- 圖示：官方 App 圖標 v2（青綠對話泡泡＋琥珀笑臉，與 Android App 同一個），assets/brand/ 下有各尺寸。 -->
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/app-icon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/app-icon-192.png" />
+<link rel="apple-touch-icon" href="assets/brand/app-icon-180.png" />
+<link rel="manifest" href="manifest.json" />
+<!-- iPad／iPhone「加入主畫面」後全螢幕執行（現場實拍時沒有網址列穿幫） -->
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="VoiceWeaver" />
+<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+<!-- 這一版是哪一版。由 tools/stamp-version.py 跟著 ?v= 一起更新。
+     沒有這個東西的話，「網頁到底有沒有更新」誰都答不出來——只能猜快取、猜部署，
+     而每猜一次就是使用者再白試一次。畫面右下角會顯示它，錯誤訊息也會帶著它。 -->
+<meta name="app-version" content="1.8.0" />
+<!-- 品牌字體 Noto Sans TC（依字元切片下載，只抓畫面用到的字）。連不到時 style.css 的字體堆疊
+     會退回各平台系統中文字，日文、韓文介面另有各自的後備。 -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&amp;display=swap" />
+<link rel="stylesheet" href="style.css?v=1.8.0" />
+<!-- 晶透風格（預設）：Apple 極簡＋可調 Liquid Glass。只在 html[data-style="glass"] 時生效。 -->
+<link rel="stylesheet" href="css/glass.css?v=1.8.0" />
+</head>
+<body>
+  <!-- 登入閘＝品牌開場。深綠底上漂著幾個「碎詞」，一條暖黃絲線穿過畫面：
+       產品在做的事（把碎詞拾起、織成句子）第一眼就看得到。 -->
+  <div id="login" class="login hidden">
+    <div class="login-deco" aria-hidden="true">
+      <span class="ld-word" style="--x:7%;--y:12%;--d:0s">水</span>
+      <span class="ld-word" style="--x:78%;--y:9%;--d:-2s">謝謝</span>
+      <span class="ld-word" style="--x:46%;--y:4%;--d:-4s">回家</span>
+      <span class="ld-word" style="--x:4%;--y:58%;--d:-1s">想</span>
+      <span class="ld-word" style="--x:16%;--y:86%;--d:-3s">家人</span>
+      <span class="ld-word" style="--x:70%;--y:88%;--d:-5s">休息</span>
+      <svg class="ld-thread" viewBox="0 0 1200 800" preserveAspectRatio="none"><path pathLength="1" d="M-40 560 C 180 380, 360 720, 600 520 S 980 260, 1240 420"/></svg>
+    </div>
+    <div class="login-wrap">
+      <div class="login-hero">
+        <p class="login-eyebrow">VoiceWeaver</p>
+        <h2 class="login-motto" data-i18n="login.motto">讓說不出口的話，被世界聽見。</h2>
+        <ul class="login-points">
+          <li><span class="lp-ico" aria-hidden="true">🧩</span><span data-i18n="login.p1">把碎詞拾起，AI 織成三個候選句</span></li>
+          <li><span class="lp-ico" aria-hidden="true">✅</span><span data-i18n="login.p2">由你本人確認，才說出口</span></li>
+          <li><span class="lp-ico" aria-hidden="true">🛟</span><span data-i18n="login.p3">圖卡、語音復健與危機守護</span></li>
+        </ul>
+      </div>
+      <div class="login-card">
+        <!-- 主 Logo v2：青綠到琥珀漸層的對話泡泡＋白色笑臉（官方標誌）。alt 留空：旁邊的 h1 已經念出產品名，讀屏不必念兩次。 -->
+        <div class="logo"><img class="logo-img" src="assets/brand/logo-mark.png" alt="" width="160" height="160" decoding="async" /></div>
+      <h1 data-i18n="app.name">語織者 VoiceWeaver</h1>
+      <p class="muted" data-i18n="login.tagline">中風失語者的 AI 溝通與居家復健系統</p>
+      <!-- 最簡入口：一顆大按鈕直接開始（免帳號）；Google 登入給照護者做跨裝置同步 -->
+      <button id="btnAnon" class="btn primary big" data-i18n="login.anon">▶ 直接開始</button>
+      <button id="btnGoogle" class="btn ghost" data-i18n="login.google">使用 Google 登入（跨裝置同步）</button>
+      <p class="tiny muted" data-i18n="login.note">「直接開始」資料存在這台裝置。照護者用 Google 登入，設定與圖卡換裝置也會跟著走。</p>
+      <p id="loginErr" class="tiny err"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主畫面 -->
+  <div id="app" class="app hidden">
+    <header class="topbar">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="title" data-i18n="app.short">語織者</span>
+      <span class="spacer"></span>
+      <!-- 活動進行中的標記。**每個帳號都看得到**（含已經有自己金鑰的人）：
+           設定頁那一則只寫給正在借金鑰的人，有自己金鑰的人完全不知道有這回事。
+           放 topbar 是因為它不挑分頁——在圖卡頁、復健頁也還在。 -->
+      <button id="campaignChip" class="chip campaign-chip hidden" data-i18n="campaign.chip">🎁 活動中</button>
+      <!-- 歷史與設定不常用，收在頂端（底部導覽只放 5 個最常用的，手指才找得到）。
+           它們仍然是 .tab[data-tab]：app.js 的 setupTabs 與演示照樣按得到。 -->
+      <button class="tab tab-icon" data-tab="history"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="tab-lbl" data-i18n="nav.history">歷史</span></button>
+      <button class="tab tab-icon" data-tab="settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span class="tab-lbl" data-i18n="nav.settings">設定</span></button>
+      <!-- 求救入口：危機視窗原本只有 Escape×3 與「連錯 3 次」兩條路，手機沒有 Escape 鍵＝按不到。
+           放 topbar 而不是某個分頁，是因為崩潰不挑分頁——在圖卡頁、復健頁也要按得到。 -->
+      <button id="btnSos" class="chip sos-chip" data-i18n="sos.help">🆘 求救</button>
+    </header>
+
+    <!-- 主要導覽：手機是固定在底部的大圖示列（拇指搆得到），寬螢幕（≥960px）變成左側欄。
+         標籤放在內層 span 上（data-i18n 會整個換掉元素的文字，放在按鈕上會把圖示洗掉）。 -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="home"><span class="tab-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11h4.5v-6h4v6h4.5V9"/></svg></span><span class="tab-lbl" data-i18n="nav.home">首頁</span></button>
+      <button class="tab" data-tab="compose"><span class="tab-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h15a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5H12l-5 4v-4H4.5A1.5 1.5 0 0 1 3 15.5V6a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M8 10.8h.01M12 10.8h.01M16 10.8h.01" stroke-width="2.8"/></svg></span><span class="tab-lbl" data-i18n="nav.compose">重組</span></button>
+      <button class="tab" data-tab="rehab"><span class="tab-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><span class="tab-lbl" data-i18n="nav.rehab">復健</span></button>
+      <button class="tab" data-tab="aac"><span class="tab-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span><span class="tab-lbl" data-i18n="nav.aac">圖卡</span></button>
+      <button class="tab" data-tab="report"><span class="tab-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="m7.5 14.5 3.5-4 3 3 5-6"/></svg></span><span class="tab-lbl" data-i18n="nav.report">報表</span></button>
+      <p class="nav-foot" data-i18n="login.tagline">中風失語者的 AI 溝通與居家復健系統</p>
+    </nav>
+
+    <main>
+      <!-- 首頁主控台：問候＋一鍵求救在最上面，中間是設計書的六張功能卡當大入口，
+           下面是我的最愛與最近說過的話。長輩打開就知道「可以做什麼、從哪裡開始」。 -->
+      <section id="tab-home" class="panel">
+        <div class="card hero-card">
+          <div class="hero-text">
+            <h2 id="homeGreet" class="hero-greet" data-i18n="home.afternoon">午安</h2>
+            <p class="hero-sub" data-i18n="home.sub">今天想說什麼？慢慢來，我們一起把話拾起來。</p>
+          </div>
+          <button type="button" class="btn hero-cta" data-go="compose" data-i18n="home.cta">✨ 開始說話</button>
+          <svg class="hero-thread" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M-10 96 C 70 40, 140 120, 220 70 S 340 20, 410 52"/></svg>
+        </div>
+        <!-- 一鍵發聲：講不出話又急的時候，不該還要先組句。放在首頁最上面。 -->
+        <div class="card sos-card">
+          <label class="lbl sos-lbl" data-i18n="sos.quickTitle">🏥 快速求救（一鍵發聲）</label>
+          <div id="quickSos" class="row"></div>
+        </div>
+        <div class="card feat-card">
+          <h3 data-i18n="home.features">功能</h3>
+          <div class="feat-grid">
+          <button type="button" class="feat feat-compose" data-go="compose"><span class="feat-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h15a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5H12l-5 4v-4H4.5A1.5 1.5 0 0 1 3 15.5V6a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M8 10.8h.01M12 10.8h.01M16 10.8h.01" stroke-width="2.8"/></svg></span><span class="feat-t" data-i18n="feat.compose"></span><span class="feat-d" data-i18n="feat.composeD"></span></button>
+          <button type="button" class="feat feat-rehab" data-go="rehab"><span class="feat-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><span class="feat-t" data-i18n="feat.rehab"></span><span class="feat-d" data-i18n="feat.rehabD"></span></button>
+          <button type="button" class="feat feat-aac" data-go="aac"><span class="feat-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span><span class="feat-t" data-i18n="feat.aac"></span><span class="feat-d" data-i18n="feat.aacD"></span></button>
+          <button type="button" class="feat feat-report" data-go="report"><span class="feat-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="m7.5 14.5 3.5-4 3 3 5-6"/></svg></span><span class="feat-t" data-i18n="feat.report"></span><span class="feat-d" data-i18n="feat.reportD"></span></button>
+          <button type="button" class="feat feat-tts" data-go="settings" data-go-set="prefs"><span class="feat-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z"/></svg></span><span class="feat-t" data-i18n="feat.tts"></span><span class="feat-d" data-i18n="feat.ttsD"></span></button>
+          <button type="button" class="feat feat-sync" data-go="settings"><span class="feat-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 9.6 4.5 4.5 0 0 0 7 18.5z"/><path d="m9.5 14 2 2 3.5-3.5"/></svg></span><span class="feat-t" data-i18n="feat.sync"></span><span class="feat-d" data-i18n="feat.syncD"></span></button>
+          </div>
+        </div>
+        <div id="favCard" class="card hidden">
+          <label class="lbl" data-i18n="fav.label">⭐ 我的最愛（點一下朗讀）</label>
+          <div id="favList" class="chips"></div>
+        </div>
+        <div class="card recent-card">
+          <div class="card-head">
+            <h3 data-i18n="home.recent">🕘 最近說過的話（點一下再唸一次）</h3>
+            <button type="button" class="btn link" data-go="history" data-i18n="home.allHistory">全部紀錄 ›</button>
+          </div>
+          <div id="homeRecent"></div>
+        </div>
+      </section>
+
+      <!-- 重組：步驟流程（說出碎詞 → 加入情境 → 挑一句 → 確認）。頁首的步驟條由 js/ui.js
+           依目前進度點亮，讓使用者知道自己走到哪一步、下一步要做什麼。 -->
+      <section id="tab-compose" class="panel hidden">
+        <header class="page-head">
+          <h2 data-i18n="nav.compose">重組</h2>
+          <p data-i18n="page.compose">說出碎詞，AI 幫你織成句子，由你決定要說哪一句。</p>
+          <ol class="stepper" aria-hidden="true">
+            <li data-stage="input"><i>1</i><span data-i18n="stage.input">輸入</span></li>
+            <li data-stage="context"><i>2</i><span data-i18n="stage.context">情境</span></li>
+            <li data-stage="pick"><i>3</i><span data-i18n="stage.pick">候選</span></li>
+            <li data-stage="confirm"><i>4</i><span data-i18n="stage.confirm">確認</span></li>
+          </ol>
+        </header>
+        <div class="card step-card" data-step="input">
+          <div class="step-head"><span class="step-no">1</span><span data-i18n="step.input">說出想說的</span></div>
+          <label class="lbl" for="fragments" data-i18n="compose.label">碎詞／想說的（可用語音輸入）</label>
+          <textarea id="fragments" rows="3" placeholder="例：水 休息 現在" data-i18n-ph="compose.ph"></textarea>
+          <div class="row wrap">
+            <button id="btnMic" class="btn ghost" data-i18n="btn.mic">🎤 語音輸入</button>
+            <!-- 直接聽：跳過語音轉文字，把錄音原封不動交給 AI 判斷意思。
+                 沒有支援原生音訊的金鑰時由 JS 隱藏。 -->
+            <button id="btnAudioDirect" class="btn ghost hidden" data-i18n="btn.audioDirect">🗣 直接說給 AI 聽</button>
+            <span id="audioHint" class="tiny muted"></span>
+          </div>
+        </div>
+        <div class="card step-card" data-step="context">
+          <div class="step-head"><span class="step-no">2</span><span data-i18n="step.context">加入情境（選填）</span></div>
+          <div class="row wrap">
+            <button id="btnLoc" class="btn ghost" data-i18n="btn.loc">📍 加入地點</button>
+            <button id="btnCam" class="btn ghost" data-i18n="btn.cam">📷 拍照辨識</button>
+            <span id="ctx" class="tiny muted"></span>
+          </div>
+          <button id="btnCompose" class="btn primary big" data-i18n="btn.compose">✨ 重組成自然句</button>
+        </div>
+        <div id="result" class="card result step-card hidden" data-step="pick">
+          <div class="step-head"><span class="step-no">3</span><span data-i18n="step.pick">挑一句，確認後說出口</span></div>
+          <div id="resultText" class="result-text"></div>
+          <!-- 三個候選一起攤開讓使用者挑（與 App 一致）：一次只看得到一句的話，
+               「三個都不對？」這種說法對他而言是沒有依據的。點一下只是選定、不發聲，
+               要唸出來還是按下面那顆大的朗讀鍵——挑的過程不會每點一次就送一次合成。 -->
+          <div id="altPick" class="hidden">
+            <div class="tiny muted" data-i18n="alt.pickOne">挑一句最接近的</div>
+            <div id="altList"></div>
+          </div>
+          <!-- 意圖確認：**內嵌在結果卡裡**，不用彈出視窗（與 App 的
+               AacPendingConfirmCard 一致）。彈窗會把候選句整個蓋掉——而使用者
+               要確認的正是「我選的是不是這一句」，蓋住它等於把判斷依據拿走。 -->
+          <div id="confirmDlg" class="confirm-inline hidden">
+            <p id="confirmWarn" class="tiny hidden" style="color:var(--danger)" data-i18n="confirm.medical">醫療相關內容，請確認</p>
+            <h3 data-i18n="confirm.title">是這個意思嗎？</h3>
+            <div id="confirmEmoji" class="confirm-emoji"></div>
+            <p id="confirmText" class="confirm-text"></p>
+            <p id="confirmReject" class="tiny muted hidden"></p>
+            <div class="row">
+              <button id="confirmYes" class="btn primary" data-i18n="confirm.yes">對，朗讀</button>
+              <button id="confirmNo" class="btn ghost" data-i18n="confirm.no">不對</button>
+            </div>
+          </div>
+          <!-- 主要動作：病人當下真正要的只有「唸出來」跟「都不對就重來」 -->
+          <button id="btnSpeak" class="btn primary block" data-i18n="btn.speak">🔊 朗讀</button>
+          <button id="btnAlt" class="btn ghost block hidden" data-i18n="btn.regenerate">都不對？重新生成</button>
+          <!-- 其餘 8 個動作收進「更多」，平常不占版面 -->
+          <button id="btnMore" class="btn link block" data-i18n="btn.more">更多</button>
+          <div id="moreActions" class="hidden">
+            <div class="row wrap">
+              <button id="btnRegen" class="btn ghost" data-i18n="btn.regen">重組一次</button>
+              <button id="btnImg" class="btn ghost" data-i18n="btn.img">🖼 生成圖卡</button>
+              <button id="btnCopy" class="btn ghost" data-i18n="btn.copy">📋 複製</button>
+              <button id="btnShare" class="btn ghost" data-i18n="btn.share">🔗 分享</button>
+              <button id="btnFav" class="btn ghost" data-i18n="btn.fav">⭐ 收藏</button>
+            </div>
+            <div class="row wrap" style="margin-top:6px">
+              <button class="btn ghost lang-btn" data-lang="zh-TW">🇹🇼 中</button>
+              <button class="btn ghost lang-btn" data-lang="en-US">🇺🇸 EN</button>
+              <button class="btn ghost lang-btn" data-lang="ja-JP">🇯🇵 日</button>
+              <button class="btn ghost lang-btn" data-lang="ko-KR">🇰🇷 한</button>
+              <button class="btn ghost lang-btn" data-lang="ar-SA">ع</button>
+              <button class="btn ghost lang-btn" data-lang="id-ID">🇮🇩 ID</button>
+              <button class="btn ghost lang-btn" data-lang="vi-VN">🇻🇳 VI</button>
+            </div>
+          </div>
+          <img id="resultImg" class="result-img hidden" alt="意圖圖卡" />
+        </div>
+      </section>
+
+      <!-- 語音復健 -->
+      <section id="tab-rehab" class="panel hidden">
+        <header class="page-head">
+          <h2 data-i18n="nav.rehab"></h2>
+          <p data-i18n="page.rehab"></p>
+        </header>
+        <div class="card step-card">
+          <div class="step-head"><span class="step-no">1</span><span data-i18n="step.choose">選一句來練習</span></div>
+          <label class="lbl" data-i18n="rehab.targetLabel">練習句子</label>
+          <div class="row">
+            <input id="rehabTarget" type="text" placeholder="輸入目標句，或讓 AI 推薦" data-i18n-ph="rehab.targetPh" />
+            <button id="rehabSuggest" class="btn ghost" style="white-space:nowrap" data-i18n="rehab.suggest">AI 推薦</button>
+          </div>
+          <div id="rehabSuggestions" class="chips hidden" style="margin-top:10px"></div>
+          <!-- 臨床常用題庫：不需要 LLM 金鑰，離線也能直接開始練 -->
+          <label class="lbl" data-i18n="rehab.bank">臨床常用題庫（點一下開始練）</label>
+          <div id="rehabBank" class="bank"></div>
+          <button id="rehabStart" class="btn primary big" data-i18n="rehab.start">開始練習</button>
+          <button id="rehabParagraph" class="btn ghost" style="width:100%;margin-top:8px" data-i18n="rehab.paragraph">📖 整段練習（自動分句逐句練）</button>
+        </div>
+        <!-- 跟讀與回饋緊接在選題下面：按「開始練習」後，要練的那一句就出現在手指旁邊，不必往下找。 -->
+        <div id="rehabPractice" class="card step-card practice-card hidden">
+          <div class="step-head"><span class="step-no">2</span><span data-i18n="step.practice">跟讀與 AI 回饋</span></div>
+          <div id="rehabQueueBar" class="hidden" style="font-size:.85rem;font-weight:600;color:var(--accent);margin-bottom:8px"></div>
+          <label class="lbl" data-i18n="rehab.targetDisplay">目標句（點字卡可單獨發音）</label>
+          <div id="rehabTargetDisplay" class="result-text" style="padding-bottom:6px"></div>
+          <div id="rehabChips" class="chips"></div>
+          <div class="row">
+            <button id="rehabListen" class="btn ghost" data-i18n="rehab.listen">🔊 聽整句</button>
+            <button id="rehabRecord" class="btn primary" data-i18n="rehab.record">🎤 開始跟讀</button>
+            <button id="rehabNext" class="btn ghost hidden" data-i18n="rehab.next">下一句 ▶</button>
+          </div>
+          <div id="rehabScore"></div>
+          <!-- 設計書第 6 點「錄音評分後刪除」：跟讀走瀏覽器語音辨識，這支程式拿到的只有文字，
+               評分完只留文字與分數。寫在畫面上，家屬不必去猜聲音有沒有被存起來。 -->
+          <p class="tiny muted" style="margin:8px 0 0" data-i18n="rehab.privacyNote">🔒 跟讀的聲音只用於這次辨識評分，評分完立即丟棄，不會存進本機或雲端；只保留文字與分數。</p>
+        </div>
+        <!-- 1.8.0 理解練習：聽音選圖、看字選圖、遮字說說看（四級由易到難，題目就是圖卡） -->
+        <div class="card comp-card">
+          <h3 data-i18n="comp.title">👂 理解練習</h3>
+          <p class="tiny muted" data-i18n="comp.desc">練「聽懂」和「認字」，也練看圖說出名稱。題目就是圖卡，換過自家照片的卡也會出現。</p>
+          <div id="compModes" class="chips"></div>
+          <div id="compLevels" class="chips"></div>
+          <p id="compLevelHint" class="tiny muted" style="margin:-4px 0 10px"></p>
+          <div id="compBody"></div>
+        </div>
+        <!-- 圖片說故事：比跟讀單句更高階的練習（要自己組織語意順序）-->
+        <div class="card">
+          <h3 data-i18n="story.title">圖片說故事</h3>
+          <div class="row" style="margin:0 0 8px;justify-content:space-between">
+            <span id="storyTitle" class="tiny muted" style="flex:1"></span>
+            <button id="storyShuffle" class="btn ghost tiny" style="white-space:nowrap" data-i18n="story.shuffle">換一組</button>
+          </div>
+          <div id="storyFrames" class="story-grid"></div>
+          <textarea id="storyInput" rows="3" data-i18n-ph="story.ph" placeholder="用文字或語音說出這個故事…"></textarea>
+          <div class="row wrap">
+            <button id="storyMic" class="btn ghost" data-i18n="story.mic">🎤 語音輸入</button>
+            <button id="storyReview" class="btn primary" style="flex:1" data-i18n="story.review">請 AI 評論</button>
+          </div>
+          <div id="storyFeedback" class="hidden" style="margin-top:10px">
+            <div class="lbl" data-i18n="story.teacher">AI 老師</div>
+            <p id="storyFeedbackText" style="margin:0 0 4px"></p>
+            <p id="storyScore" class="tiny muted" style="margin:0"></p>
+          </div>
+        </div>
+        <div class="card">
+          <label class="lbl" data-i18n="rehab.recent">最近練習</label>
+          <div id="rehabLogs"></div>
+        </div>
+      </section>
+
+      <!-- 成績單 -->
+      <section id="tab-report" class="panel dash hidden">
+        <header class="page-head">
+          <h2 data-i18n="nav.report"></h2>
+          <p data-i18n="page.report"></p>
+        </header>
+        <div class="card dash-toolbar">
+          <div class="row wrap" style="margin:0;justify-content:space-between">
+            <div id="reportRange" class="chips" style="margin:0">
+              <span class="chip" data-r="today" data-i18n="report.today">今日</span>
+              <span class="chip on" data-r="month" data-i18n="report.month">本月</span>
+              <span class="chip" data-r="year" data-i18n="report.year">本年度</span>
+            </div>
+            <button id="reportCsv" class="btn ghost" style="white-space:nowrap">📄 CSV</button>
+            <button id="reportPdf" class="btn ghost" style="white-space:nowrap">🖨 PDF</button>
+            <button id="reportTg" class="btn ghost" style="white-space:nowrap">📤 Telegram</button>
+          </div>
+        </div>
+        <div class="card dash-kpi">
+          <div class="stats kpi">
+            <div class="stat"><div class="stat-val" id="statSessions">—</div><div class="stat-lbl" data-i18n="report.sessions">練習次數</div></div>
+            <div class="stat"><div class="stat-val" id="statAvg">—</div><div class="stat-lbl" data-i18n="report.avg">平均分</div></div>
+            <div class="stat"><div class="stat-val" id="statStreak">—</div><div class="stat-lbl" data-i18n="report.streak">連續天數</div></div>
+            <div class="stat"><div class="stat-val" id="statPositive">—</div><div class="stat-lbl" data-i18n="report.positive">正向字眼</div></div>
+          </div>
+        </div>
+        <!-- 行為數據：治療師評估用，全期累計，不隨上面的期間切換 -->
+        <div class="card dash-kpi">
+          <label class="lbl" data-i18n="report.behavior">🧭 行為數據（治療師評估用，全期累計）</label>
+          <div class="stats">
+            <div class="stat"><div class="stat-val" id="bmReaction">—</div><div class="stat-lbl" data-i18n="report.bmReaction">⏱ 反應</div></div>
+            <div class="stat"><div class="stat-val" id="bmPick">—</div><div class="stat-lbl" data-i18n="report.bmPick">🎯 選句</div></div>
+            <div class="stat"><div class="stat-val" id="bmEdit">—</div><div class="stat-lbl" data-i18n="report.bmEdit">✏️ 修改</div></div>
+            <div class="stat"><div class="stat-val" id="bmCard">—</div><div class="stat-lbl" data-i18n="report.bmCard">🖼 圖卡</div></div>
+          </div>
+          <p class="tiny muted" style="margin-top:8px" data-i18n="report.bmNote">反應＝開 App 到第一次發聲的平均耗時 · 選句＝AI 第一候選被採用率 · 修改＝退回／刪卡累計 · 圖卡＝圖卡輸入佔總輸入比例</p>
+        </div>
+        <div class="card dash-chart">
+          <label class="lbl" data-i18n="report.trend">分數趨勢</label>
+          <canvas id="reportChart" style="width:100%;height:150px"></canvas>
+        </div>
+        <!-- 復健軌跡趨勢圖（設計書模組 3）：反應時間與命中率隨時間的變化，給語言治療師追蹤用 -->
+        <div class="card dash-chart">
+          <label class="lbl"><span data-i18n="traj.title">📈 復健軌跡趨勢圖</span> <span id="trajRange" class="tiny muted"></span></label>
+          <div class="tiny muted" data-i18n="traj.reactionTitle">⏱ 反應時間（秒，越低越好）</div>
+          <canvas id="trajReaction" style="width:100%;height:170px"></canvas>
+          <div class="tiny muted" style="margin-top:8px" data-i18n="traj.hitTitle">🎯 命中率（%，越高越好）</div>
+          <canvas id="trajHit" style="width:100%;height:170px"></canvas>
+          <p class="tiny muted" style="margin-top:8px" data-i18n="traj.note">反應＝開 App 到第一次發聲／跟讀時開口前的停頓 · 命中＝AI 第一候選被採用／跟讀得分 ≥ 80。沒有練習的日子是斷點，不算 0 分。</p>
+        </div>
+        <div class="card dash-wide">
+          <label class="lbl" data-i18n="report.recent10">最近 10 筆練習</label>
+          <div id="reportLogs"></div>
+        </div>
+      </section>
+
+      <!-- AAC -->
+      <section id="tab-aac" class="panel hidden">
+        <header class="page-head">
+          <h2 data-i18n="nav.aac"></h2>
+          <p data-i18n="page.aac"></p>
+        </header>
+        <!-- 整句緩衝在最上面：點卡片進緩衝、按「朗讀」整句一次連貫唸（輕症語法訓練）。
+             手機上會黏在頂端：往下捲找圖卡時，句子條一直看得到。 -->
+        <div class="card aac-combo">
+          <label class="lbl" data-i18n="aac.selected">已選</label>
+          <div id="aacCombo" class="combo"></div>
+          <div class="row">
+            <button id="aacSpeak" class="btn primary" data-i18n="aac.speak">🔊 朗讀</button>
+            <button id="aacCompose" class="btn ghost" data-i18n="aac.compose">✨ 組成句子</button>
+            <button id="aacClear" class="btn ghost" data-i18n="aac.clear">清空</button>
+          </div>
+        </div>
+        <!-- 組好的句子就顯示在這裡。原本只把結果塞進重組分頁的輸入框，然後跳一句
+             「去重組分頁看」——按下按鈕的人留在圖卡頁，看到的等於什麼都沒發生。
+             確認卡（#confirmDlg）也會被搬進這張卡，否則它會開在看不到的另一個分頁。 -->
+        <div id="aacResult" class="card hidden">
+          <label class="lbl" data-i18n="aac.result">組好的句子</label>
+          <div id="aacResultText" class="result-text"></div>
+          <div class="row wrap">
+            <button id="aacResultSpeak" class="btn primary" data-i18n="btn.speak">🔊 朗讀</button>
+            <button id="aacResultRegen" class="btn ghost" data-i18n="btn.regen">重組一次</button>
+            <button id="aacResultRefine" class="btn ghost" data-i18n="aac.refine">到重組頁潤飾</button>
+          </div>
+        </div>
+        <div class="card aac-board">
+          <!-- 1.8.0 圖卡工具列：分級、每頁張數、字體、點卡就唸、用我的照片。
+               每一列前面都有文字標籤，照顧者第一次看就知道那排 chip 在調什麼。 -->
+          <div class="aac-tools">
+            <div class="aac-toolrow">
+              <span class="tiny muted" data-i18n="aac.tierLabel">分級：</span>
+              <div id="aacTiers" class="chips"></div>
+            </div>
+            <div class="aac-toolrow">
+              <span class="tiny muted" data-i18n="aac.perPageLabel">每頁：</span>
+              <div id="aacPerPage" class="chips"></div>
+              <div class="chips aac-toggles">
+                <span id="aacSpeakTap" class="chip" role="switch" data-i18n="aac.speakTap">🔊 點卡就唸</span>
+                <span id="aacPhotoToggle" class="chip hidden" role="switch" data-i18n="aac.usePhotos">🖼 用我的照片</span>
+              </div>
+            </div>
+            <div id="aacScaleRow" class="aac-toolrow">
+              <span class="tiny muted" data-i18n="aac.fontSize">字體：</span>
+              <div class="chips">
+                <span class="chip aac-scale-chip" data-s="1">A</span>
+                <span class="chip aac-scale-chip" data-s="2">A＋</span>
+                <span class="chip aac-scale-chip" data-s="3">A＋＋</span>
+                <span class="chip aac-scale-chip" data-s="4">A＋＋＋</span>
+              </div>
+            </div>
+          </div>
+          <input id="aacSearch" type="search" data-i18n-ph="aac.search" placeholder="搜尋圖卡" style="margin:0 0 8px" />
+          <!-- 「常用」推薦列：依使用頻率×時間衰減×情境排出來的前 8 張。
+               冷啟動（還沒按滿 3 張）不顯示，不硬塞猜測。 -->
+          <div id="aacFeedWrap" class="hidden" style="margin-bottom:10px">
+            <label class="lbl" data-i18n="aac.feed">常用</label>
+            <div id="aacFeed" class="cards-grid"></div>
+          </div>
+          <div id="aacCats" class="chips"></div>
+          <div id="aacItems" class="cards-grid"></div>
+          <!-- 分頁（每頁張數不是「全部」時才出現）：按鈕做大，手抖也按得到 -->
+          <div id="aacPager" class="aac-pager hidden">
+            <button id="aacPrev" class="btn ghost big" data-i18n="aac.prev">◀ 上一頁</button>
+            <span id="aacPageNo" class="aac-pageno"></span>
+            <button id="aacNext" class="btn ghost big" data-i18n="aac.next">下一頁 ▶</button>
+          </div>
+        </div>
+
+        <!-- 自訂金額：金額類專用（找零、報價講不出來時直接打數字）-->
+        <div id="amountDlg" class="modal hidden">
+          <div class="modal-card">
+            <h3 data-i18n="aac.customAmount">自訂金額</h3>
+            <label class="lbl" data-i18n="aac.amountLabel">金額</label>
+            <input id="amountVal" type="number" inputmode="numeric" min="0" step="1" />
+            <label class="lbl" data-i18n="aac.currencyLabel">幣別</label>
+            <select id="amountCur"></select>
+            <div class="row" style="margin-top:12px">
+              <button id="amountAdd" class="btn primary" data-i18n="aac.amountAdd">加入句子</button>
+              <button id="amountCancel" class="btn ghost" data-i18n="btn.cancel">取消</button>
+            </div>
+          </div>
+        </div>
+        <div class="card aac-custom">
+          <h3 data-i18n="cc.title">📷 自訂圖卡（拍熟悉的東西）</h3>
+          <p class="tiny muted" data-i18n="cc.desc">用手機直接拍長輩熟悉的物品或家人照片做成圖卡——看到自己認得的東西，最能建立信任。照片會縮小存進帳號。</p>
+          <input id="ccPhoto" type="file" accept="image/*" capture="environment" class="hidden" />
+          <div class="row wrap">
+            <button id="ccTake" class="btn ghost" data-i18n="cc.take">📷 拍照／選圖</button>
+            <img id="ccPreview" class="cc-preview hidden" alt="" />
+            <input id="ccWord" type="text" data-i18n-ph="cc.wordPh" placeholder="這是什麼？（例：孫子、老花眼鏡）" style="flex:1;min-width:150px" />
+            <select id="ccPos" style="width:auto">
+              <option value="" data-i18n="cc.posNone">一般</option>
+              <option value="n" data-i18n="cc.posN">名詞（黃）</option>
+              <option value="v" data-i18n="cc.posV">動詞（綠）</option>
+              <option value="a" data-i18n="cc.posA">形容詞（藍）</option>
+            </select>
+            <button id="ccAdd" class="btn primary" data-i18n="cc.add">➕ 加入</button>
+          </div>
+          <div id="ccList" class="cards-grid" style="margin-top:10px"></div>
+        </div>
+        <!-- 1.8.0 用自家照片做情境卡：把內建圖卡整組換成家裡真實的照片（存在這台裝置） -->
+        <div class="card aac-photoset">
+          <h3 data-i18n="ps.title">🖼 用自家照片做情境卡</h3>
+          <p class="tiny muted" data-i18n="ps.desc">把內建圖卡換成家裡真實的照片：自己的杯子、那張床、照顧的人。點一張卡換照片，或按「依序拍這一組」一張張拍完整個分類。照片只存在這台裝置。</p>
+          <input id="psPhoto" type="file" accept="image/*" capture="environment" class="hidden" />
+          <div class="row wrap" style="align-items:center">
+            <select id="psCat" style="flex:1;min-width:160px"></select>
+            <button id="psWalkStart" class="btn ghost" data-i18n="ps.walkStart">📷 依序拍這一組</button>
+          </div>
+          <div id="psWalk" class="ps-walk hidden">
+            <div class="ps-walk-card"><span id="psWalkEmoji" class="emoji"></span><span id="psWalkWord"></span></div>
+            <div class="ps-walk-side">
+              <span id="psWalkStep" class="tiny muted"></span>
+              <div class="row wrap">
+                <button id="psWalkShoot" class="btn primary" data-i18n="ps.walkShoot">📷 拍這張</button>
+                <button id="psWalkSkip" class="btn ghost" data-i18n="ps.walkSkip">略過</button>
+                <button id="psWalkStop" class="btn ghost" data-i18n="ps.walkStop">結束</button>
+              </div>
+            </div>
+          </div>
+          <div id="psGrid" class="cards-grid" style="margin-top:10px"></div>
+        </div>
+      </section>
+
+      <!-- 歷史 -->
+      <section id="tab-history" class="panel hidden">
+        <header class="page-head">
+          <h2 data-i18n="nav.history"></h2>
+          <p data-i18n="page.history"></p>
+        </header>
+        <div id="historyList" class="card"></div>
+      </section>
+
+      <!-- 設定 -->
+      <section id="tab-settings" class="panel hidden">
+        <header class="page-head">
+          <h2 data-i18n="nav.settings"></h2>
+          <p data-i18n="page.settings"></p>
+        </header>
+        <!-- 設定改成「索引 → 子頁」：卡片一路往下堆的話，一頁要捲很久才找得到東西，
+             而這個 App 的使用者本來就不擅長在長頁面裡定位。索引由 settingsCards 底下
+             每張卡的 h3 自動產生（見 app.js buildSettingsIndex），新增卡片不用改這裡。 -->
+        <!-- 帳號與登出原本在 topbar，窄螢幕時會把「登出」擠出畫面；搬到設定頁最上面，
+             像手機的系統設定一樣。進到子頁時由 CSS 收起（只看得到那一區）。 -->
+        <div class="card account-card">
+          <span class="acct-avatar" aria-hidden="true">👤</span>
+          <div class="acct-text">
+            <div class="acct-label" data-i18n="acct.title">帳號</div>
+            <span id="who" class="acct-who"></span>
+          </div>
+          <button id="btnLogout" class="btn ghost" data-i18n="logout">登出</button>
+        </div>
+        <div id="settingsIndex" class="card"></div>
+        <!-- 版本號。放在索引底下、進子頁前就看得到，回報問題時不必先弄壞什麼
+             才知道自己跑的是哪一版。內容由 app.js 依 <meta app-version> 填。 -->
+        <p id="appVersion" class="tiny muted" style="text-align:center;margin:6px 0 0"></p>
+        <button id="btnSettingsBack" class="setback hidden">
+          <span class="setback-chev">‹</span><span id="settingsBackLabel"></span>
+        </button>
+        <div id="settingsCards">
+        <div class="card complex">
+          <h3 data-i18n="set.llmTitle">💬 文字供應商（重組／組句）</h3>
+          <p class="tiny muted" data-i18n="set.llmDesc">可加多個供應商、同一家也能放多把金鑰；使用時自動輪詢＋失敗備援。</p>
+          <p id="sharedNote" class="tiny hidden" style="margin:0 0 8px"></p>
+          <div id="llmList"></div>
+          <button id="addLlm" class="btn ghost" style="margin-top:8px" data-i18n="set.addLlm">＋ 新增文字供應商</button>
+        </div>
+        <div class="card complex">
+          <h3 data-i18n="set.ttsTitle">🔊 語音供應商（朗讀）</h3>
+          <p class="tiny muted" data-i18n="set.ttsDesc">比瀏覽器內建語音自然得多。都沒有時仍會退回瀏覽器語音，永遠出得了聲。</p>
+          <div id="ttsList"></div>
+          <button id="addTts" class="btn ghost" style="margin-top:8px" data-i18n="set.addTts">＋ 新增語音供應商</button>
+          <!-- 上面那份清單只有「需要金鑰的雲端語音」。實際朗讀還會用到另外兩層，
+               不列出來的話，使用者會以為這個 App 只支援 Gemini 一種聲音。 -->
+          <p class="lbl" style="margin-top:14px" data-i18n="set.ttsLayers">實際朗讀的順序</p>
+          <div id="ttsLayers" class="tiny"></div>
+          <label class="lbl" data-i18n="set.ttsVoice">嗓音</label>
+          <select id="s_ttsVoice"></select>
+        </div>
+        <div class="card complex" data-setkey="webgpu">
+          <h3 data-i18n="set.wgTitle">🧠 在這台裝置上跑 AI（WebGPU）</h3>
+          <p class="tiny muted" data-i18n="set.wgDesc">句子完全不會離開這台裝置，下載過一次之後沒有網路也能用。模型有好幾百 MB，**只在你按下按鈕時才會下載**，建議接 Wi-Fi。跑起來比雲端慢，所以它排在雲端之後當備援。</p>
+          <p id="wgStatus" class="tiny"></p>
+          <label class="lbl" data-i18n="set.wgModel">模型</label>
+          <select id="s_wgModel"></select>
+          <label class="row" style="margin-top:8px"><input id="s_wgEnabled" type="checkbox" />
+            <span data-i18n="set.wgEnable">啟用本機模型</span></label>
+          <button id="wgLoad" class="btn ghost" style="margin-top:8px" data-i18n="set.wgLoad">下載並載入模型</button>
+          <p id="wgProgress" class="tiny muted" style="margin:6px 0 0"></p>
+        </div>
+        <div class="card complex">
+          <h3 data-i18n="set.imgTitle">🖼 生圖供應商</h3>
+          <p class="tiny muted" data-i18n="set.imgDesc">Pollinations 免金鑰、永遠保底；可再加 Gemini／HuggingFace／OpenAI。</p>
+          <div id="imgList"></div>
+          <button id="addImg" class="btn ghost" style="margin-top:8px" data-i18n="set.addImg">＋ 新增生圖供應商</button>
+        </div>
+        <div class="card complex">
+          <h3 data-i18n="set.tgTitle">🆘 緊急通報（Telegram，選用）</h3>
+          <label class="lbl">Bot Token</label>
+          <input id="k_tgtoken" type="password" autocomplete="off" />
+          <label class="lbl" data-i18n="set.familyPhone">家人電話（危機時直撥）</label>
+          <input id="k_familyPhone" type="tel" data-i18n-ph="ph.familyPhone" placeholder="例 0912345678" />
+          <label class="lbl" data-i18n="set.tgChat">Chat ID（接收者）</label>
+          <input id="k_tgchat" type="text" autocomplete="off" />
+          <!-- 設計書第 6 點「危機訊息僅傳送給指定家人」：收件人只有上面這一個 Chat ID -->
+          <p class="tiny muted" style="margin:8px 0 0" data-i18n="tgp.rule">🔒 求救與危機訊息（文字、位置、現場照片、語音）只會傳送到上面這個 Chat ID——也就是你指定的家人。沒有填就不會傳到任何地方，不會改送給開發者或其他人。</p>
+          <p id="tgPrivacyState" class="tiny" style="margin:4px 0 0"></p>
+        </div>
+        <div class="card" data-setkey="prefs">
+          <h3 data-i18n="set.prefs">偏好</h3>
+          <!-- 外觀（js/appearance.js）：深淺色、晶透風格的材質三段＋透明度／模糊度滑桿。
+               比賽演示系統會直接操作這幾個控制項（s_themeSeg、s_material、s_glassTransp、s_glassBlur）。
+               只有「淺色／深色」與「毛玻璃／不用毛玻璃」兩組選擇，沒有其他視覺風格，
+               改 id 前先跟演示那邊對好。 -->
+          <label id="lbl_theme" class="lbl" data-i18n="set.theme">介面主題</label>
+          <div id="s_themeSeg" class="ap-seg" role="radiogroup" aria-labelledby="lbl_theme">
+            <button type="button" role="radio" data-theme-opt="light"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span data-i18n="theme.light">淺色</span></button>
+            <button type="button" role="radio" data-theme-opt="dark"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8 8 0 1 1 9.8 4a6.5 6.5 0 0 0 10.2 10.2z"/></svg><span data-i18n="theme.dark">深色</span></button>
+          </div>
+          <select id="s_theme" class="ap-native" aria-hidden="true" tabindex="-1"><option value="auto" data-i18n="theme.auto">跟隨系統</option><option value="light" data-i18n="theme.light">淺色</option><option value="dark" data-i18n="theme.dark">深色</option></select>
+          <div class="ap-material">
+            <label id="lbl_material" class="lbl" data-i18n="ap.material">玻璃效果</label>
+            <div id="s_material" class="ap-seg" role="radiogroup" aria-labelledby="lbl_material">
+              <button type="button" role="radio" data-material="liquid"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M7.5 15.5 15.5 7.5M11 17l6-6" opacity=".55"/></svg><span data-i18n="ap.liquid">毛玻璃</span></button>
+              <button type="button" role="radio" data-material="flat"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5" fill="currentColor"/></svg><span data-i18n="ap.flat">不用毛玻璃</span></button>
+            </div>
+            <div class="ap-preview" aria-hidden="true"><div class="ap-preview-glass">Aa 你好</div></div>
+            <div id="ap_sliders" class="ap-sliders">
+            <div class="ap-row"><label class="lbl" for="s_glassTransp" data-i18n="ap.transp">透明度</label><span id="glassTranspVal" class="ap-val"></span></div>
+            <input id="s_glassTransp" type="range" min="0" max="100" step="1" />
+            <div class="ap-row"><label class="lbl" for="s_glassBlur" data-i18n="ap.blur">模糊度</label><span id="glassBlurVal" class="ap-val"></span></div>
+            <input id="s_glassBlur" type="range" min="0" max="100" step="1" />
+            </div>
+            <p class="tiny muted ap-hint" data-i18n="ap.hint">看不清楚時選「不用毛玻璃」，就像 iPhone 的「降低透明度」。</p>
+          </div>
+          <label id="lbl_vision" class="lbl" data-i18n="vis.title">視覺輔助</label>
+          <div id="s_vision" class="ap-seg" role="radiogroup" aria-labelledby="lbl_vision">
+            <button type="button" role="radio" data-vision="standard"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="vis.standard">一般</span></button>
+            <button type="button" role="radio" data-vision="colorblind"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><path d="M17 3.5l3.8 7h-7.6z"/><circle cx="7" cy="17" r="3.5"/><path d="M14 14h7v7h-7z" fill="currentColor"/></svg><span data-i18n="vis.colorblind">色盲友善</span></button>
+            <button type="button" role="radio" data-vision="lowvision"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="currentColor"/><path d="M12 3.5v17" stroke="var(--card,#fff)" stroke-width="2.5"/></svg><span data-i18n="vis.lowvision">低視力</span></button>
+          </div>
+          <p class="tiny muted ap-hint" data-i18n="vis.hint">色盲友善：改用青藍、琥珀橙、紫色，並加上形狀與粗框。低視力：黑底黃白粗框、超大字，自動關閉毛玻璃。</p>
+          <label class="row"><input id="s_tapSound" type="checkbox" />
+            <span><span data-i18n="fb.sound">點擊提示音</span>
+            <br><span class="tiny muted" data-i18n="fb.soundDesc">柔和的中頻「嗒」聲，音量固定、不刺耳；沒有語音。</span></span></label>
+          <label class="row"><input id="s_haptics" type="checkbox" />
+            <span><span data-i18n="fb.haptics">震動回饋</span>
+            <br><span class="tiny muted" data-i18n="fb.hapticsDesc">按下時手機輕震一下（支援的 Android 手機）。</span></span></label>
+
+          <label class="row"><input id="s_head" type="checkbox" />
+            <span><span data-i18n="set.headControl">鼻子頭控</span>
+            <br><span class="tiny muted" data-i18n="set.headControlDesc">前鏡頭追鼻尖，轉頭移動游標，停在按鈕上約一秒自動點擊。</span></span></label>
+          <label class="lbl" data-i18n="set.headSens">鼻控靈敏度</label>
+          <input id="s_headSens" type="range" min="0.4" max="2.5" step="0.1" />
+          <button id="s_headRecenter" class="btn ghost block" data-i18n="set.headRecenter">重新置中（頭部歸零）</button>
+          <p id="headStatus" class="tiny muted" style="margin:6px 0 0"></p>
+          <label class="lbl" data-i18n="set.lang">語言（介面＋朗讀）</label>
+          <select id="s_lang"><option value="zh-TW">中文</option><option value="en-US">English</option><option value="ja-JP">日本語</option><option value="ko-KR">한국어</option><option value="ar-SA">العربية</option><option value="id-ID">Bahasa Indonesia</option><option value="vi-VN">Tiếng Việt</option></select>
+          <!-- 雙語同步顯示（與 App 1.6.3 一致）：主語言大字，副語言小字顯示在下方 -->
+          <label class="row"><input id="s_bilingual" type="checkbox" />
+            <span><span data-i18n="set.bilingual">雙語同步顯示</span>
+            <br><span class="tiny muted" data-i18n="set.bilingualDesc">主語言（大字）用上面的介面語言；副語言（小字）顯示在下方。</span></span></label>
+          <div id="s_lang2Row" class="hidden">
+            <label class="lbl" data-i18n="set.lang2">副語言（小字）</label>
+            <select id="s_lang2"><option value="zh-TW">中文</option><option value="en-US">English</option><option value="ja-JP">日本語</option><option value="ko-KR">한국어</option><option value="ar-SA">العربية</option><option value="id-ID">Bahasa Indonesia</option><option value="vi-VN">Tiếng Việt</option></select>
+          </div>
+          <label class="lbl"><span data-i18n="set.rate">朗讀語速</span> <span id="rateVal" class="muted"></span></label>
+          <input id="s_rate" type="range" min="0.5" max="1.5" step="0.05" />
+          <label class="lbl"><span data-i18n="set.font">字體大小</span> <span id="fontVal" class="muted"></span></label>
+          <input id="s_font" type="range" min="0.9" max="1.6" step="0.05" />
+          <label class="row"><input id="s_confirmCard" type="checkbox" />
+            <span><span data-i18n="set.confirmCard">AAC 確認卡</span>
+            <br><span class="tiny muted" data-i18n="set.confirmCardDesc">組句後跳出大圖卡供確認，按「對」才朗讀。</span></span></label>
+        </div>
+        <!-- 無障礙操作（設計書模組 2）：鼻控在「偏好」；這裡是掃描＋開關、眨眼選取、停留點選 -->
+        <div class="card" data-setkey="a11y">
+          <h3 data-i18n="a11y.title">♿ 無障礙操作（掃描／眨眼／停留點選）</h3>
+          <label class="row"><input id="s_scan" type="checkbox" />
+            <span><span data-i18n="scan.enable">掃描模式</span>
+            <br><span class="tiny muted" data-i18n="scan.desc">畫面自動逐一高亮區塊與按鈕；亮到想要的那格時，按空白鍵／Enter、或點畫面任何地方就選取。先選區塊、再選裡面的按鈕，一輪沒選會自動退回。</span></span></label>
+          <label class="lbl"><span data-i18n="scan.speed">掃描速度（每格停留）</span> <span id="scanSpeedVal" class="muted"></span></label>
+          <input id="s_scanSpeed" type="range" min="0.8" max="4" step="0.1" />
+          <label class="row"><input id="s_blink" type="checkbox" />
+            <span><span data-i18n="blink.enable">眨眼選取</span>
+            <br><span class="tiny muted" data-i18n="blink.desc">前鏡頭偵測刻意的長眨眼（雙眼閉住超過設定時間）＝選取目前高亮的項目；一般自然眨眼不會觸發。會一併開啟掃描模式。</span></span></label>
+          <label class="lbl"><span data-i18n="blink.hold">閉眼多久算選取</span> <span id="blinkHoldVal" class="muted"></span></label>
+          <input id="s_blinkHold" type="range" min="0.25" max="1.2" step="0.05" />
+          <p id="blinkStatus" class="tiny muted" style="margin:6px 0 0"></p>
+          <label class="row"><input id="s_dwell" type="checkbox" />
+            <span><span data-i18n="dwell.enable">停留點選（滑鼠／觸控筆）</span>
+            <br><span class="tiny muted" data-i18n="dwell.desc">指標停在按鈕上一段時間就自動點擊，不必按下去。停留時間也套用到鼻子頭控。</span></span></label>
+          <label class="lbl"><span data-i18n="dwell.time">停留時間</span> <span id="dwellVal" class="muted"></span></label>
+          <input id="s_dwellMs" type="range" min="0.5" max="3" step="0.1" />
+        </div>
+        <div class="card" data-setkey="care">
+          <h3 data-i18n="care.title">🧑‍⚕️ 使用模式（依嚴重程度）</h3>
+          <div id="sevModes"></div>
+          <label class="lbl" data-i18n="care.pin">重度退出密碼（4 位數字）</label>
+          <input id="care_pin" type="text" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off" />
+          <p class="tiny muted" data-i18n="care.severeHint">重度＝全螢幕逐張掃描大圖卡；要離開時點右上角的「退出」鈕再輸入密碼。圖卡內容用「AAC 圖卡」分頁的自訂圖卡（拍家人／熟悉的東西最好）。</p>
+        </div>
+        </div><!-- /settingsCards -->
+        <p id="saveState" class="tiny muted center">—</p>
+        <p class="tiny muted center" data-i18n="footer">語織者 VoiceWeaver 網頁版</p>
+      </section>
+    </main>
+    <!-- 重症／高齡防呆模式：去科技化全螢幕圖卡（像一張實體墊板；唯一出口＝右上角連點5下+PIN） -->
+    <div id="kiosk" class="kiosk hidden">
+      <!-- 線索列：病人點過的卡留著累積，讓熟悉家人看著這串去猜（不碰 AI） -->
+      <div id="kioskTrail" class="kiosk-trail"></div>
+      <div id="kioskCards" class="kiosk-cards"></div>
+      <button id="kioskNext" class="kiosk-next" data-i18n="care.next">下一張 ▶</button>
+      <!-- 照護者出口：看得見的按鈕，點一下就跳 PIN。
+           原本是隱形熱區要連點 5 下——照護者自己也常按不出來，急著要退出時最麻煩。
+           防呆改由 PIN 負責：按鈕好按沒關係，沒有密碼一樣出不去。 -->
+      <button id="kioskExitZone" class="kiosk-exit" data-i18n="kiosk.exitBtn" aria-label="關閉">✕ 關閉</button>
+      <div id="kioskPin" class="kiosk-pin hidden">
+        <div class="kiosk-pin-box">
+          <p class="kiosk-pin-title" data-i18n="care.pinTitle">照護者密碼</p>
+          <div id="kioskPinDots" class="kiosk-pin-dots"></div>
+          <div id="kioskPinPad" class="kiosk-pin-pad"></div>
+          <button id="kioskPinCancel" class="btn ghost" data-i18n="care.pinCancel">返回卡片</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 危機介入視窗：刻意「不像軟體」——一顆會呼吸的圓、柔和的字、少量大按鈕。
+       人在崩潰邊緣時，介面越複雜越幫倒忙。 -->
+  <div id="crisisDlg" class="modal hidden">
+    <div class="modal-card crisis-card">
+      <h3 data-i18n="crisis.title">我們在這裡陪你</h3>
+      <p id="crisisStatus" class="tiny" style="color:var(--accent)"></p>
+      <div class="crisis-orb-wrap">
+        <div id="crisisOrb" class="crisis-orb"></div>
+        <span id="crisisBreath" class="tiny muted"></span>
+      </div>
+      <button id="crisisVideo" class="btn primary block" data-i18n="crisis.video">開始即時視訊通話</button>
+      <button id="crisisCall" class="btn ghost block" data-i18n="crisis.call">改用電話打給家人</button>
+      <div class="crisis-chips">
+        <span id="crisisChipVideo" class="crisis-chip hidden" data-i18n="crisis.chipVideo">📹 視訊連結已傳家人</span>
+        <span id="crisisChipPhoto" class="crisis-chip hidden" data-i18n="crisis.chipPhoto">📸 畫面已傳家人</span>
+      </div>
+      <label class="lbl" data-i18n="crisis.quick">想對家人說（點一下傳出）</label>
+      <div id="crisisQuick" class="chips"></div>
+      <button id="crisisVoice" class="btn ghost block" data-i18n="crisis.voice">🎤 傳語音訊息給家人</button>
+      <div id="crisisLog" class="crisis-log"></div>
+      <div class="row">
+        <button id="crisisHotlineCrisis" class="btn ghost" style="flex:1">1925 安心專線</button>
+        <button id="crisisHotlineEmergency" class="btn danger" style="flex:1">119 緊急</button>
+      </div>
+      <p class="tiny muted" style="margin-top:10px" data-i18n="crisis.privacy">畫面與聲音僅安全傳給家人，不會公開。</p>
+      <!-- 沒有關閉鈕是刻意的：結束由家人在 Telegram 打 /end 決定。
+           會走到這個畫面的人，正是最不該讓他一個人把求救關掉的時候。 -->
+      <p class="crisis-locked" data-i18n="crisis.lockedNote">🔒 為了你的安全，這個畫面需要家人確認後才能關閉（家人在訊息輸入 /end 即可結束）</p>
+    </div>
+  </div>
+  <!-- 語音鎖定：偵測到自傷／拒絕治療語句時蓋掉整個畫面。
+       用彈窗而不是 toast——toast 幾秒就消失，這種時刻必須擋在使用者面前、
+       而且要讓照護者看得到「已經通報家人了」。與 App 的鎖定畫面同一套。 -->
+  <div id="lockDlg" class="modal hidden">
+    <div class="modal-card lock-card">
+      <div class="lock-icon">🚫</div>
+      <h3 id="lockTitle" class="lock-title" data-i18n="safety.lockTitle">語音輸出已鎖定</h3>
+      <p id="lockBody" class="lock-body"></p>
+      <button id="lockOk" class="btn primary block" data-i18n="safety.lockOk">我知道了</button>
+    </div>
+  </div>
+
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <!-- 你的 Firebase 設定（複製 config.example.js 為 config.js 並填入）。沒有 config.js 時為純本機模式。 -->
+  <script>window.__FIREBASE_CONFIG__ = null;</script>
+  <script src="config.js?v=1.8.0" onerror="console.warn('沒有 config.js → 純本機模式（不雲端同步）')"></script>
+  <script type="module" src="js/app.js?v=1.8.0"></script>
+</body>
+</html>
